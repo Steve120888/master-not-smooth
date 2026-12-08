@@ -334,6 +334,51 @@ M6:{ch:'碩二下',t:'口試前一晚',w:'口試委員剛把你的論文 PDF 下
  {t:'相信自己，去睡覺',d:'已經準備夠了。',ax:'Z',fx:{mind:10},r:['你決定相信自己，關燈睡覺。',F+'凌晨三點，你還是爬起來改了一頁。']},
  {t:'去拜拜',d:'盡人事，聽天命。',ax:'F',fx:{mind:5},r:['你去了學校附近的廟，把論文摘要印出來放在供桌上。','神明應該讀得懂英文吧。']}]}
 };
+const X={
+X1:{ch:'碩二上',t:'電腦當機',w:'社群上有人在宣導「記得備份」，你按了讚，然後滑走。',fate:1,
+ x:()=>['凌晨兩點，你的筆電發出一聲怪響，然後黑屏。','論文的檔案，在裡面。','你最後一次備份，是三個月前。'],
+ c:g=>[
+ {t:'送修',d:'花錢消災。',ax:'B',fx:{money:-20,prog:-5},set:{crash:1},r:['維修行說硬碟救得回來，但要五個工作天和一筆錢。','那五天，你在網咖寫論文。']},
+ {t:'從三個月前的備份重寫',d:'自己的論文自己救。',ax:'S',fx:{prog:-15,mind:-10},set:{crash:1},r:['你打開三個月前的檔案。','有一半的內容，你完全不記得自己為什麼要這樣寫。']},
+ g.tr.peer>=60?{t:'找會修電腦的同學救',d:'平常的人情，現在派上用場。',ax:'H',fx:{prog:-3,money:-5},set:{crash:1},r:['同學半夜來你的房間，接上一顆外接硬碟。','二十分鐘後，檔案全部救回來了。你請他吃了一個月的宵夜。']}
+ :{t:'找會修電腦的同學救',d:'平常沒什麼往來，但試試看。',ax:'H',fx:{prog:-10,mind:-5},set:{crash:1},r:['同學說他這週要趕期末，下週再幫你看。',F+'下週，他的電腦也當機了。']}]},
+X2:{ch:'碩二下',t:'口試',w:'口試教室外，下一位學長正在走廊上來回踱步。',fate:1,
+ x:()=>['你講完二十分鐘的簡報，委員翻開了你的論文。','「整體方向不錯。但是第四章的分析，可能要重做。」','你聽見自己的心跳。'],
+ c:g=>[
+ {t:'全部照改',d:'委員說的都對。',ax:'S',fx:{prog:5,mind:-15},r:['你說好，全部照改。','接下來三週，你每天只睡四個小時。']},
+ g.st.prog>=75?{t:'說明你的分析理由',d:'這部分你其實想過。',ax:'B',fx:{prog:5},tr:{prof:5},r:['你說明當初這樣分析的理由，還補充了兩個沒寫進論文的檢定。','委員點點頭：「這樣的話，小修就好。」']}
+ :{t:'說明你的分析理由',d:'這部分你應該有想過。',ax:'B',fx:{mind:-10},tr:{prof:-5},r:['你試著說明，但講到一半，自己也卡住了。',F+'委員說：「那就照我們剛剛講的改吧。」']},
+ g.tr.prof>=70?{t:'看向指導教授',d:'求救的眼神。',ax:'H',fx:{prog:5},r:['你看向指導教授。','他清了清喉嚨：「這部分我們之前討論過……」他幫你擋下了一半的修改。']}
+ :{t:'看向指導教授',d:'求救的眼神。',ax:'H',fx:{mind:-10},r:['你看向指導教授。','他正在低頭寫筆記，沒有抬頭。',F+'你只好全部照改。']}]}
+};
+Object.assign(S,X);
+// 每個選項的數值取捨（鍵：事件代號-選項序號；G6 依是否提早做完分 G6e／G6l）
+const BAL={
+'P1-0':{fx:{prog:5,mind:-5}},'P1-1':{tr:{peer:5}},'P1-2':{fx:{mind:5,money:-5}},'P1-3':{fx:{mind:-5},tr:{prof:5}},
+'P2-0':{fx:{prog:5,mind:-5}},'P2-2':{fx:{prog:5,mind:-10}},
+'R1-1':{fx:{prog:5,money:-5},tr:{peer:5}},'R1-2':{fx:{prog:5},tr:{prof:-5}},
+'R2-1':{fx:{mind:-5}},'R2-2':{fx:{mind:-5},tr:{prof:10}},
+'R3-0':{fx:{prog:5,mind:-10}},'R3-1':{fx:{mind:15,prog:-5}},'R3-2':{fx:{money:-15,prog:10}},
+'P3-0':{fx:{mind:5}},'P3-1':{fx:{prog:5,mind:-5}},'P3-2':{fx:{mind:-5}},
+'P4-0':{fx:{prog:-10,money:10,mind:-5}},'P4-1':{fx:{money:20,prog:-10}},'P4-2':{fx:{money:-20,prog:15,mind:-10}},
+'P5-0':{fx:{mind:-10,prog:5}},'P5-1':{fx:{mind:10,prog:-5}},'P5-2':{fx:{mind:15,prog:-10}},
+'P6-1':{fx:{prog:5,mind:-5}},'P6-2':{fx:{prog:5,mind:-10}},
+'P7-0':{fx:{money:-5},tr:{fam:15}},'P7-1':{fx:{mind:-5},tr:{fam:5}},
+'G1-0':{fx:{prog:10,mind:-10}},'G1-1':{fx:{mind:10,prog:-5},tr:{peer:10}},
+'G2-0':{fx:{money:10},tr:{prof:-10}},'G2-1':{fx:{mind:-10},tr:{prof:15}},'G2-2':{tr:{prof:-10}},
+'G3-0':{fx:{mind:-5},tr:{prof:10}},'G3-1':{fx:{prog:5},tr:{prof:-5}},'G3-2':{tr:{prof:-10}},
+'G4-0':{fx:{prog:10,mind:-10}},'G4-1':{fx:{prog:10,mind:-5}},'G4-2':{fx:{mind:15,prog:-5}},
+'G5-0':{fx:{prog:10,mind:-10}},'G5-1':{fx:{mind:-5},tr:{peer:15}},'G5-2':{fx:{mind:10,prog:-5}},
+'G6e-1':{fx:{mind:-5},tr:{peer:15}},'G6e-2':{fx:{mind:20,prog:-5}},
+'G6l-0':{fx:{prog:10,mind:-10}},'G6l-1':{fx:{prog:5,mind:-5},tr:{peer:10}},'G6l-2':{fx:{mind:10,prog:-10}},
+'G7-0':{fx:{mind:-10}},'G7-1':{tr:{fam:-5}},'G7-2':{fx:{mind:-5},tr:{}},
+'M1-0':{fx:{prog:-5,mind:-5},tr:{prof:10}},'M1-1':{fx:{prog:5},tr:{prof:-10}},'M1-2':{fx:{prog:10,money:-5},tr:{peer:5}},
+'M2-0':{fx:{mind:-10,prog:-5},tr:{prof:10}},'M2-1':{fx:{mind:-5,prog:-5},tr:{peer:10,prof:5}},
+'M3-1':{fx:{prog:15,money:-10}},
+'M4-0':{fx:{prog:10,mind:-5}},'M4-1':{fx:{prog:15,money:-20}},'M4-2':{fx:{prog:10,mind:-10}},
+'M5-0':{fx:{prog:10,mind:-5}},'M5-1':{fx:{prog:10,mind:-5}},'M5-2':{fx:{prog:15,mind:-10}},
+'M6-0':{fx:{prog:5,mind:-10}},'M6-1':{fx:{mind:10,prog:-5}},'M6-2':{fx:{mind:5,money:-5}}
+};
 const ENDS={
  ontime:{no:'結局：準時畢業',h:'口試通過的那天，你只想回家睡覺。',x:['口試結束，委員說：「恭喜，修改後通過。」','你走出系館，外面的太陽很大。','你想不起來，上一次在白天走出系館是什麼時候。'],me:'［口試通過的照片］',fam:'辛苦了，壓力不用那麼大。'},
  burn:{no:'結局：畢業，但靈魂還留在系館',h:'你畢業了。黑眼圈沒有畢業，它們決定留下來。',x:['你通過了口試。','回家的捷運上，你睡過了三站。','醒來的時候，你發現自己在笑。'],me:'［口試通過的照片］',fam:'先睡飽，其他之後再說。'},
@@ -343,14 +388,14 @@ const ENDS={
  safe:{no:'分支結局：保底線',h:'另一個宇宙的你，在保底學校過得很好。',x:['你沒有再考一次。','兩年後，你在保底學校畢業了。學校旁邊的雞排很好吃。','這也是一種答案。'],me:'［穿著碩士服在校門口拿著雞排的照片］',fam:'恭喜畢業！那家雞排下次帶我們去吃。'}};
 
 const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends';
-const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:30,mind:60,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0});
+const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0});
 let G;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){return[]}}
 
-const seq=()=>['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3','P3']:['P3'],['P4','P5','P6','P7','P8','G1','G2','G3','G4','G5','G6','G7','M1','M2','M3','M4','M5','M6']);
-const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax},G.g);
+const seq=()=>['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3','P3']:['P3'],['P4','P5','P6','P7','P8','G1','G2','G3','G4','G5','G6','G7','M1','M2','M3','X1','M4','M5','M6','X2']);
+const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
 const paper=$('paper');
@@ -406,7 +451,8 @@ function scene(){
 }
 
 function choose(k){
-  const id=seq()[G.i],c=S[id].c(ctx())[k],dl=[];
+  const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):id,ov=BAL[bkey+'-'+k]||{},dl=[];
+  const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const N={prog:'研究進度',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學信任'};
   for(const[a,v]of Object.entries(c.fx||{})){G.st[a]=clamp(G.st[a]+v);dl.push([N[a],v])}
   for(const[a,v]of Object.entries(c.tr||{})){G.tr[a]=clamp(G.tr[a]+v);dl.push([N[a],v])}
@@ -414,6 +460,7 @@ function choose(k){
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(c.walk)G.walks++;
   let r=c.r.slice();
+  if(G.st.money<=5&&!c.end){G.st.money=25;G.st.prog=clamp(G.st.prog-5);r.push('存款見底了。你接了兩份家教，週末從此不見了。');dl.push(['存款',20],['研究進度',-5])}
   if(G.st.mind<=0){G.st.mind=30;G.walks++;r.push('你的精神值歸零了。你出門散步，繞了一大圈，才慢慢回到自己身上。');dl.push(['精神值',30])}
   G.pick={k,r,dl,end:c.end||''};
   if(c.end)G.end=c.end;
@@ -432,10 +479,10 @@ function code(){
 }
 function whichEnd(){
   if(G.end==='safe')return'safe';
-  if(G.tr.prof>=85&&code().endsWith('B'))return'phd';
-  if(G.g.intern&&G.st.prog<50)return'quit';
-  if(G.st.prog<70)return'late';
-  if(G.st.mind<40)return'burn';
+  if(G.tr.prof>=85&&code().endsWith('B')&&G.st.prog>=65)return'phd';
+  if(G.g.intern&&G.st.prog<40)return'quit';
+  if(G.st.prog<65)return'late';
+  if(G.st.mind<30)return'burn';
   return'ontime';
 }
 function ending(){
@@ -458,6 +505,7 @@ function ending(){
   if(G.g.soon&&ek==='late')ps.push('過年時，親戚又問你什麼時候畢業。你說：「快了快了。」');
   if(G.g.intern&&ek!=='quit')ps.push('實習公司的主管，後來幫你內推了第一份正職。');
   if(G.g.aiAll)ps.push('口試後你把第五章重寫了一遍。這次，每一句都是你的。');
+  if(G.g.crash)ps.push('從那天起，你每天睡前都會備份。');
   if(G.g.army)ps.push('退伍很久以後，班長還傳訊息問你 Excel 怎麼用。');
   if(G.g.aiKid)ps.push('那段跟 AI 的對話紀錄，你一直沒刪。');
   if(G.tr.peer>=70)ps.push('分組報告的組員們，後來約你吃了一頓慶功宴。');
