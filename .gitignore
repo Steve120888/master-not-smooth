@@ -8,10 +8,6 @@
 *token*
 *credentials*
 
-# 臨時部署與自動化腳本
-*.py
-*.sh
-
 # 系統檔案
 .DS_Store
 Thumbs.db

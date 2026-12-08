@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="我的碩士不可能這麼順利">
 <meta name="twitter:description" content="從大四一路到口試，15 分鐘測出你是哪一型研究生">
 <meta name="twitter:image" content="https://steve120888.github.io/master-not-smooth/og.png">
-<meta name="claude:search" content="一款網頁文字選擇遊戲原型：玩家從大四決定讀研究所開始，經歷推甄或考研、重考、碩士班兩年直到口試，每次做選擇都會影響數值，最後拿到一張研究生人格卡。畫面像一本論文稿，命運會蓋上紅色印章。類似互動小說、心理測驗與研究生生存模擬。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23e1251b'/%3E%3Crect x='9' y='9' width='46' height='46' rx='6' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' font-weight='900' font-family='serif' fill='%23fff'%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -28,8 +28,9 @@
    COLOUR binding burgundy desk, white paper, black ink, seal red, highlighter yellow
    TYPE Noto Serif TC 900 titles + Noto Sans TC body
    LAYOUT one centred paper column on the burgundy desk; sticky score bar; phone = same column full width */
-:root{color-scheme:light dark;--desk:light-dark(#6b1d2a,#22090e);--paper:light-dark(#ffffff,#1c1b1f);--ink:light-dark(#191717,#ece8e3);--soft:light-dark(#6d6663,#a7a19b);--line:light-dark(#e6e1dc,#34313a);--seal:#e1251b;--hl:#ffe14d;--hl-ink:#3a2f00;--chip:light-dark(#f6f3ef,#26252b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--desk:#6b1d2a;--paper:#ffffff;--ink:#191717;--soft:#6d6663;--line:#e6e1dc;--seal:#e1251b;--hl:#ffe14d;--hl-ink:#3a2f00;--chip:#f6f3ef;--chat:#e9edf1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#22090e;--paper:#1c1b1f;--ink:#ece8e3;--soft:#a7a19b;--line:#34313a;--chip:#26252b;--chat:#15181c}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--desk:#22090e;--paper:#1c1b1f;--ink:#ece8e3;--soft:#a7a19b;--line:#34313a;--chip:#26252b;--chat:#15181c}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--desk);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh}
@@ -42,7 +43,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--desk) 92%,transparent);backdrop-filter:blur(6px);padding:10px max(16px,4vw)}
+.top{position:sticky;top:0;z-index:5;background:var(--desk);background:color-mix(in srgb,var(--desk) 92%,transparent);backdrop-filter:blur(6px);padding:10px max(16px,4vw)}
 .top-in{max-width:720px;margin:0 auto;display:grid;gap:8px}
 .meta{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:14px;gap:12px}
 .meta b{font-family:"Noto Serif TC",serif;font-size:16px}
@@ -120,7 +121,7 @@ main{padding:18px max(16px,4vw) 48px}
 .axis .t{height:10px;background:var(--chip);border:1px solid var(--line);border-radius:5px;position:relative}
 .axis .t i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--seal);translate:-50% 0}
 .axis span:last-child{text-align:right}
-.chat{background:light-dark(#e9edf1,#15181c);border-radius:10px;padding:14px;margin:18px 0;display:grid;gap:8px}
+.chat{background:var(--chat);border-radius:10px;padding:14px;margin:18px 0;display:grid;gap:8px}
 .chat .hd{font-size:13px;color:var(--soft);text-align:center}
 .bub{max-width:85%;padding:8px 12px;border-radius:14px;background:var(--paper);font-size:16px;line-height:1.55}
 .bub.me{justify-self:end;background:#9be37a;color:#13240b}
@@ -323,7 +324,7 @@ const ENDS={
  safe:{no:'分支結局：保底線',h:'另一個宇宙的你，在保底學校過得很好。',x:['你沒有再考一次。','兩年後，你在保底學校畢業了。學校旁邊的雞排很好吃。','這也是一種答案。'],me:'［穿著碩士服在校門口拿著雞排的照片］',fam:'恭喜畢業！那家雞排下次帶我們去吃。'}};
 
 const KEY='msThesis.v1',CKEY='msThesis.cards';
-const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:30,mind:60,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:''});
+const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:30,mind:60,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0});
 let G;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
@@ -422,7 +423,7 @@ function ending(){
   const cd=code(),[nm,qt]=CARDS[cd],got=cards();
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
   const ek=whichEnd(),E=ENDS[ek],ex=typeof E.x==='function'?E.x(G.g):E.x;
-  track('end-'+ek);track('card-'+cd);
+  if(!G.endTracked){track('end-'+ek);track('card-'+cd);G.endTracked=1;save()}
   $('chap').textContent=E.no.split('：')[0];
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
@@ -439,8 +440,10 @@ function ending(){
   if(G.tr.peer>=70)ps.push('分組報告的組員們，後來約你吃了一頓慶功宴。');
   if(G.tr.prof>=70)ps.push('口試結束後，教授請整間研究室吃了一頓大餐。');
   if(G.walks>=3)ps.push(`這段時間你一共散步了 ${G.walks} 次。每一次，你都有好好回來。`);
-  const ax=[['P','F'],['S','H'],['B','Z']].map(([a,b])=>{const t=G.ax[a]+G.ax[b]||1,pos=G.ax[b]/t*100;return`<div class="axis"><span>${NAMES[a]}</span><div class="t"><i style="left:${pos}%"></i></div><span>${NAMES[b]}</span></div>`}).join('');
-  const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」`;
+  const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b])=>{const t=G.ax[a]+G.ax[b]||1;return[NAMES[a],NAMES[b],G.ax[b]/t]});
+  const ax=axData.map(([la,lb,r])=>`<div class="axis"><span>${la}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${lb}</span></div>`).join('');
+  const endName=E.no.replace(/^.*：/,'');
+  const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\nhttps://steve120888.github.io/master-not-smooth/`;
   paper.innerHTML=`<div class="no">${E.no}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
@@ -449,11 +452,120 @@ function ending(){
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3><p class="quote">「${qt}」</p>${ax}</div>
   <p class="got">已解鎖 <b>${got.length}</b> / 8 種研究生${got.length<8?`，還有 ${8-got.length} 種等你解鎖。`:'。你全部解鎖了。'}</p>
-  <div class="row"><button class="go" id="copy">複製結果</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
-  <p class="got">這次的結局是「${E.no.replace(/^.*：/,'')}」。還有其他結局，換個選法試試看。</p>
+  <div class="row"><button class="go" id="copy">複製結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
+  <p class="got">這次的結局是「${endName}」。還有其他結局，換個選法試試看。</p>
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
-  $('copy').onclick=()=>{track('share');navigator.clipboard.writeText(share).then(()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
-  $('again').onclick=()=>{G=fresh();G.phase='scene';save();render();window.scrollTo({top:0})};
+  $('copy').onclick=()=>{track('share');copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
+  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData)};
+  $('again').onclick=()=>{track('replay');G=fresh();G.phase='scene';save();render();window.scrollTo({top:0})};
+}
+
+// 複製文字（支援舊版或 App 內建瀏覽器備援）
+function copyText(text,ok,fail){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok,()=>fallbackCopy(text,ok,fail));
+  }else fallbackCopy(text,ok,fail);
+}
+function fallbackCopy(text,ok,fail){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);ta.select();
+    const done=document.execCommand('copy');
+    document.body.removeChild(ta);
+    done?ok():fail();
+  }catch(e){fail()}
+}
+
+// 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載
+function saveCardImage(cd,nm,qt,endName,axData){
+  const W=1080,H=1350,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');
+  // 深酒紅精裝論文底色
+  const bg=c.createRadialGradient(W*0.5,H*0.38,80,W*0.5,H*0.5,H*0.75);
+  bg.addColorStop(0,'#7d2433');bg.addColorStop(0.6,'#6b1d2a');bg.addColorStop(1,'#4a111a');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  // 頂部標題
+  c.fillStyle='rgba(255,255,255,0.82)';
+  c.font='700 30px "Noto Serif TC","Songti TC",serif';
+  c.textAlign='center';
+  c.fillText('我的碩士不可能這麼順利',W/2,92);
+  // 中央白紙卡片
+  const px=76,py=138,pw=W-152,ph=1076;
+  c.save();
+  c.shadowColor='rgba(0,0,0,0.35)';c.shadowBlur=40;c.shadowOffsetY=16;
+  c.fillStyle='#ffffff';
+  c.beginPath();c.roundRect(px,py,pw,ph,18);c.fill();
+  c.restore();
+  // 卡片內框
+  c.strokeStyle='#191717';c.lineWidth=4;
+  c.beginPath();c.roundRect(px+26,py+26,pw-52,ph-52,12);c.stroke();
+  // 右上角紅色「命運鑑定」印章
+  c.save();
+  c.translate(px+pw-118,py+118);c.rotate(8*Math.PI/180);
+  c.fillStyle='#e1251b';
+  c.beginPath();c.roundRect(-58,-58,116,116,12);c.fill();
+  c.strokeStyle='rgba(255,255,255,0.82)';c.lineWidth=3;
+  c.beginPath();c.roundRect(-48,-48,96,96,8);c.stroke();
+  c.fillStyle='#ffffff';c.font='900 30px "Noto Serif TC","Songti TC",serif';
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillText('命運',0,-18);c.fillText('鑑定',0,20);
+  c.restore();
+  // 卡片文字
+  const lx=px+74;
+  c.textAlign='left';c.textBaseline='alphabetic';
+  c.fillStyle='#6d6663';c.font='500 28px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillText('你是哪一型研究生',lx,py+122);
+  c.fillStyle='#191717';c.font='900 108px "Noto Serif TC","Songti TC",serif';
+  c.fillText(cd,lx,py+246);
+  c.font='900 54px "Noto Serif TC","Songti TC",serif';
+  c.fillText(nm,lx,py+326);
+  // 金句自動換行
+  c.fillStyle='#2c2827';c.font='500 34px "Noto Sans TC","PingFang TC",sans-serif';
+  const qStr=`「${qt}」`,maxW=pw-148;
+  let line='',y=py+402;
+  for(const ch of qStr){
+    if(c.measureText(line+ch).width>maxW){c.fillText(line,lx,y);line=ch;y+=54;}
+    else line+=ch;
+  }
+  if(line){c.fillText(line,lx,y);y+=54;}
+  // 分隔線
+  const sepY=Math.max(y+26,py+545);
+  c.strokeStyle='#e6e1dc';c.lineWidth=2;
+  c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-74,sepY);c.stroke();
+  // 三條光譜軸
+  let ay=sepY+76;
+  const barX=lx+116,barW=pw-148-232;
+  for(const[la,lb,ratio]of axData){
+    c.fillStyle='#191717';c.font='700 30px "Noto Sans TC","PingFang TC",sans-serif';
+    c.textAlign='left';c.textBaseline='middle';c.fillText(la,lx,ay);
+    c.textAlign='right';c.fillText(lb,px+pw-74,ay);
+    c.fillStyle='#f6f3ef';c.strokeStyle='#e6e1dc';c.lineWidth=2;
+    c.beginPath();c.roundRect(barX,ay-10,barW,20,10);c.fill();c.stroke();
+    c.fillStyle='#e1251b';
+    c.beginPath();c.arc(barX+barW*ratio,ay,16,0,Math.PI*2);c.fill();
+    ay+=84;
+  }
+  // 結局標籤
+  c.fillStyle='#f6f3ef';c.strokeStyle='#e6e1dc';c.lineWidth=2;
+  c.beginPath();c.roundRect(lx,py+ph-142,pw-148,72,12);c.fill();c.stroke();
+  c.fillStyle='#6d6663';c.font='500 28px "Noto Sans TC","PingFang TC",sans-serif';
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillText(`本次結局：${endName}`,W/2,py+ph-106);
+  // 底部網址
+  c.fillStyle='rgba(255,255,255,0.75)';c.font='500 26px "Noto Sans TC","PingFang TC",sans-serif';
+  c.textAlign='center';c.textBaseline='alphabetic';
+  c.fillText('steve120888.github.io/master-not-smooth',W/2,H-54);
+  try{
+    const url=cv.toDataURL('image/png');
+    const a=document.createElement('a');
+    a.href=url;a.download=`master-not-smooth-${cd}.png`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    $('toast').textContent='已下載人格卡圖片。';
+  }catch(e){
+    $('toast').textContent='此瀏覽器不支援直接下載，請直接截圖保存。';
+  }
 }
 
 function render(){
@@ -462,9 +574,7 @@ function render(){
   if(G.phase==='end')return ending();
   scene();
 }
-function start(d){G=(d&&d.st)?d:fresh();if(G.phase!=='cover'&&!(d&&d.st))G.phase='cover';render()}
-window.claude?.hot?.snapshot?.(()=>G);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+G=fresh();render();
 }
 </script>
 </body>
