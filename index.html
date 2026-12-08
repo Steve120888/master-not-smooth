@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 </style>
 <header class="top" id="top" hidden>
   <div class="top-in">
-    <div class="meta"><b id="chap">序章</b><span id="count"></span></div>
+    <div class="meta"><b id="chap">序章</b><span><span id="count"></span><button class="mini" id="reset" type="button">重來</button></span></div>
     <div class="prog"><i id="progbar" style="width:0"></i></div>
     <div class="stats" id="stats"></div>
   </div>
@@ -133,6 +133,25 @@ main{padding:18px max(16px,4vw) 48px}
 .got b{color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .toast{font-size:14px;color:var(--soft)}
+.how{text-align:left;max-width:30em;margin:0 auto 24px;font-size:15px;line-height:1.7;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.how b{color:var(--seal)}
+.mini{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:14px;padding:2px 10px;font-size:13px;min-height:28px;margin-left:8px}
+.mini.arm{background:var(--hl);color:var(--hl-ink);border-color:transparent}
+.dex{margin:22px 0 8px}
+.dex h3{font-size:20px;margin-bottom:10px}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}
+.dx{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;font-size:14px;color:var(--soft);background:var(--chip)}
+.dx b{display:block;font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.04em}
+.dx.on{border-style:solid;color:var(--ink);background:var(--paper)}
+.dx.now{border-color:var(--seal);box-shadow:inset 0 0 0 1px var(--seal)}
+.ends{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ends span{font-size:13px;padding:2px 10px;border-radius:12px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.ends span.on{background:var(--hl);color:var(--hl-ink);border-color:transparent}
+.imgbox{margin-top:14px;text-align:center}
+.imgbox img{width:min(100%,420px);border-radius:8px;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.imgbox p{font-size:14px;color:var(--soft);margin:8px 0 0}
+.ch .k{display:inline-block;min-width:1.4em;font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:4px;text-align:center;margin-right:6px;vertical-align:2px}
+@media (pointer:coarse){.ch .k{display:none}}
 </style>
 
 <script>
@@ -323,7 +342,7 @@ const ENDS={
  phd:{no:'隱藏結局：決定讀博',h:'教授問你要不要繼續讀。你說好。',x:['口試結束，教授把你叫進辦公室。','「今年博班的考試已經過了。要不要先當一年專任助理，明年再考？」','你說好。',F+'一年後，你又站在同一間辦公室門口。這次，門牌上多了你的名字。'],me:'我要讀博士了。',fam:'你開心就好。……博士要讀幾年？'},
  safe:{no:'分支結局：保底線',h:'另一個宇宙的你，在保底學校過得很好。',x:['你沒有再考一次。','兩年後，你在保底學校畢業了。學校旁邊的雞排很好吃。','這也是一種答案。'],me:'［穿著碩士服在校門口拿著雞排的照片］',fam:'恭喜畢業！那家雞排下次帶我們去吃。'}};
 
-const KEY='msThesis.v1',CKEY='msThesis.cards';
+const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends';
 const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:30,mind:60,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0});
 let G;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
@@ -354,7 +373,8 @@ function cover(){
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
   <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 15 分鐘</dd></dl>
-  <div class="seal-big">命運<br>核可</div><br>
+  <div class="seal-big">命運<br>核可</div>
+  <div class="how">每一頁選一個選項，你的選擇會影響<b>研究進度、精神值、存款</b>，也決定最後的結局和人格卡。<br>看到紅色的<b>「命運」</b>印章，代表有些事不管你怎麼選，都會發生。</div>
   <button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}
   <p class="disc">從大四一路到口試。本作取材自真實經驗，人物、對白與部分情節為虛構。</p></div>`;
   $('start').onclick=()=>{track('start');G=fresh();G.phase='scene';save();render()};
@@ -374,7 +394,7 @@ function scene(){
   }
   h+=`<div class="txt">${para(s.x(g))}</div>`;
   if(G.pick===null){
-    h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
+    h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
   }else{
     const c=s.c(g)[G.pick.k];
     h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
@@ -424,6 +444,9 @@ function ending(){
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
   const ek=whichEnd(),E=ENDS[ek],ex=typeof E.x==='function'?E.x(G.g):E.x;
   if(!G.endTracked){track('end-'+ek);track('card-'+cd);G.endTracked=1;save()}
+  let ends=[];try{ends=JSON.parse(localStorage.getItem(EKEY))||[]}catch(e){}
+  if(!ends.includes(ek)){ends.push(ek);try{localStorage.setItem(EKEY,JSON.stringify(ends))}catch(e){}}
+  const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<span class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</span>`).join('')}</div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}</p></div>`;
   $('chap').textContent=E.no.split('：')[0];
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
@@ -451,11 +474,15 @@ function ending(){
   <div class="chat"><div class="hd">家人群組</div>${msgs.join('')}</div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3><p class="quote">「${qt}」</p>${ax}</div>
-  <p class="got">已解鎖 <b>${got.length}</b> / 8 種研究生${got.length<8?`，還有 ${8-got.length} 種等你解鎖。`:'。你全部解鎖了。'}</p>
-  <div class="row"><button class="go" id="copy">複製結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
-  <p class="got">這次的結局是「${endName}」。還有其他結局，換個選法試試看。</p>
+  <div class="imgbox" id="imgbox"></div>
+  <div class="row"><button class="go" id="copy">分享結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
+  <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
+  ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
-  $('copy').onclick=()=>{track('share');copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
+  $('copy').onclick=()=>{track('share');
+    const url='https://steve120888.github.io/master-not-smooth/';
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'我的碩士不可能這麼順利',text:share.split('\n')[0],url}).catch(()=>{})}
+    else copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='scene';save();render();window.scrollTo({top:0})};
 }
@@ -478,7 +505,10 @@ function fallbackCopy(text,ok,fail){
 }
 
 // 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載
-function saveCardImage(cd,nm,qt,endName,axData){
+async function saveCardImage(cd,nm,qt,endName,axData){
+  $('toast').textContent='產生圖片中……';
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+  if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
   const W=1080,H=1350,cv=document.createElement('canvas');
   cv.width=W;cv.height=H;
   const c=cv.getContext('2d');
@@ -559,12 +589,13 @@ function saveCardImage(cd,nm,qt,endName,axData){
   c.fillText('steve120888.github.io/master-not-smooth',W/2,H-54);
   try{
     const url=cv.toDataURL('image/png');
-    const a=document.createElement('a');
-    a.href=url;a.download=`master-not-smooth-${cd}.png`;
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    $('toast').textContent='已下載人格卡圖片。';
+    const box=$('imgbox'),touch=matchMedia('(pointer:coarse)').matches;
+    box.innerHTML=`<img alt="你的研究生人格卡：${cd} ${nm}" src="${url}"><p>${touch?'長按圖片，就能存到相簿或分享到限動。':'圖片已產生，也可以在圖片上按右鍵另存。'}</p>`;
+    if(!touch){const a=document.createElement('a');a.href=url;a.download=`master-not-smooth-${cd}.png`;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+    $('toast').textContent=touch?'圖片在下面。':'已下載人格卡圖片。';
+    box.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
-    $('toast').textContent='此瀏覽器不支援直接下載，請直接截圖保存。';
+    $('toast').textContent='此瀏覽器無法產生圖片，請直接截圖保存。';
   }
 }
 
@@ -575,6 +606,16 @@ function render(){
   scene();
 }
 G=fresh();render();
+{let armT=0;const rb=$('reset');
+ rb.onclick=()=>{if(!rb.classList.contains('arm')){rb.classList.add('arm');rb.textContent='確定重來？';clearTimeout(armT);armT=setTimeout(()=>{rb.classList.remove('arm');rb.textContent='重來'},3000);return}
+  clearTimeout(armT);rb.classList.remove('arm');rb.textContent='重來';track('restart');G=fresh();save();render();window.scrollTo({top:0})};}
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(G.phase!=='scene')return;
+  const tag=(e.target&&e.target.tagName)||'';
+  if(/^[1-4]$/.test(e.key)){const b=paper.querySelectorAll('.ch')[+e.key-1];if(b){e.preventDefault();b.click()}return}
+  if((e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const n=$('next')||$('tapb');if(n){e.preventDefault();n.click()}}
+});
 }
 </script>
 </body>
