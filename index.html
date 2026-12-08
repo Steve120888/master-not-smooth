@@ -28,9 +28,9 @@
    COLOUR binding burgundy desk, white paper, black ink, seal red, highlighter yellow
    TYPE Noto Serif TC 900 titles + Noto Sans TC body
    LAYOUT one centred paper column on the burgundy desk; sticky score bar; phone = same column full width */
-:root{color-scheme:light dark;--desk:#6b1d2a;--paper:#ffffff;--ink:#191717;--soft:#6d6663;--line:#e6e1dc;--seal:#e1251b;--hl:#ffe14d;--hl-ink:#3a2f00;--chip:#f6f3ef;--chat:#e9edf1}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#22090e;--paper:#1c1b1f;--ink:#ece8e3;--soft:#a7a19b;--line:#34313a;--chip:#26252b;--chat:#15181c}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--desk:#22090e;--paper:#1c1b1f;--ink:#ece8e3;--soft:#a7a19b;--line:#34313a;--chip:#26252b;--chat:#15181c}
+:root{color-scheme:light dark;--desk:#5e1724;--paper:#fdfbf7;--ink:#1b1817;--soft:#6a625c;--line:#e4ddd3;--seal:#d9231a;--hl:#f7d754;--hl-ink:#3a2c00;--chip:#f5f0e8;--chat:#ebe6de;--me:#efe2c9;--me-ink:#241a12}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#20080d;--paper:#1e1c20;--ink:#efeae2;--soft:#a79f97;--line:#36323a;--chip:#28252c;--chat:#161419;--me:#3e2329;--me-ink:#f6ebe6}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--desk:#20080d;--paper:#1e1c20;--ink:#efeae2;--soft:#a79f97;--line:#36323a;--chip:#28252c;--chat:#161419;--me:#3e2329;--me-ink:#f6ebe6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--desk);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh}
@@ -43,18 +43,20 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:5;background:var(--desk);background:color-mix(in srgb,var(--desk) 92%,transparent);backdrop-filter:blur(6px);padding:10px max(16px,4vw)}
+.top{position:sticky;top:0;z-index:5;background:var(--desk);background:color-mix(in srgb,var(--desk) 94%,transparent);backdrop-filter:blur(8px);padding:10px max(16px,4vw) 12px;border-bottom:1px solid rgba(255,240,210,.12)}
 .top-in{max-width:720px;margin:0 auto;display:grid;gap:8px}
-.meta{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:14px;gap:12px}
-.meta b{font-family:"Noto Serif TC",serif;font-size:16px}
-.prog{height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--hl);transition:width .4s}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.st{color:#fff;font-size:13px}
-.st span{display:flex;justify-content:space-between}
-.bar{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden;margin-top:3px}
-.bar i{display:block;height:100%;background:#fff;transition:width .5s}
-.st.low .bar i{background:var(--hl)}
+.meta{display:flex;justify-content:space-between;align-items:center;color:#fbf4e6;font-size:14px;gap:12px}
+.meta b{font-family:"Noto Serif TC","Songti TC",serif;font-size:16px;letter-spacing:.06em}
+.prog{height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#e8c675,#ffe14d);transition:width .4s ease}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st{color:rgba(255,250,242,.92);font-size:13px}
+.st span{display:flex;justify-content:space-between;align-items:baseline}
+.st b{font-variant-numeric:tabular-nums;font-weight:700}
+.bar{height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}
+.bar i{display:block;height:100%;background:rgba(255,252,246,.92);border-radius:4px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.st.low span b{color:var(--hl)}
+.st.low .bar i{background:var(--hl);box-shadow:0 0 8px rgba(247,215,84,.45)}
 .top[hidden]{display:none}
 </style>
 <header class="top" id="top" hidden>
@@ -66,72 +68,198 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 </header>
 
 <style>
-main{padding:18px max(16px,4vw) 48px}
-.paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.25),0 18px 40px -18px rgba(0,0,0,.5);padding:clamp(22px,5vw,48px);position:relative}
-.paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 22px)}
-.world{font-size:14px;color:var(--soft);border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:18px}
-.world::before{content:"同一時間　";font-weight:700;color:var(--ink)}
-.no{font-size:14px;color:var(--soft);margin-bottom:4px}
-.paper h2{font-size:clamp(26px,5vw,36px);margin-bottom:16px}
-.txt p{margin:0 0 10px}
-.choices{display:grid;gap:10px;margin-top:22px}
-.ch{text-align:left;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:12px 16px;min-height:56px;transition:transform .15s,border-color .15s}
-.ch:hover{border-color:var(--ink);transform:translateX(3px)}
-.ch b{display:block;font-size:17px}
-.ch small{display:block;color:var(--soft);font-size:14px;line-height:1.5}
-.res{margin-top:22px;border-top:2px solid var(--ink);padding-top:16px}
-.res .picked{font-size:14px;color:var(--soft);margin-bottom:8px}
-.res p{margin:0 0 10px}
-.fate{position:relative;padding:12px 14px 12px 64px;border:2px solid var(--seal);color:var(--ink);border-radius:4px;margin:12px 0}
-.fate::before{content:"命運";position:absolute;left:10px;top:50%;translate:0 -50%;width:42px;height:42px;display:grid;place-items:center;background:var(--seal);color:#fff;font:900 14px/1 "Noto Serif TC",serif;border-radius:4px;rotate:-6deg}
-.fate.stamp{animation:stamp .35s ease-out}
-@keyframes stamp{from{transform:scale(1.4);opacity:0}to{transform:none;opacity:1}}
-.deltas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
-.dl{font-size:13px;padding:2px 8px;border-radius:12px;background:var(--chip);border:1px solid var(--line);white-space:nowrap}
-.dl.up{background:var(--hl);color:var(--hl-ink);border-color:transparent}
-.go{margin-top:8px;background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:12px 22px;min-height:48px;font-weight:700}
-.fn{margin-top:26px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+main{padding:20px max(14px,4vw) 56px}
+.paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px 8px 8px 4px;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 0 rgba(0,0,0,.22),3px 3px 0 rgba(0,0,0,.12),0 20px 44px -18px rgba(0,0,0,.55);padding:clamp(22px,5vw,46px) clamp(20px,5vw,46px) clamp(24px,5vw,46px) clamp(26px,5.5vw,52px);position:relative}
+.paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 24px);border-right:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+/* 章節扉頁與鋼筆線稿插圖 */
+.ch-head{text-align:center;padding:4px 0 18px;margin-bottom:18px;border-bottom:1.5px double var(--line);position:relative}
+.ch-head .ch-k{font:700 11px/1 Georgia,"Times New Roman",serif;letter-spacing:.26em;color:var(--soft);text-transform:uppercase}
+.ch-head .ch-art{display:block;width:96px;height:54px;margin:8px auto 6px;color:var(--ink)}
+.ch-head .ch-name{display:inline-flex;align-items:center;gap:12px;font:900 clamp(18px,4.5vw,21px)/1.2 "Noto Serif TC","Songti TC",serif;letter-spacing:.18em;color:var(--ink)}
+.ch-head .ch-name::before,.ch-head .ch-name::after{content:"";width:28px;height:1px;background:var(--line)}
+.world{font-size:13.5px;color:var(--soft);border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:18px;line-height:1.65}
+.world::before{content:"同一時間";display:inline-block;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-right:8px;vertical-align:1px}
+.no{font-size:13.5px;color:var(--soft);letter-spacing:.04em;margin-bottom:6px}
+.paper h2{font-size:clamp(25px,5vw,34px);margin-bottom:18px;line-height:1.25}
+.txt p{margin:0 0 12px}
+.choices{display:grid;gap:11px;margin-top:24px}
+.ch{position:relative;text-align:left;background:var(--chip);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:13px 16px;min-height:58px;transition:transform .14s,border-color .14s,background .14s,box-shadow .14s}
+.ch:hover{border-color:var(--ink);border-left-color:var(--seal);background:var(--paper);transform:translateX(3px);box-shadow:0 6px 16px -10px rgba(0,0,0,.28)}
+.ch:active{transform:translateX(1px) scale(.99)}
+.ch b{display:block;font-size:16.5px;line-height:1.45;margin-bottom:2px}
+.ch small{display:block;color:var(--soft);font-size:14px;line-height:1.55}
+.res{margin-top:24px;border-top:3px double var(--line);padding-top:18px}
+.res .picked{display:inline-block;font-size:13px;color:var(--soft);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:2px 10px;margin-bottom:12px}
+.res p{margin:0 0 11px}
+.fate{position:relative;padding:14px 16px 14px 72px;border:1.5px solid var(--seal);background:rgba(225,37,27,.05);background:color-mix(in srgb,var(--seal) 6%,var(--paper));color:var(--ink);border-radius:5px;margin:14px 0;box-shadow:inset 3px 0 0 var(--seal)}
+.fate::before{content:"命運";position:absolute;left:14px;top:50%;translate:0 -50%;width:46px;height:46px;display:grid;place-items:center;background:var(--seal);color:#fff;font:900 15px/1 "Noto Serif TC","Songti TC",serif;letter-spacing:.04em;border-radius:5px;rotate:-7deg;box-shadow:inset 0 0 0 2.5px var(--seal),inset 0 0 0 4px rgba(255,255,255,.78),0 3px 8px rgba(225,37,27,.32)}
+.fate.stamp{animation:fate-shake .52s cubic-bezier(.22,1,.36,1) both}
+.fate.stamp::before{animation:seal-slam .46s cubic-bezier(.16,1,.3,1) both}
+@keyframes seal-slam{
+  0%{transform:scale(2.2) rotate(-14deg);opacity:0}
+  42%{transform:scale(.9) rotate(2deg);opacity:1}
+  68%{transform:scale(1.04) rotate(-1deg);opacity:1}
+  100%{transform:none;opacity:1}
+}
+@keyframes fate-shake{
+  0%,34%{transform:none;opacity:0}
+  38%{opacity:1;transform:translate3d(2px,1.5px,0)}
+  50%{transform:translate3d(-2px,-1px,0)}
+  64%{transform:translate3d(1.5px,.5px,0)}
+  78%{transform:translate3d(-1px,0,0)}
+  100%{transform:none;opacity:1}
+}
+.deltas{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+.dl{font-size:13px;font-weight:500;padding:3px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dl.up{background:var(--hl);color:var(--hl-ink);border-color:transparent;font-weight:700}
+.go{margin-top:8px;background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:12px 24px;min-height:48px;font-weight:700;letter-spacing:.03em;box-shadow:0 6px 14px -8px rgba(0,0,0,.45);transition:transform .14s,opacity .14s}
+.go:hover{opacity:.9;transform:translateY(-1px)}
+.go:active{transform:translateY(0)}
+.fn{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--soft);line-height:1.65}
 .fn sup{color:var(--seal);font-weight:700;margin-right:4px}
-.tap{margin:18px 0 4px;padding:14px;background:var(--chip);border-radius:6px}
-.tap .pg{font-size:15px;min-height:3em}
-.tap .ln{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 12px}
-.tap .ln i{display:block;height:100%;background:var(--seal);transition:width .2s}
+.tap{margin:18px 0 6px;padding:16px;background:var(--chip);border:1px solid var(--line);border-radius:6px}
+.tap .pg{font-size:15.5px;min-height:3em;line-height:1.65}
+.tap .ln{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 14px}
+.tap .ln i{display:block;height:100%;background:var(--seal);transition:width .25s ease}
 </style>
 <main>
   <article class="paper" id="paper" aria-live="polite"></article>
 </main>
 
 <style>
-.cover{text-align:center;padding-block:clamp(16px,6vw,48px)}
-.cover .uni{font:700 16px/1.6 "Noto Serif TC",serif;color:var(--soft)}
-.cover h1{font-size:clamp(34px,8vw,54px);margin:28px 0 8px}
-.cover .sub{color:var(--soft);margin-bottom:32px}
-.cover dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 16px;font-family:"Noto Serif TC",serif;font-weight:700;margin:0 0 32px}
-.cover dt{text-align:right;color:var(--soft)}.cover dd{margin:0;text-align:left}
-.cover .seal-big{display:inline-grid;place-items:center;width:64px;height:64px;background:var(--seal);color:#fff;font:900 18px/1.1 "Noto Serif TC",serif;border-radius:6px;rotate:-8deg;margin-bottom:24px}
-.cover .disc{font-size:13px;color:var(--soft);margin-top:20px}
-.cover .go{font-size:18px;padding:14px 32px}
-.ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:44px;color:var(--soft);font-size:14px;margin-left:8px}
-.card{border:2px solid var(--ink);border-radius:8px;padding:clamp(18px,4vw,28px);margin:20px 0;position:relative;background:var(--paper)}
-.card .code{font:900 clamp(40px,10vw,64px)/1 "Noto Serif TC",serif;letter-spacing:.04em}
-.card h3{font-size:clamp(24px,5vw,30px);margin:8px 0}
-.card .quote{font-size:18px;margin:8px 0 16px}
-.card .seal-big{position:absolute;right:18px;top:18px;width:56px;height:56px;display:grid;place-items:center;background:var(--seal);color:#fff;font:900 14px/1.15 "Noto Serif TC",serif;border-radius:6px;rotate:8deg;text-align:center}
-.axis{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.2em;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.cover{position:relative;text-align:center;padding:clamp(24px,5vw,44px) clamp(18px,5vw,42px) clamp(22px,4.5vw,38px) clamp(38px,7vw,64px);color:#f5e6c8}
+/* 精裝碩士論文封面（套用在 .paper.is-cover） */
+.paper.is-cover{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 54% 34%,#7d2232 0%,#5e1522 58%,#3e0b14 100%);
+  border-radius:4px 10px 10px 4px;
+  padding:0;
+  border:1px solid rgba(232,202,140,.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255,236,196,.18),
+    inset -2px 0 0 rgba(255,244,224,.12),
+    4px 4px 0 #ebe4d8,
+    5px 5px 0 rgba(0,0,0,.22),
+    8px 8px 0 #dfd6c6,
+    0 24px 52px -16px rgba(0,0,0,.72);
+  overflow:hidden;
+}
+/* 精裝書背與燙金壓槽 */
+.paper.is-cover::before{
+  width:clamp(22px,4.6vw,38px);
+  background:linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.16) 55%,rgba(255,232,185,.12) 76%,rgba(0,0,0,.44) 92%,rgba(232,202,140,.28) 100%);
+  box-shadow:inset -1px 0 0 rgba(0,0,0,.45),2px 0 0 rgba(232,202,140,.16);
+}
+/* 封面雙層燙金線框 */
+.cover-frame{position:absolute;inset:clamp(12px,2.8vw,22px) clamp(12px,2.8vw,22px) clamp(12px,2.8vw,22px) clamp(32px,6vw,54px);border:1.5px solid rgba(232,202,140,.42);border-radius:2px;pointer-events:none}
+.cover-frame::after{content:"";position:absolute;inset:5px;border:1px solid rgba(232,202,140,.18);pointer-events:none}
+.cover .uni{font:700 clamp(14px,3.6vw,17px)/1.75 "Noto Serif TC","Songti TC",serif;letter-spacing:.22em;color:#e6cb95;margin-bottom:4px}
+.cover .crest{width:34px;height:14px;margin:0 auto 14px;opacity:.75;display:block}
+.cover h1{
+  font-size:clamp(28px,7.5vw,50px);
+  line-height:1.22;
+  letter-spacing:.04em;
+  margin:14px 0 8px;
+  color:#f4d99b;
+  background:linear-gradient(180deg,#fff5d6 0%,#ebd08e 48%,#c79c4c 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.38));
+}
+.cover .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,3vw,15px);letter-spacing:.05em;color:rgba(244,225,186,.72);margin-bottom:20px}
+.cover .rule{width:84px;height:1px;margin:0 auto 18px;background:linear-gradient(90deg,transparent,rgba(232,202,140,.7),transparent)}
+.cover dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:5px 16px;font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(14px,3.5vw,16px);font-weight:700;margin:0 0 20px;letter-spacing:.05em}
+.cover dt{text-align:right;color:rgba(232,202,140,.72)}.cover dd{margin:0;text-align:left;color:#fbf0d8}
+.cover .seal-big{
+  display:inline-grid;place-items:center;
+  width:68px;height:68px;
+  background:#d9231a;
+  color:#fff;
+  font:900 18px/1.12 "Noto Serif TC","Songti TC",serif;
+  border-radius:7px;
+  rotate:-8deg;
+  margin-bottom:22px;
+  border:1.5px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 0 0 4px #d9231a,inset 0 0 0 6px rgba(255,255,255,.78),0 8px 20px rgba(0,0,0,.42);
+}
+.cover .how{
+  text-align:left;
+  max-width:29em;
+  margin:0 auto 24px;
+  font-size:14.5px;
+  line-height:1.72;
+  background:rgba(28,6,11,.42);
+  border:1px solid rgba(232,202,140,.28);
+  border-radius:6px;
+  padding:13px 16px;
+  color:rgba(251,240,216,.9);
+  backdrop-filter:blur(2px);
+}
+.cover .how b{color:#f5d589}
+.cover .disc{font-size:12.5px;color:rgba(244,225,186,.62);margin-top:20px;letter-spacing:.02em}
+.cover .act{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center}
+.cover .go{
+  font-size:17px;
+  padding:13px 32px;
+  margin-top:0;
+  background:linear-gradient(180deg,#f5dca0 0%,#d9b263 100%);
+  color:#2b070e;
+  border:1px solid rgba(255,244,214,.6);
+  box-shadow:0 8px 20px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .15s,filter .15s;
+}
+.cover .go:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.cover .ghost{
+  margin-left:0;
+  border:1px solid rgba(232,202,140,.48);
+  color:#f5e6c8;
+  background:rgba(255,244,214,.06);
+  transition:background .15s,border-color .15s;
+}
+.cover .ghost:hover{background:rgba(255,244,214,.14);border-color:rgba(232,202,140,.8)}
+body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e 70%,#170407 100%) fixed}
+@media (max-width:480px){
+  .cover .uni{letter-spacing:.1em;font-size:13.5px}
+  .cover .how{font-size:14px;padding:11px 13px}
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#280a10 0%,#140407 72%,#0b0204 100%)}
+  :root:not([data-theme=light]) .paper.is-cover{box-shadow:inset 0 1px 0 rgba(255,236,196,.14),inset -2px 0 0 rgba(255,244,224,.1),4px 4px 0 #3a3430,5px 5px 0 rgba(0,0,0,.45),8px 8px 0 #2b2623,0 24px 52px -16px rgba(0,0,0,.85)}
+}
+.ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:44px;color:var(--soft);font-size:14px;transition:border-color .14s,color .14s,background .14s}
+.ghost:hover{border-color:var(--ink);color:var(--ink);background:var(--chip)}
+.card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35)}
+.card .code{font:900 clamp(40px,10vw,64px)/1.02 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em;margin-top:4px}
+.card h3{font-size:clamp(23px,5vw,30px);margin:8px 0 6px}
+.card .quote{font-size:17px;line-height:1.65;margin:8px 0 18px;color:var(--ink)}
+.card .seal-big{position:absolute;right:20px;top:20px;width:58px;height:58px;display:grid;place-items:center;background:var(--seal);color:#fff;font:900 14px/1.15 "Noto Serif TC","Songti TC",serif;border-radius:6px;rotate:7deg;text-align:center;box-shadow:inset 0 0 0 2.5px var(--seal),inset 0 0 0 4px rgba(255,255,255,.78),0 4px 12px rgba(217,35,26,.28)}
+.axis{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px;margin:9px 0}
 .axis .t{height:10px;background:var(--chip);border:1px solid var(--line);border-radius:5px;position:relative}
-.axis .t i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--seal);translate:-50% 0}
+.axis .t::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}
+.axis .t i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--seal);translate:-50% 0;box-shadow:0 0 0 2px var(--paper),0 2px 5px rgba(0,0,0,.22)}
 .axis span:last-child{text-align:right}
-.chat{background:var(--chat);border-radius:10px;padding:14px;margin:18px 0;display:grid;gap:8px}
-.chat .hd{font-size:13px;color:var(--soft);text-align:center}
-.bub{max-width:85%;padding:8px 12px;border-radius:14px;background:var(--paper);font-size:16px;line-height:1.55}
-.bub.me{justify-self:end;background:#9be37a;color:#13240b}
-.bub .who{display:block;font-size:12px;color:var(--soft)}
-.bub.photo{font-size:14px;color:var(--soft);border:1px dashed var(--line)}
-.ps{border-left:3px solid var(--hl);padding-left:12px;margin:16px 0}
-.ps p{margin:4px 0;font-size:15px}
+/* 手機群組聊天視窗（原創極簡風格，不含任何品牌商標） */
+.chat{background:var(--chat);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:20px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.chat .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--ink)}
+.chat .hd-sub{font-size:12px;font-weight:400;color:var(--soft)}
+.chat-body{padding:14px;display:grid;gap:10px}
+.chat-date{justify-self:center;font-size:11.5px;color:var(--soft);background:color-mix(in srgb,var(--paper) 75%,transparent);padding:2px 10px;border-radius:10px;margin-bottom:2px}
+.bub{max-width:84%;padding:9px 13px;border-radius:16px 16px 16px 4px;background:var(--paper);color:var(--ink);font-size:15.5px;line-height:1.58;box-shadow:0 1px 2px rgba(0,0,0,.07);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.bub.me{justify-self:end;background:var(--me);color:var(--me-ink);border-radius:16px 16px 4px 16px;border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
+.bub .who{display:block;font-size:11.5px;font-weight:700;color:var(--soft);margin-bottom:2px}
+.bub.photo{font-size:14px;color:var(--soft);border:1.5px dashed var(--line);background:var(--paper);display:flex;align-items:center;gap:8px;padding:10px 13px}
+.bub.me.photo{background:var(--me);color:var(--me-ink);border-style:dashed;border-color:color-mix(in srgb,var(--me-ink) 28%,transparent)}
+.bub.photo::before{content:"";flex:none;width:22px;height:18px;border:1.5px solid currentColor;border-radius:3px;opacity:.65;background:radial-gradient(circle at 35% 38%,currentColor 1.8px,transparent 2px),linear-gradient(135deg,transparent 52%,currentColor 53%,currentColor 62%,transparent 63%)}
+.chat-foot{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--paper);border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+.chat-foot span{flex:1;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:5px 12px;opacity:.8}
+.ps{border-left:3px solid var(--hl);background:var(--chip);border-radius:0 6px 6px 0;padding:10px 14px;margin:18px 0}
+.ps p{margin:5px 0;font-size:15px;line-height:1.65}
 .got{font-size:14px;color:var(--soft)}
 .got b{color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.row .go{margin-top:0}
 .toast{font-size:14px;color:var(--soft)}
 .how{text-align:left;max-width:30em;margin:0 auto 24px;font-size:15px;line-height:1.7;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
 .how b{color:var(--seal)}
@@ -417,28 +545,43 @@ function bars(){
   $('progbar').style.width=(G.i/q.length*100)+'%';
 }
 const para=a=>a.map(s=>s.startsWith(F)?`<p class="fate stamp">${s.slice(F.length)}</p>`:`<p>${s}</p>`).join('');
+// 各章節開頭扉頁資訊與簡潔鋼筆線稿 SVG（不更動任何劇本與流程）
+const CH_ART={
+  '序章':['PROLOGUE','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 42V14c8-2 20-2 32 3 12-5 24-5 32-3v28c-8-2-20-2-32 3-12-5-24-5-32-3z"/><path d="M48 17v28"/><path d="M24 23h14M24 29h12M58 23h14M58 29h10" opacity=".45"/><path d="M65 11l13-7-3 12-10 5 0-10z" stroke="var(--seal)" fill="var(--paper)"/><circle cx="71" cy="12" r="1.2" fill="var(--seal)" stroke="none"/></svg>'],
+  '碩一上':['CHAPTER I','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 44h64"/><path d="M24 44v-7h22v7M26 37v-6h20v6M23 31v-6h22v6"/><path d="M68 44V26l-7-12h-9"/><path d="M48 14l-6 9h16l-6-9z" fill="var(--paper)"/><path d="M60 44h16"/><path d="M46 27l-2 4M50 28v4M54 27l2 4" stroke="var(--seal)" opacity=".85"/></svg>'],
+  '碩一下':['CHAPTER II','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 8h30l10 10v28H28z"/><path d="M58 8v10h10"/><path d="M36 22h18M36 29h24M36 36h16" opacity=".45"/><path d="M34 29h26" stroke="var(--seal)" stroke-width="1.8"/><circle cx="62" cy="36" r="6" stroke="var(--seal)" fill="var(--paper)"/><path d="M60.2 34.5c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8c0 1-1.8 1.3-1.8 2.4" stroke="var(--seal)"/><circle cx="62" cy="39.3" r=".7" fill="var(--seal)" stroke="none"/></svg>'],
+  '碩二上':['CHAPTER III','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 22h28v16a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8V22z"/><path d="M50 25h5a5 5 0 0 1 0 10h-5"/><path d="M18 46h38"/><path d="M30 16c0-3 3-3 3-6M38 15c0-3 3-3 3-6M45 16c0-3 3-3 3-6" opacity=".55"/><path d="M64 14h14M64 46h14M66 14c0 10 5 12 5 16s-5 6-5 16M76 14c0 10-5 12-5 16s5 6 5 16"/><path d="M68 43h6l-3-5z" fill="var(--seal)" stroke="none"/></svg>'],
+  '碩二下':['CHAPTER IV','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 10L18 22l30 12 30-12L48 10z"/><path d="M29 27v11c0 4 9 7 19 7s19-3 19-7V27"/><path d="M74 24v15" stroke="var(--seal)" stroke-width="1.8"/><circle cx="74" cy="41" r="2.6" fill="var(--seal)" stroke="none"/></svg>']
+};
 
 function cover(){
   $('top').hidden=true;
+  paper.classList.add('is-cover');
+  document.body.classList.add('cover-mode');
   const had=load();
   paper.innerHTML=`<div class="cover">
+  <div class="cover-frame" aria-hidden="true"></div>
+  <svg class="crest" viewBox="0 0 68 24" aria-hidden="true"><path d="M2 12h22M44 12h22M34 4l6 8-6 8-6-8z" fill="none" stroke="#e6cb95" stroke-width="1.5"/></svg>
   <div class="uni">國立中字輩大學　某某研究所<br>碩士論文</div>
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
+  <div class="rule" aria-hidden="true"></div>
   <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 5～10 分鐘</dd></dl>
   <div class="seal-big">命運<br>核可</div>
   <div class="how">每一頁選一個選項，你的選擇會影響<b>研究進度、精神值、存款</b>，也決定最後的結局和人格卡。<br>看到紅色的<b>「命運」</b>印章，代表有些事不管你怎麼選，都會發生。</div>
-  <button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}
+  <div class="act"><button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}</div>
   <p class="disc">從大四一路到口試。本作取材自真實經驗，人物、對白與部分情節為虛構。</p></div>`;
   $('start').onclick=()=>{track('start');G=fresh();G.phase='scene';save();render()};
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
 }
 
 function scene(){
-  const id=seq()[G.i],s=S[id],g=ctx();
+  const q=seq(),id=q[G.i],s=S[id],g=ctx();
   if(G.pick===null&&G.tapN===0)track('page-'+id);
   $('chap').textContent=s.ch;bars();
-  let h=`<div class="world">${s.w}</div><div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>`;
+  const chMain=s.ch.split('・')[0],prevCh=G.i>0?S[q[G.i-1]].ch.split('・')[0]:'';
+  const chBanner=(chMain!==prevCh&&CH_ART[chMain])?`<div class="ch-head"><div class="ch-k">${CH_ART[chMain][0]}</div>${CH_ART[chMain][1]}<div class="ch-name">${chMain}</div></div>`:'';
+  let h=`${chBanner}<div class="world">${s.w}</div><div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>`;
   if(s.tap&&G.tapN<s.tap.length){
     h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${G.tapN/s.tap.length*100}%"></i></div><button class="go" id="tapb">下一頁</button></div>`;
     paper.innerHTML=h;
@@ -533,7 +676,7 @@ function ending(){
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
   <p>${ek==='work'?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
-  <div class="chat"><div class="hd">家人群組</div>${msgs.join('')}</div>
+  <div class="chat"><div class="hd"><span>家人群組</span><span class="hd-sub">今天 晚上</span></div><div class="chat-body"><div class="chat-date">晚上</div>${msgs.join('')}</div><div class="chat-foot" aria-hidden="true"><span>傳送訊息…</span></div></div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3><p class="quote">「${qt}」</p>${ax}</div>
   <div class="imgbox" id="imgbox"></div>
@@ -574,79 +717,98 @@ async function saveCardImage(cd,nm,qt,endName,axData){
   const W=1080,H=1350,cv=document.createElement('canvas');
   cv.width=W;cv.height=H;
   const c=cv.getContext('2d');
-  // 深酒紅精裝論文底色
-  const bg=c.createRadialGradient(W*0.5,H*0.38,80,W*0.5,H*0.5,H*0.75);
-  bg.addColorStop(0,'#7d2433');bg.addColorStop(0.6,'#6b1d2a');bg.addColorStop(1,'#4a111a');
+  // 深酒紅精裝論文底色＋古典燙金細框
+  const bg=c.createRadialGradient(W*0.52,H*0.36,80,W*0.5,H*0.5,H*0.78);
+  bg.addColorStop(0,'#7b2131');bg.addColorStop(0.58,'#5e1522');bg.addColorStop(1,'#3a0a12');
   c.fillStyle=bg;c.fillRect(0,0,W,H);
-  // 頂部標題
-  c.fillStyle='rgba(255,255,255,0.82)';
-  c.font='700 30px "Noto Serif TC","Songti TC",serif';
+  // 外圍雙層燙金細線
+  c.strokeStyle='rgba(232,202,140,0.34)';c.lineWidth=2;
+  c.strokeRect(28,28,W-56,H-56);
+  c.strokeStyle='rgba(232,202,140,0.16)';c.lineWidth=1;
+  c.strokeRect(38,38,W-76,H-76);
+  // 頂部標題與菱形書飾
+  c.fillStyle='#ebd08e';
+  c.font='700 28px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';
-  c.fillText('我的碩士不可能這麼順利',W/2,92);
-  // 中央白紙卡片
-  const px=76,py=138,pw=W-152,ph=1076;
+  c.fillText('— ◇  我的碩士不可能這麼順利  ◇ —',W/2,92);
+  // 中央溫潤米白論文紙卡（含左側裝訂線與厚邊陰影）
+  const px=76,py=134,pw=W-152,ph=1082;
   c.save();
-  c.shadowColor='rgba(0,0,0,0.35)';c.shadowBlur=40;c.shadowOffsetY=16;
-  c.fillStyle='#ffffff';
-  c.beginPath();c.roundRect(px,py,pw,ph,18);c.fill();
+  c.shadowColor='rgba(0,0,0,0.45)';c.shadowBlur=44;c.shadowOffsetY=18;
+  c.fillStyle='#fdfbf7';
+  c.beginPath();c.roundRect(px,py,pw,ph,14);c.fill();
   c.restore();
-  // 卡片內框
-  c.strokeStyle='#191717';c.lineWidth=4;
-  c.beginPath();c.roundRect(px+26,py+26,pw-52,ph-52,12);c.stroke();
-  // 右上角紅色「命運鑑定」印章
+  // 紙卡左側裝訂虛線感
+  c.strokeStyle='#e4ddd3';c.lineWidth=2;
+  for(let dy=py+36;dy<py+ph-36;dy+=26){c.beginPath();c.moveTo(px+6,dy);c.lineTo(px+16,dy);c.stroke();}
+  // 雙層墨黑與淡線內框
+  c.strokeStyle='#1b1817';c.lineWidth=3.5;
+  c.beginPath();c.roundRect(px+26,py+26,pw-52,ph-52,10);c.stroke();
+  c.strokeStyle='#e4ddd3';c.lineWidth=1.5;
+  c.beginPath();c.roundRect(px+36,py+36,pw-72,ph-72,6);c.stroke();
+  // 右上角雙框朱紅「命運鑑定」印章
   c.save();
-  c.translate(px+pw-118,py+118);c.rotate(8*Math.PI/180);
-  c.fillStyle='#e1251b';
-  c.beginPath();c.roundRect(-58,-58,116,116,12);c.fill();
-  c.strokeStyle='rgba(255,255,255,0.82)';c.lineWidth=3;
-  c.beginPath();c.roundRect(-48,-48,96,96,8);c.stroke();
+  c.translate(px+pw-120,py+122);c.rotate(7*Math.PI/180);
+  c.shadowColor='rgba(217,35,26,0.3)';c.shadowBlur=16;c.shadowOffsetY=6;
+  c.fillStyle='#d9231a';
+  c.beginPath();c.roundRect(-60,-60,120,120,12);c.fill();
+  c.shadowColor='transparent';
+  c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;
+  c.beginPath();c.roundRect(-49,-49,98,98,7);c.stroke();
   c.fillStyle='#ffffff';c.font='900 30px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';c.textBaseline='middle';
   c.fillText('命運',0,-18);c.fillText('鑑定',0,20);
   c.restore();
   // 卡片文字
-  const lx=px+74;
+  const lx=px+78;
   c.textAlign='left';c.textBaseline='alphabetic';
-  c.fillStyle='#6d6663';c.font='500 28px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillStyle='#6a625c';c.font='500 26px "Noto Sans TC","PingFang TC",sans-serif';
   c.fillText('你是哪一型研究生',lx,py+122);
-  c.fillStyle='#191717';c.font='900 108px "Noto Serif TC","Songti TC",serif';
-  c.fillText(cd,lx,py+246);
+  c.fillStyle='#1b1817';c.font='900 110px "Noto Serif TC","Songti TC",serif';
+  c.fillText(cd,lx,py+248);
   c.font='900 54px "Noto Serif TC","Songti TC",serif';
-  c.fillText(nm,lx,py+326);
+  c.fillText(nm,lx,py+328);
   // 金句自動換行
-  c.fillStyle='#2c2827';c.font='500 34px "Noto Sans TC","PingFang TC",sans-serif';
-  const qStr=`「${qt}」`,maxW=pw-148;
-  let line='',y=py+402;
+  c.fillStyle='#2c2623';c.font='500 34px "Noto Sans TC","PingFang TC",sans-serif';
+  const qStr=`「${qt}」`,maxW=pw-156;
+  let line='',y=py+406;
   for(const ch of qStr){
     if(c.measureText(line+ch).width>maxW){c.fillText(line,lx,y);line=ch;y+=54;}
     else line+=ch;
   }
   if(line){c.fillText(line,lx,y);y+=54;}
-  // 分隔線
-  const sepY=Math.max(y+26,py+545);
-  c.strokeStyle='#e6e1dc';c.lineWidth=2;
-  c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-74,sepY);c.stroke();
-  // 三條光譜軸
-  let ay=sepY+76;
-  const barX=lx+116,barW=pw-148-232;
+  // 雙細分隔線
+  const sepY=Math.max(y+26,py+548);
+  c.strokeStyle='#e4ddd3';c.lineWidth=2;
+  c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-78,sepY);c.stroke();
+  c.beginPath();c.moveTo(lx,sepY+6);c.lineTo(px+pw-78,sepY+6);c.stroke();
+  // 三條光譜軸（含中線刻度與外環紅點）
+  let ay=sepY+80;
+  const barX=lx+116,barW=pw-156-232;
   for(const[la,lb,ratio]of axData){
-    c.fillStyle='#191717';c.font='700 30px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillStyle='#1b1817';c.font='700 30px "Noto Sans TC","PingFang TC",sans-serif';
     c.textAlign='left';c.textBaseline='middle';c.fillText(la,lx,ay);
-    c.textAlign='right';c.fillText(lb,px+pw-74,ay);
-    c.fillStyle='#f6f3ef';c.strokeStyle='#e6e1dc';c.lineWidth=2;
+    c.textAlign='right';c.fillText(lb,px+pw-78,ay);
+    c.fillStyle='#f5f0e8';c.strokeStyle='#e4ddd3';c.lineWidth=2;
     c.beginPath();c.roundRect(barX,ay-10,barW,20,10);c.fill();c.stroke();
-    c.fillStyle='#e1251b';
-    c.beginPath();c.arc(barX+barW*ratio,ay,16,0,Math.PI*2);c.fill();
+    c.strokeStyle='#d6cdc0';c.lineWidth=2;
+    c.beginPath();c.moveTo(barX+barW/2,ay-14);c.lineTo(barX+barW/2,ay+14);c.stroke();
+    c.fillStyle='#fdfbf7';
+    c.beginPath();c.arc(barX+barW*ratio,ay,20,0,Math.PI*2);c.fill();
+    c.fillStyle='#d9231a';
+    c.beginPath();c.arc(barX+barW*ratio,ay,15,0,Math.PI*2);c.fill();
     ay+=84;
   }
-  // 結局標籤
-  c.fillStyle='#f6f3ef';c.strokeStyle='#e6e1dc';c.lineWidth=2;
-  c.beginPath();c.roundRect(lx,py+ph-142,pw-148,72,12);c.fill();c.stroke();
-  c.fillStyle='#6d6663';c.font='500 28px "Noto Sans TC","PingFang TC",sans-serif';
+  // 結局標籤（酒紅金字精裝書腰風格）
+  c.fillStyle='#5e1522';
+  c.beginPath();c.roundRect(lx,py+ph-144,pw-156,74,10);c.fill();
+  c.strokeStyle='rgba(232,202,140,0.55)';c.lineWidth=2;
+  c.beginPath();c.roundRect(lx+5,py+ph-139,pw-166,64,7);c.stroke();
+  c.fillStyle='#f5e2b5';c.font='700 28px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';c.textBaseline='middle';
-  c.fillText(`本次結局：${endName}`,W/2,py+ph-106);
+  c.fillText(`本次結局：${endName}`,W/2,py+ph-107);
   // 底部網址
-  c.fillStyle='rgba(255,255,255,0.75)';c.font='500 26px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillStyle='rgba(244,225,186,0.78)';c.font='500 25px "Noto Sans TC","PingFang TC",sans-serif';
   c.textAlign='center';c.textBaseline='alphabetic';
   c.fillText('steve120888.github.io/master-not-smooth',W/2,H-54);
   try{
@@ -663,6 +825,8 @@ async function saveCardImage(cd,nm,qt,endName,axData){
 
 function render(){
   if(G.phase==='cover')return cover();
+  paper.classList.remove('is-cover');
+  document.body.classList.remove('cover-mode');
   $('top').hidden=false;
   if(G.phase==='end')return ending();
   scene();
