@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的碩士不可能這麼順利</title>
-<meta name="description" content="從大四一路到口試，15 分鐘測出你是哪一型研究生">
+<meta name="description" content="從大四一路到口試，10 分鐘測出你是哪一型研究生">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://steve120888.github.io/master-not-smooth/">
 <meta property="og:title" content="我的碩士不可能這麼順利">
-<meta property="og:description" content="從大四一路到口試，15 分鐘測出你是哪一型研究生">
+<meta property="og:description" content="從大四一路到口試，10 分鐘測出你是哪一型研究生">
 <meta property="og:image" content="https://steve120888.github.io/master-not-smooth/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="我的碩士不可能這麼順利">
-<meta name="twitter:description" content="從大四一路到口試，15 分鐘測出你是哪一型研究生">
+<meta name="twitter:description" content="從大四一路到口試，10 分鐘測出你是哪一型研究生">
 <meta name="twitter:image" content="https://steve120888.github.io/master-not-smooth/og.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23e1251b'/%3E%3Crect x='9' y='9' width='46' height='46' rx='6' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' font-weight='900' font-family='serif' fill='%23fff'%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -388,7 +388,7 @@ const ENDS={
  safe:{no:'分支結局：保底線',h:'另一個宇宙的你，在保底學校過得很好。',x:['你沒有再考一次。','兩年後，你在保底學校畢業了。學校旁邊的雞排很好吃。','這也是一種答案。'],me:'［穿著碩士服在校門口拿著雞排的照片］',fam:'恭喜畢業！那家雞排下次帶我們去吃。'}};
 
 const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends';
-const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0});
+const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now()});
 let G;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
@@ -417,7 +417,7 @@ function cover(){
   <div class="uni">國立中字輩大學　某某研究所<br>碩士論文</div>
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
-  <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 15 分鐘</dd></dl>
+  <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 5～10 分鐘</dd></dl>
   <div class="seal-big">命運<br>核可</div>
   <div class="how">每一頁選一個選項，你的選擇會影響<b>研究進度、精神值、存款</b>，也決定最後的結局和人格卡。<br>看到紅色的<b>「命運」</b>印章，代表有些事不管你怎麼選，都會發生。</div>
   <button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}
@@ -490,7 +490,7 @@ function ending(){
   const cd=code(),[nm,qt]=CARDS[cd],got=cards();
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
   const ek=whichEnd(),E=ENDS[ek],ex=typeof E.x==='function'?E.x(G.g):E.x;
-  if(!G.endTracked){track('end-'+ek);track('card-'+cd);G.endTracked=1;save()}
+  if(!G.endTracked){track('end-'+ek);track('card-'+cd);const mins=(Date.now()-(G.t0||Date.now()))/60000;track('time-'+(mins<5?'0-5':mins<10?'5-10':mins<15?'10-15':'15plus'));G.endTracked=1;save()}
   let ends=[];try{ends=JSON.parse(localStorage.getItem(EKEY))||[]}catch(e){}
   if(!ends.includes(ek)){ends.push(ek);try{localStorage.setItem(EKEY,JSON.stringify(ends))}catch(e){}}
   const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<span class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</span>`).join('')}</div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}</p></div>`;
