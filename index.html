@@ -354,6 +354,12 @@ X2:{ch:'碩二下',t:'口試',w:'口試教室外，下一位學長正在走廊�
 };
 Object.assign(S,X);
 // 每個選項的數值取捨（鍵：事件代號-選項序號；G6 依是否提早做完分 G6e／G6l）
+S.W1={ch:'碩二上',t:'教授約談',w:'同屆同學在群組貼了論文第三章的初稿。',
+ x:()=>['教授把你叫進辦公室，打開你的論文進度表。','「照這個進度，可能要延畢喔。」','他的語氣很平靜。這讓你更緊張。'],
+ c:()=>[
+ {t:'擬一份補救時程表',d:'從今天開始追進度。',ax:'P',fx:{prog:15,mind:-10},tr:{prof:5},r:['你回去排了一份每週進度表，貼在螢幕旁邊。','接下來兩個月，你幾乎沒有週末。']},
+ {t:'坦白卡住的地方',d:'把問題攤開來講。',ax:'H',fx:{prog:10,mind:-5},tr:{prof:10},r:['你把卡住的地方一條一條講出來。','教授聽完，幫你把題目縮小了一半：「這樣就做得完了。」']},
+ {t:'接受可能會延畢',d:'至少先把話說開。',ax:'Z',fx:{mind:10},r:['你說：「我知道，我會盡量。」','走出辦公室，你反而覺得輕鬆了一點。至少，大家都知道了。']}]};
 const BAL={
 'P1-0':{fx:{prog:5,mind:-5}},'P1-1':{tr:{peer:5}},'P1-2':{fx:{mind:5,money:-5}},'P1-3':{fx:{mind:-5},tr:{prof:5}},
 'P2-0':{fx:{prog:5,mind:-5}},'P2-2':{fx:{prog:5,mind:-10}},
@@ -396,7 +402,7 @@ function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)ret
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){return[]}}
 
-const seq=()=>['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3','P3']:['P3'],['P4','P5','P6','P7','P8','G1','G2','G3','G4','G5','G6','G7','M1','M2','M3','X1','M4','M5','M6','X2']);
+const seq=()=>['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3','P3']:['P3'],['P4','P5','P6','P7','P8','G1','G2','G3','G4','G5','G6','G7','M1','M2','M3',...(G.g.warn?['W1']:[]),'X1','M4','M5','M6','X2']);
 const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
@@ -456,14 +462,15 @@ function choose(k){
   const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):id,ov=BAL[bkey+'-'+k]||{},dl=[];
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const N={prog:'研究進度',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學信任'};
-  for(const[a,v]of Object.entries(c.fx||{})){G.st[a]=clamp(G.st[a]+v);dl.push([N[a],v])}
-  for(const[a,v]of Object.entries(c.tr||{})){G.tr[a]=clamp(G.tr[a]+v);dl.push([N[a],v])}
+  const bump=(o,a,v,n)=>{const b=o[a];o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d])};
+  for(const[a,v]of Object.entries(c.fx||{}))bump(G.st,a,v,N[a]);
+  for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
   for(const a of[c.ax,c.ax2].filter(Boolean)){G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a}
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(c.walk)G.walks++;
   let r=c.r.slice();
-  if(G.st.money<=5&&!c.end){G.st.money=25;G.st.prog=clamp(G.st.prog-5);r.push('存款見底了。你接了兩份家教，週末從此不見了。');dl.push(['存款',20],['研究進度',-5])}
-  if(G.st.mind<=0){G.st.mind=30;G.walks++;r.push('你的精神值歸零了。你出門散步，繞了一大圈，才慢慢回到自己身上。');dl.push(['精神值',30])}
+  if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'存款');bump(G.st,'prog',-5,'研究進度');r.push('存款見底了。你接了兩份家教，週末從此不見了。')}
+  if(G.st.mind<=0&&!c.end){G.collapses=(G.collapses||0)+1;bump(G.st,'mind',30,'精神值');bump(G.st,'prog',-10,'研究進度');r.push(G.collapses>1?'你又病倒了。這次躺了兩週，醫生叫你一定要好好休息。':'你病倒了，在床上躺了一整週。論文進度停在原地。')}
   G.pick={k,r,dl,end:c.end||''};
   if(c.end)G.end=c.end;
   save();scene();bars();
@@ -471,6 +478,7 @@ function choose(k){
 function advance(){
   if(G.pick&&G.pick.end){G.phase='end';G.pick=null;save();render();return}
   G.pick=null;G.tapN=0;G.i++;
+  if(seq()[G.i]==='X1'&&!G.g.warnChecked){G.g.warnChecked=1;if(G.st.prog<40)G.g.warn=1}
   if(G.i>=seq().length){G.phase='end'}
   save();render();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -484,7 +492,7 @@ function whichEnd(){
   if(G.tr.prof>=85&&code().endsWith('B')&&G.st.prog>=65)return'phd';
   if(G.g.intern&&G.st.prog<40)return'quit';
   if(G.st.prog<65)return'late';
-  if(G.st.mind<30)return'burn';
+  if(G.st.mind<30||(G.collapses||0)>=2)return'burn';
   return'ontime';
 }
 function ending(){
@@ -507,6 +515,7 @@ function ending(){
   if(G.g.soon&&ek==='late')ps.push('過年時，親戚又問你什麼時候畢業。你說：「快了快了。」');
   if(G.g.intern&&ek!=='quit')ps.push('實習公司的主管，後來幫你內推了第一份正職。');
   if(G.g.aiAll)ps.push('口試後你把第五章重寫了一遍。這次，每一句都是你的。');
+  if(G.collapses)ps.push('那次病倒之後，你學會了在撐不住之前先停下來。');
   if(G.g.crash)ps.push('從那天起，你每天睡前都會備份。');
   if(G.g.army)ps.push('退伍很久以後，班長還傳訊息問你 Excel 怎麼用。');
   if(G.g.aiKid)ps.push('那段跟 AI 的對話紀錄，你一直沒刪。');
