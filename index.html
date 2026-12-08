@@ -112,6 +112,11 @@ main{padding:20px max(14px,4vw) 56px}
 .deltas{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
 .dl{font-size:13px;font-weight:500;padding:3px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .dl.up{background:var(--hl);color:var(--hl-ink);border-color:transparent;font-weight:700}
+.dl.warn{background:rgba(217,119,6,.14);color:var(--ink);border-color:rgba(217,119,6,.45)}
+.alert{position:relative;padding:12px 15px;border:1.5px solid #c97a16;border-left:4px solid #c97a16;background:rgba(201,122,22,.08);border-radius:5px;margin:14px 0;color:var(--ink)}
+.alert b{display:block;font-size:12.5px;letter-spacing:.08em;color:#a85d08;margin-bottom:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .alert b{color:#f4b860}}
+:root[data-theme=dark] .alert b{color:#f4b860}
 .go{margin-top:8px;background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:12px 24px;min-height:48px;font-weight:700;letter-spacing:.03em;box-shadow:0 6px 14px -8px rgba(0,0,0,.45);transition:transform .14s,opacity .14s}
 .go:hover{opacity:.9;transform:translateY(-1px)}
 .go:active{transform:translateY(0)}
@@ -549,7 +554,12 @@ function bars(){
   const q=seq();$('count').textContent=`第 ${Math.min(G.i+1,q.length)} / ${q.length} 頁`;
   $('progbar').style.width=(G.i/q.length*100)+'%';
 }
-const para=a=>a.map(s=>s.startsWith(F)?`<p class="fate stamp">${s.slice(F.length)}</p>`:`<p>${s}</p>`).join('');
+const A='突發：';
+const para=a=>a.map(s=>{
+  if(s.startsWith(F))return`<p class="fate stamp">${s.slice(F.length)}</p>`;
+  if(s.startsWith(A)){const[hd,bd]=s.slice(A.length).split('|');return`<div class="alert"><b>突發狀況・${hd}</b>${bd}</div>`}
+  return`<p>${s}</p>`;
+}).join('');
 // 各章節開頭扉頁資訊與簡潔鋼筆線稿 SVG（不更動任何劇本與流程）
 const CH_ART={
   '序章':['PROLOGUE','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 42V14c8-2 20-2 32 3 12-5 24-5 32-3v28c-8-2-20-2-32 3-12-5-24-5-32-3z"/><path d="M48 17v28"/><path d="M24 23h14M24 29h12M58 23h14M58 29h10" opacity=".45"/><path d="M65 11l13-7-3 12-10 5 0-10z" stroke="var(--seal)" fill="var(--paper)"/><circle cx="71" cy="12" r="1.2" fill="var(--seal)" stroke="none"/></svg>'],
@@ -598,7 +608,7 @@ function scene(){
     h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
   }else{
     const c=s.c(g)[G.pick.k];
-    h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
+    h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=h;
@@ -610,15 +620,15 @@ function choose(k){
   const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):id,ov=BAL[bkey+'-'+k]||{},dl=[];
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const N={prog:'研究進度',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學信任'};
-  const bump=(o,a,v,n)=>{const b=o[a];o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d])};
+  const bump=(o,a,v,n,w)=>{const b=o[a];o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d,w?1:0])};
   for(const[a,v]of Object.entries(c.fx||{}))bump(G.st,a,v,N[a]);
   for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
   for(const a of[c.ax,c.ax2].filter(Boolean)){G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a}
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(c.walk)G.walks++;
   let r=c.r.slice();
-  if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'存款');bump(G.st,'prog',-5,'研究進度');r.push('存款見底了。你接了兩份家教，週末從此不見了。')}
-  if(G.st.mind<=0&&!c.end){G.collapses=(G.collapses||0)+1;bump(G.st,'mind',30,'精神值');bump(G.st,'prog',-10,'研究進度');r.push(G.collapses>1?'你又病倒了。這次躺了兩週，醫生叫你一定要好好休息。':'你病倒了，在床上躺了一整週。論文進度停在原地。')}
+  if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'接家教回補存款',1);bump(G.st,'prog',-5,'研究進度',1);r.push(A+'存款見底|存款見底了。你接了兩份家教，週末從此不見了。')}
+  if(G.st.mind<=0&&!c.end){G.collapses=(G.collapses||0)+1;bump(G.st,'mind',30,'病倒休養回升精神',1);bump(G.st,'prog',-10,'研究進度',1);r.push(A+'精神歸零|'+(G.collapses>1?'你又病倒了。這次躺了兩週，醫生叫你一定要好好休息。':'你病倒了，在床上躺了一整週。論文進度停在原地。'))}
   G.pick={k,r,dl,end:c.end||''};
   if(c.end)G.end=c.end;
   save();scene();bars();
