@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<script data-goatcounter="https://master-not-smooth.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 /* VOICE everyday-occasion: self-mocking, warm at the end
    IDEA a bound master's thesis draft: cover page, chapters, footnotes, red stamps from "fate"
@@ -317,6 +318,8 @@ const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
 const paper=$('paper');
+// 安全發送 GoatCounter 自訂事件（僅記錄代號，不記錄個人資料）
+function track(name){if(window.goatcounter&&typeof window.goatcounter.count==='function'){window.goatcounter.count({path:name,event:true})}}
 
 function bars(){
   const L=[['prog','研究進度'],['mind','精神值'],['money','存款']];
@@ -337,12 +340,13 @@ function cover(){
   <div class="seal-big">命運<br>核可</div><br>
   <button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}
   <p class="disc">從大四一路到口試。本作取材自真實經驗，人物、對白與部分情節為虛構。</p></div>`;
-  $('start').onclick=()=>{G=fresh();G.phase='scene';save();render()};
+  $('start').onclick=()=>{track('start');G=fresh();G.phase='scene';save();render()};
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
 }
 
 function scene(){
   const id=seq()[G.i],s=S[id],g=ctx();
+  if(G.pick===null&&G.tapN===0)track('page-'+id);
   $('chap').textContent=s.ch;bars();
   let h=`<div class="world">${s.w}</div><div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>`;
   if(s.tap&&G.tapN<s.tap.length){
@@ -402,6 +406,7 @@ function ending(){
   const cd=code(),[nm,qt]=CARDS[cd],got=cards();
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
   const ek=whichEnd(),E=ENDS[ek],ex=typeof E.x==='function'?E.x(G.g):E.x;
+  track('end-'+ek);track('card-'+cd);
   $('chap').textContent=E.no.split('：')[0];
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
@@ -431,7 +436,7 @@ function ending(){
   <div class="row"><button class="go" id="copy">複製結果</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
   <p class="got">這次的結局是「${E.no.replace(/^.*：/,'')}」。還有其他結局，換個選法試試看。</p>
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
-  $('copy').onclick=()=>{navigator.clipboard.writeText(share).then(()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
+  $('copy').onclick=()=>{track('share');navigator.clipboard.writeText(share).then(()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
   $('again').onclick=()=>{G=fresh();G.phase='scene';save();render();window.scrollTo({top:0})};
 }
 
