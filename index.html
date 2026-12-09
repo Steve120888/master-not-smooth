@@ -43,6 +43,9 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 <body>
 
 <style>
+.mus{position:fixed;right:max(14px,3vw);bottom:max(14px,3vw);z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,240,210,.25);background:rgba(30,24,18,.72);color:#f3e6cc;font-size:19px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.mus.off{opacity:.55}.mus.off::after{content:'';position:absolute;left:11px;right:11px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
+.mus:focus-visible{outline:2px solid #e8b65a;outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;background:var(--desk);background:color-mix(in srgb,var(--desk) 94%,transparent);backdrop-filter:blur(8px);padding:10px max(16px,4vw) 12px;border-bottom:1px solid rgba(255,240,210,.12)}
 .top-in{max-width:720px;margin:0 auto;display:grid;gap:8px}
 .meta{display:flex;justify-content:space-between;align-items:center;color:#fbf4e6;font-size:14px;gap:12px}
@@ -976,6 +979,64 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const n=$('next')||$('tapb');if(n){e.preventDefault();n.click()}}
 });
 }
+
+/* ---- 背景音樂：Web Audio 即時合成的原創 lo-fi，不使用任何外部音檔 ---- */
+const BGM=(()=>{
+  const MK='mns-music';let on=true;try{on=localStorage.getItem(MK)!=='0'}catch(e){}
+  let ac=null,master=null,lp=null,timer=null,step=0,nextT=0,started=false;
+  const BPM=72,SPB=60/BPM/2; // 8 分音符
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  // 一般：Fmaj7 Em7 Dm7 Cmaj7（慵懶、有點累）；結局：C G Am F（溫暖）
+  const PROG={work:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],
+              end:[[48,52,55,60],[43,50,55,59],[45,52,57,60],[41,48,53,57]]};
+  const SCALE=[72,74,76,79,81,84];
+  const mood=()=>(typeof G!=='undefined'&&G&&G.phase==='end')?'end':'work';
+  function init(){
+    if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    ac=new C();master=ac.createGain();master.gain.value=0;
+    lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
+    lp.connect(master);master.connect(ac.destination);
+  }
+  function note(f,t,dur,vol,type){
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+    o.detune.value=(Math.random()-.5)*8;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.08,dur/3));
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(lp);o.start(t);o.stop(t+dur+.05);
+  }
+  function tick(){
+    while(nextT<ac.currentTime+.25){
+      const P=PROG[mood()],bar=Math.floor(step/8)%P.length,ch=P[bar],s=step%8,t=nextT;
+      if(s===0){ch.forEach((m,i)=>note(hz(m),t+i*.03,SPB*8.2,.045,'triangle'));note(hz(ch[0]-12),t,SPB*7,.07,'sine')}
+      if(s===4)note(hz(ch[0]-12),t,SPB*3.5,.05,'sine');
+      if((s===2||s===5||s===7)&&Math.random()<.55){
+        const pool=SCALE.filter(m=>ch.some(c=>(m-c)%12===0)||Math.random()<.35);
+        const m=pool[Math.floor(Math.random()*pool.length)]||SCALE[0];
+        note(hz(m),t,SPB*2.4,.035,'sine');
+      }
+      step++;nextT+=SPB;
+    }
+  }
+  function play(){
+    init();if(!ac)return;if(ac.state==='suspended')ac.resume();
+    if(!timer){nextT=ac.currentTime+.1;timer=setInterval(tick,90)}
+    master.gain.cancelScheduledValues(ac.currentTime);master.gain.linearRampToValueAtTime(.9,ac.currentTime+1.5);started=true;
+  }
+  function stop(){
+    if(!ac)return;master.gain.cancelScheduledValues(ac.currentTime);master.gain.linearRampToValueAtTime(0,ac.currentTime+.4);
+    setTimeout(()=>{if(!on||document.hidden){clearInterval(timer);timer=null}},500);
+  }
+  function blip(){ // 選項點擊的小聲音
+    if(!on||!ac||!started)return;const t=ac.currentTime;note(hz(84),t,.12,.03,'sine');note(hz(91),t+.05,.14,.02,'sine');
+  }
+  const btn=document.createElement('button');btn.className='mus';btn.type='button';
+  const paint=()=>{btn.textContent='♪';btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'關閉背景音樂':'開啟背景音樂');btn.title=btn.getAttribute('aria-label')};
+  paint();document.body.appendChild(btn);
+  btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem(MK,on?'1':'0')}catch(_){}paint();on?play():stop();track(on?'music-on':'music-off')};
+  // 瀏覽器規定要使用者先互動才能出聲：第一次點畫面任何地方就開始
+  document.addEventListener('click',e=>{if(on&&!started)play();if(e.target.closest&&e.target.closest('.ch'))blip()},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(on&&started)play()});
+  return{play,stop};
+})();
 </script>
 </body>
 </html>
