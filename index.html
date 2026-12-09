@@ -341,8 +341,12 @@ R2:{ch:'序章・推甄線',t:'面試',w:'門外的下一位考生，正在小�
  {t:'背好的標準答案',d:'準備了三分鐘，一字不差。',ax:'P',r:['你流暢地講完了。',g.aiPlan?F+'左邊的教授問：「第三段可以解釋一下嗎？」':F+'下一題是：「你剛剛提到的那篇文獻，作者是誰？」']},
  {t:'針對教授的論文提問',d:'你事先讀過他去年的論文。',ax:'B',fx:{prog:10},r:['你針對教授去年的一篇論文提了問題。','他講得欲罷不能，直到計時鈴響。你準備的三分鐘自我介紹，最後只講了三十秒。']}]},
 R3:{ch:'序章・推甄線',t:'推甄放榜',w:'同學在限時動態發了「謝謝教授」。',fate:1,
- x:()=>['結果出來了：備取 12。','你每天重新整理網頁。名額遞補到 11。','然後卡住，兩個禮拜都沒再動過。'],
- c:()=>[
+ x:g=>g.recOK?['結果出來了：備取 12。','你每天重新整理網頁。名額遞補到 11，然後停了好幾天。','第十二天，你的手機響了：「同學你好，備取遞補到你了，請問會來報到嗎？」']
+ :['結果出來了：備取 12。','你每天重新整理網頁。名額遞補到 11。',V(['然後卡住，兩個禮拜都沒再動過。','然後就停了，連續十天都是同一個數字。','然後就沒有然後了。你開始懷疑網頁是不是壞了。'],'R3')],
+ c:g=>g.recOK?[
+ {t:'「會！我會去！」',d:'聲音大到整條走廊都聽得到。',ax:'B',fx:{mind:15,prog:10},set:{recIn:1},r:['你掛掉電話，在房間裡轉了三圈。','暑假，教授就讓你先進研究室幫忙。',F+'命運這次站在你這邊。好好珍惜，它不常這樣。']},
+ {t:'先截圖傳家人群組',d:'這種事要第一個讓家人知道。',ax:'H',fx:{mind:10,prog:10},tr:{fam:10},set:{recIn:1},r:['你把錄取通知截圖，傳到家人群組。','十秒內出現三個「讚」的貼圖。']},
+ {t:'冷靜地說好，掛掉再尖叫',d:'要有研究生的樣子。',ax:'P',fx:{mind:10,prog:10},set:{recIn:1},r:['「好的，謝謝您，我會準時報到。」','掛掉電話之後，你把臉埋進枕頭，叫了很久。']}]:[
  {t:'馬上衝刺考試',d:'離考試只剩兩個多月。',ax:'B',fx:{prog:5},r:['你當天就把書桌上的研究計畫收起來，換成考古題。','離考試還有兩個多月。你第一次覺得，時間是有聲音的。']},
  {t:'休息一週再說',d:'先睡飽。',ax:'Z',fx:{mind:15},r:['你睡了一整週。','醒來的時候，你覺得自己可以再戰一次。']},
  {t:'打電話問補習班',d:'問問專業的。',ax:'H',fx:{money:-10},r:['補習班說：「推甄轉考試，我們有衝刺班喔。」','原來你的處境，已經被做成一個商品了。']}]},
@@ -360,7 +364,7 @@ P4:{ch:'序章',t:'畢業後的空窗期',w:'你的大學同學發了第一份�
  {t:'全職念書',d:'把自己關起來。',ax:'P',fx:{money:-15,prog:15},r:['你每天早上八點到圖書館門口排隊占位。',F+'排在你前面的那個人，每天都比你早到。']}],
  fn:'役期依出生年次不同：民國 93 年次以前出生者為四個月軍事訓練，94 年次以後為一年。'},
 P5:{ch:'序章',t:'重考日常',w:'Dcard 首頁出現了今天第 6 篇上榜心得文。',fate:1,
- x:()=>['重考的日子，每天都長得很像。','有天滑手機，你看到一篇上榜文。','作者是以前成績不如你的人。'],
+ x:()=>['重考的日子，每天都長得很像。','有天滑手機，你看到一篇上榜文。',V(['作者是以前成績不如你的人。','作者是補習班坐你後面、每天都在睡覺的那個人。','作者是大學分組時從來不做事的那位組員。'],'P5')],
  c:g=>[
  {t:'把上榜文全部看完',d:'知己知彼。',ax:'B',fx:{mind:-15},r:['你看完了 23 篇。','每一篇都寫著「其實我也沒有很認真」。你更生氣了。']},
  {t:'關掉社群去散步',d:'眼不見為淨。',ax:'Z',fx:{mind:10},walk:1,r:['你繞著社區走了一圈。','回來的時候，你把社群 App 移到了手機的最後一頁。']},
@@ -378,11 +382,14 @@ P7:{ch:'序章',t:'考試週',w:'考場附近的旅館，全被考生訂滿了�
  {t:'好，一起去',d:'有人陪比較安心。',ax:'H',tr:{fam:15},set:{acc:'yes'},r:['那幾天，家人幫你買早餐、記考場、找休息的地方。','你考得怎麼樣還不知道，但你記得每次走出考場，門外都有人在等你。']},
  {t:'我自己可以',d:'不想讓家人跑一趟。',ax:'S',tr:{fam:10},set:{acc:'no'},r:['你說你自己可以。',F+'第一天早上你走出旅館，家人已經在門口等了。說是剛好順路。']}]},
 P8:{ch:'序章',t:'第二次放榜',w:'你的手機跳出 37 則群組通知。',
- x:()=>['放榜了。','這次，兩間中字輩都有你的名字。'],
- c:()=>[
+ x:g=>g.fail2?['放榜了。','這一次，名單上還是沒有你的名字。','你盯著螢幕，第一次覺得命運有點過分。']:['放榜了。','這次，兩間中字輩都有你的名字。'],
+ c:g=>g.fail2?[
+ {t:'去讀保底學校',d:'先上岸再說。',ax:'Z',fx:{mind:5},set:{safe:1},r:['你打電話給保底學校的教授：「請問，那個位置還在嗎？」','還在。九月，你就是研究生了。']},
+ {t:'不考了，去工作',d:'也許這就是答案。',ax:'F',end:'work',r:['你把考古題收進箱子，封好膠帶。',F+'命運拉了你三次。這一次，你自己放手了。']},
+ {t:'再考一年',d:'三戰。',ax:'B',fx:{mind:-15,money:-15},set:{thrice:1},r:['你又準備了一年。這一年，你連過年都在讀書。',F+'第三次放榜，命運終於鬆手：你上了。']}]:[
  {t:'離家近的那間',d:'週末可以回家吃飯。',fx:{money:5},r:['你選了離家近的那間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'海邊有夕陽的那間',d:'寫不出論文的時候，可以看海。',fx:{mind:5},r:['你選了海邊那間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
- {t:'擲筊',d:'交給神明。',r:['連擲三次，都是笑筊。','你自己選了一間。'+'',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]},
+ {t:'擲筊',d:'交給神明。',r:['連擲三次，都是笑筊。','你自己選了一間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]},
 G1:{ch:'碩一上',t:'開學第一週',w:'大學部的學弟妹在迎新宿營喊口號。',
  x:()=>['你原本以為，研究所的人都很認真。','開學一週後你發現：跟大學一樣。','大家一樣遲到，一樣在課堂上滑手機。'],
  c:()=>[
@@ -502,6 +509,75 @@ S.W1={ch:'碩二上',t:'教授約談',w:'同屆同學在群組貼了論文第三
  :g.adv==='new'?{t:'坦白卡住的地方',d:'把問題攤開來講。',ax:'H',fx:{prog:10,mind:-10},tr:{prof:5},r:['你把卡住的地方一條一條講出來。','教授聽完，又多給了你 8 條意見：「這樣就清楚了吧？」','你不確定清楚了什麼，但進度確實動了。']}
  :{t:'坦白卡住的地方',d:'把問題攤開來講。',ax:'H',fx:{prog:5},tr:{prof:5},r:['你把卡住的地方一條一條講出來。','教授點點頭：「嗯，你再想想。」然後他去開下一個會。',F+'你只好去問博班學長。']},
  {t:'接受可能會延畢',d:'至少先把話說開。',ax:'Z',fx:{mind:10},r:['你說：「我知道，我會盡量。」','走出辦公室，你反而覺得輕鬆了一點。至少，大家都知道了。']}]};
+const LOTS={
+ best:{n:'上上籤・天選之人',poem:'貴人自來，好運自至。',d:'運氣特別好：好事比較常找上你，推甄也很有機會一次就上。',luck:2,w:15},
+ grind:{n:'上籤・卷王體質',poem:'勤能補拙，但別忘了睡覺。',d:'起跑點比較高：考研準備多 15，但精神值少 15。',luck:0,st:{prog:15,mind:-15},w:25},
+ norm:{n:'中籤・平凡研究生',poem:'平平順順，就是福氣。',d:'一切照常。命運不特別照顧你，也不特別針對你。',luck:0,w:40},
+ bad:{n:'下籤・水逆研究生',poem:'好事多磨，磨久了也是一種修行。',d:'倒楣事比較多，考試也比較容易出意外。但撐過去的人，故事最精采。',luck:-2,w:20}};
+const POOL=[
+ {good:['L1','L2'],bad:['L3','L4']},
+ {good:['L5','L6'],bad:['L7','L8']},
+ {good:['L9','L10'],bad:['L11','L12']}];
+Object.assign(S,{
+L1:{ch:'序章',t:'發票中獎',w:'統一發票開獎了，你在超商門口對獎。',
+ x:()=>['你對中了一張兩百元。','重考這一年，這是你第一次覺得自己被命運眷顧。'],
+ c:()=>[{t:'請自己喝一杯手搖',d:'少冰半糖，犒賞自己。',ax:'Z',fx:{mind:10},r:['你點了菜單上最貴的那杯。','好喝。今天可以多讀兩頁。']},
+ {t:'存起來當報名費',d:'每一分都要花在刀口上。',ax:'P',fx:{money:10},r:['你把兩百元夾進考古題裡。','它後來一直在那裡，像一張護身符。']}]},
+L2:{ch:'序章',t:'學長的一箱筆記',w:'考上研究所的學長在社群上說要清東西。',
+ x:()=>['學長寄來一整箱筆記，裡面夾著一張便條：「加油，明年換你。」'],
+ c:()=>[{t:'照著筆記重新整理',d:'站在學長的肩膀上。',ax:'S',fx:{prog:10,mind:-5},r:['你花了一週，把筆記整理成自己的版本。','有些地方，學長的字寫得比課本清楚。']},
+ {t:'回訊息道謝，順便請教',d:'人脈也是實力。',ax:'H',fx:{prog:5},tr:{peer:10},r:['你傳訊息謝謝學長。','他回了一段很長的語音，教你怎麼準備面試。']}]},
+L3:{ch:'序章',t:'補習班停課',w:'補習班的群組突然安靜了三天。',
+ x:()=>[A+'補習班停課|你報名的衝刺班突然宣布停課，老師離職了。','剩下的課程，改成看三年前的錄影。'],
+ c:()=>[{t:'去櫃台要求退費',d:'該爭取的就要爭取。',ax:'B',fx:{money:10,mind:-10},r:['你在櫃台據理力爭了一個小時，拿回一半學費。','回家路上，你覺得自己好像也學會了一點談判。']},
+ {t:'不靠補習班，自己讀',d:'也許這樣比較適合我。',ax:'S',fx:{prog:-5,mind:-5},r:['前兩週很慌。','第三週開始，你找到了自己的節奏。']}]},
+L4:{ch:'序章',t:'重感冒',w:'流感新聞說，今年的病毒特別兇。',
+ x:()=>[A+'重感冒|考前三個月，你得了重感冒。','整整一週，你的腦袋像泡在水裡。'],
+ c:()=>[{t:'乖乖休息',d:'身體比較重要。',ax:'Z',fx:{prog:-10,mind:5},r:['你睡了一整週。','醒來的時候，筆記上的字終於又看得懂了。']},
+ {t:'吃藥硬撐',d:'不能落後。',ax:'S',fx:{prog:-5,mind:-15},r:['你戴著口罩、配著熱水讀書。','讀了一週，記得的不多，但你沒有停下來。']}]},
+L5:{ch:'碩一上',t:'研究室迎新聚餐',w:'研究室群組跳出一則投票：「迎新要吃火鍋還是燒肉？」',
+ x:()=>['研究室舉辦迎新聚餐，學長姐和教授都會來。'],
+ c:()=>[{t:'坐在學長姐那桌',d:'打聽研究室的生存祕訣。',ax:'H',fx:{money:-5},tr:{peer:15},r:['你聽了一整晚的研究室傳說。','學長姐說，第一年最重要的是：不要讓教授等你的回信。']},
+ {t:'坐在教授旁邊',d:'先讓教授記住你。',ax:'B',fx:{mind:-5},tr:{prof:10},r:['你跟教授聊了兩個小時的研究方向。','你不確定他記住了什麼，但他記住了你的名字。']}]},
+L6:{ch:'碩一上',t:'神隊友',w:'選修課公布分組名單。',
+ x:()=>['選修課的期末專題，你跟一位超強的同學分到同一組。'],
+ c:()=>[{t:'跟著他一起拚',d:'跟強者一組，自己也會變強。',ax:'P',fx:{prog:10,mind:-5},r:['你們做出全班最高分的專題。','你學到最多的不是課本，是他安排時間的方法。']},
+ {t:'抱緊大腿',d:'難得遇到，好好珍惜。',ax:'H',fx:{mind:10},tr:{peer:10},r:['你負責簡報，他負責其他所有事情。','你們後來成了好朋友。']}]},
+L7:{ch:'碩一上',t:'研究室冷氣壞了',w:'學校的報修系統顯示：處理中。',
+ x:()=>[A+'冷氣壞了|九月，研究室的冷氣壞了，報修排到下個月。','研究室裡的溫度，比外面還高。'],
+ c:()=>[{t:'搬去圖書館',d:'至少有冷氣。',ax:'Z',fx:{mind:-5},r:['你每天早上去圖書館占位。','你發現，研究所的同學有一半也在這裡。']},
+ {t:'在研究室硬撐',d:'心靜自然涼。',ax:'S',fx:{prog:5,mind:-10},r:['你帶了一台小電扇，對著自己吹。','那個月，你的效率意外地高。可能是因為熱到不想動，只好讀書。']}]},
+L8:{ch:'碩一上',t:'機車拋錨',w:'下雨天，你的機車發不動了。',
+ x:()=>[A+'機車拋錨|上學途中，你的機車在路邊熄火了。','修車行說要換一堆零件。'],
+ c:()=>[{t:'花錢修好',d:'沒有車，哪裡都去不了。',ax:'B',fx:{money:-15},r:['修車費比你一個月的伙食費還多。','但隔天，你又可以準時到研究室了。']},
+ {t:'改搭公車',d:'省錢，順便在車上讀論文。',ax:'Z',fx:{mind:-10,prog:-5},r:['公車一班要等二十分鐘。','你在車上讀完了兩篇論文，也錯過了兩次 meeting 的開頭。']}]},
+L9:{ch:'碩一下',t:'研討會論文被接受',w:'信箱裡出現一封標題寫著「Acceptance」的信。',
+ x:()=>['你跟教授一起投的研討會論文，被接受了。'],
+ c:()=>[{t:'自己上台報告',d:'這是我的研究。',ax:'B',fx:{prog:5,mind:-5},tr:{prof:10},r:['你練習了二十次，報告時只講錯一次。','台下有人舉手問問題，你竟然答得出來。']},
+ {t:'找同學幫忙練習',d:'多幾雙眼睛比較好。',ax:'H',fx:{prog:5},tr:{peer:10},r:['同學幫你挑出了七個問題。','報告那天，其中三個真的被問了。']}]},
+L10:{ch:'碩一下',t:'拿到獎學金',w:'系辦公告欄貼出了獎學金名單。',
+ x:()=>['你申請的獎學金通過了，一學期兩萬元。'],
+ c:()=>[{t:'存起來',d:'以防萬一。',ax:'P',fx:{money:20},r:['你把錢轉進另一個帳戶。','你給那個帳戶取名叫「延畢基金」。']},
+ {t:'買一台好一點的螢幕',d:'工欲善其事。',ax:'B',fx:{money:10,prog:5},r:['新螢幕讓你可以同時開論文和資料。','你的效率真的變好了。至少你是這樣說服自己的。']}]},
+L11:{ch:'碩一下',t:'教授當上系主任',w:'系網首頁換上了新任系主任的照片。',
+ x:()=>[A+'教授變忙了|你的指導教授當上了系主任，meeting 一律延後。','你寄出的信，平均三天後才會被回覆。'],
+ c:()=>[{t:'自己推進度',d:'不等了。',ax:'S',fx:{prog:5,mind:-10},r:['你自己訂了每週目標，自己檢查。','一個月後見到教授，他說：「做得不錯，繼續。」然後就去開會了。']},
+ {t:'等教授有空',d:'方向沒確定，不敢亂做。',ax:'Z',fx:{prog:-10,mind:5},r:['你等了一個月。','這一個月，你把研究室的植物照顧得很好。']}]},
+L12:{ch:'碩一下',t:'房東漲房租',w:'房東在 LINE 上傳了一長串訊息。',
+ x:()=>[A+'房租漲價|房東說下個月起，房租每個月漲兩千。'],
+ c:()=>[{t:'接受',d:'搬家太麻煩了。',ax:'F',fx:{money:-15},r:['你開始自己帶便當。','同學說你的便當越來越像樣了。']},
+ {t:'搬家',d:'不能讓房東予取予求。',ax:'B',fx:{mind:-10,money:-5},r:['你花了兩個週末找房子、搬家。','新房間比較小，但離學校近了十分鐘。']}]}
+});
+const V=(arr,k)=>{let h=(G&&G.seed)||0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return arr[h%arr.length]};
+function drawLot(){
+  const ks=Object.keys(LOTS),tot=ks.reduce((a,k)=>a+LOTS[k].w,0);let r=Math.random()*tot,k=ks[0];
+  for(const x of ks){if(r<LOTS[x].w){k=x;break}r-=LOTS[x].w}
+  const L=LOTS[k];G.lot=k;
+  for(const[a,v]of Object.entries(L.st||{}))G.st[a]=clamp(G.st[a]+v);
+  const pg=Math.max(.2,Math.min(.8,.5+.15*L.luck));
+  G.ev=POOL.map(p=>{const arr=Math.random()<pg?p.good:p.bad;return arr[Math.floor(Math.random()*arr.length)]});
+  track('lot-'+k);
+}
 const BAL={
 'P1-0':{fx:{prog:5,mind:-5}},'P1-1':{tr:{peer:5}},'P1-2':{fx:{mind:5,money:-5}},'P1-3':{fx:{prog:5,mind:-5}},
 'P2-0':{fx:{prog:5,mind:-5}},'P2-2':{fx:{prog:5,mind:-10}},
@@ -534,7 +610,8 @@ const ENDS={
  late:{no:'結局：延畢半年',h:'剛入學的新生叫你大學長，教授叫你「那位還在的同學」。',x:g=>['這個學期，你沒能趕上離校期限。',g.intern?'你在公司越做越上手，委員要你補做的修改拖了兩個月還沒動完。':'口試後要補的修改比想像中多，真的只差最後一點點。','你決定再給自己半年。'],me:'我這學期還不會畢業。',fam:'慢慢來，不急。'},
  quit:{no:'結局：休學去工作',h:'你沒有拿到學位，但拿到了 offer。',x:['實習的公司問你要不要留下來。','你辦了休學。辦手續那天，你在校門口站了很久。','這也是一種答案。'],me:'我決定休學去工作了。',fam:'沒關係，回來吃飯。'},
  phd:{no:'隱藏結局：決定讀博',h:'教授問你要不要繼續讀。你說好。',x:['口試結束，教授把你叫進辦公室。','「今年博班的考試已經過了。要不要先當一年專任助理，明年再考？」','你說好。',F+'一年後，你又站在同一間辦公室門口。這次，門牌上多了你的名字。'],me:'我要讀博士了。',fam:'你開心就好。……博士要讀幾年？'},
- work:{no:'隱藏結局：另一條路',h:'兩年後，你成了店長。',x:['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。'],me:'［店裡新品上市的照片］',fam:'你沒讀研究所也很好。今天店裡忙嗎？'},
+ rest:{no:'結局：先好好休息',h:'你辦了休學，先回家好好休息。',x:['你終於承認，自己需要停下來。','辦手續那天，系辦助理對你說：「身體顧好，隨時歡迎回來。」','論文會等你。這次，換你先照顧自己。'],me:'我辦休學了，想回家休息一陣子。',fam:'身體最重要。房間幫你整理好了，回來吧。'},
+ work:{no:'隱藏結局：另一條路',h:g=>g.work?'兩年後，你成了店長。':'兩年後，你已經是職場上的前輩了。',x:g=>g.work?['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。']:['你的大學同學還在寫論文第四章。','他們有時候約你吃飯，跟你抱怨教授。','你請客。這是你第一次覺得，沒讀研究所好像也不錯。'],me:g=>g.work?'［店裡新品上市的照片］':'［公司尾牙抽到的獎品照片］',fam:'你沒讀研究所也很好。今天店裡忙嗎？'},
 };
 
 const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends';
@@ -544,7 +621,8 @@ function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)ret
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){return[]}}
 
-const seq=()=>['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3','P3']:['P3'],['P4','P5','P6',...(G.g.safe?[]:['P7','P8']),'G1','G2','G3','G4','G5','G6','G7','M1','M2','M3',...(G.g.warn?['W1']:[]),'X1','M4','M5','M6','X2']);
+const seq=()=>{const ev=G.ev||[];const pro=G.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(G.g.safe&&!G.g.fail2?[]:['P7','P8'])];
+ return['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3','G4',...(ev[1]?[ev[1]]:[]),'G5','G6','G7','M1','M2',...(ev[2]?[ev[2]]:[]),'M3',...(G.g.warn?['W1']:[]),'X1','M4','M5','M6','X2'])};
 const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
@@ -599,7 +677,7 @@ function cover(){
   <div class="how">每一頁選一個選項，你的選擇會影響<b>考研準備／研究進度、精神值、存款</b>，進研究所後<b>教授信任</b>與<b>同學人脈</b>也會影響關鍵時刻。<br>看到紅色的<b>「命運」</b>印章，代表有些事不管你怎麼選，都會發生。</div>
   <div class="act"><button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}</div>
   <p class="disc">從大四一路到口試。本作取材自真實經驗，人物、對白與部分情節為虛構。</p></div>`;
-  $('start').onclick=()=>{track('start');G=fresh();G.phase='scene';save();render()};
+  $('start').onclick=()=>{track('start');G=fresh();G.phase='lot';save();render()};
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
 }
 
@@ -630,7 +708,7 @@ function scene(){
 }
 
 function choose(k){
-  const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):id,ov=BAL[bkey+'-'+k]||{},dl=[];
+  const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):(id==='R3'&&G.g.recOK)?'R3ok':(id==='P8'&&G.g.fail2)?'P8f':id,ov=BAL[bkey+'-'+k]||{},dl=[];
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const inGrad=/^[GMXW]/.test(id);
   const N={prog:inGrad?'研究進度':'考研準備',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學人脈'};
@@ -643,8 +721,10 @@ function choose(k){
   let r=c.r.slice();
   if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'接家教回補存款',1);bump(G.st,'prog',-5,'研究進度',1);r.push(A+'存款見底|存款見底了。你接了兩份家教，週末從此不見了。')}
   if(G.st.mind<=0&&!c.end){G.collapses=(G.collapses||0)+1;bump(G.st,'mind',30,'病倒休養回升精神',1);bump(G.st,'prog',-10,'研究進度',1);r.push(A+'精神歸零|'+(G.collapses>1?'你又病倒了。這次躺了兩週，醫生叫你一定要好好休息。':'你病倒了，在床上躺了一整週。論文進度停在原地。'))}
-  G.pick={k,r,dl,end:c.end||''};
-  if(c.end)G.end=c.end;
+  let endK=c.end||'';
+  if((G.collapses||0)>=3&&!endK){endK='rest';r.push('第三次病倒之後，你終於承認，自己需要停下來。')}
+  G.pick={k,r,dl,end:endK};
+  if(endK)G.end=endK;
   save();scene();bars();
 }
 function advance(){
@@ -654,6 +734,8 @@ function advance(){
   // 若在碩二上結束（M4 後）實習中且研究進度嚴重落後，直接進入休學去工作結局（不再假裝跑去口試）
   if(prevId==='M4'&&G.g.intern&&G.st.prog<40){G.end='quit';G.phase='end';save();render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(seq()[G.i]==='X1'&&!G.g.warnChecked){G.g.warnChecked=1;if(G.st.prog<40)G.g.warn=1}
+  if(seq()[G.i]==='R3'&&!G.g.recChecked){G.g.recChecked=1;if(Math.random()<({best:.6,grind:.25,norm:.15,bad:.05}[G.lot]||.15))G.g.recOK=1}
+  if(seq()[G.i]==='P8'&&!G.g.p8Checked){G.g.p8Checked=1;if(Math.random()<({best:0,grind:.1,norm:.1,bad:.4}[G.lot]||.1))G.g.fail2=1}
   if(G.i>=seq().length){G.phase='end'}
   save();render();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -674,7 +756,7 @@ function ending(){
   $('top').hidden=false;bars();$('progbar').style.width='100%';$('count').textContent='結算';
   const cd=code(),[nm,qt]=CARDS[cd],got=cards();
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
-  const ek=whichEnd(),E=ENDS[ek],ex=typeof E.x==='function'?E.x(G.g):E.x;
+  const ek=whichEnd(),E0=ENDS[ek],fv=v=>typeof v==='function'?v(G.g):v,E=Object.assign({},E0,{h:fv(E0.h),me:fv(E0.me),fam:fv(E0.fam)}),ex=fv(E0.x);
   if(!G.endTracked){track('end-'+ek);track('card-'+cd);const mins=(Date.now()-(G.t0||Date.now()))/60000;track('time-'+(mins<5?'0-5':mins<10?'5-10':mins<15?'10-15':'15plus'));G.endTracked=1;save()}
   let ends=[];try{ends=(JSON.parse(localStorage.getItem(EKEY))||[]).filter(k=>ENDS[k])}catch(e){}
   if(!ends.includes(ek)){ends.push(ek);try{localStorage.setItem(EKEY,JSON.stringify(ends))}catch(e){}}
@@ -689,6 +771,8 @@ function ending(){
   else msgs.push(`<div class="bub"><span class="who">家人</span>有空回來吃飯。</div>`);
   if(G.tr.fam>=80)msgs.push(`<div class="bub"><span class="who">家人</span>不管怎樣，家裡永遠有你的房間和熱飯。</div>`);
   const ps=[];
+  if(G.g.recIn)ps.push('推甄備取最後一刻遞補上的那通電話，你到現在都還記得那個號碼。');
+  if(G.g.thrice)ps.push('三戰才考上的你，是那屆年紀最大的碩一新生。助教點名時，還以為你是來旁聽的老師。');
   if(G.g.safe)ps.push('保底學校旁邊那家雞排，你吃了兩年。老闆後來會直接問你：「老樣子？」');
   if(G.collapses)ps.push('那次病倒之後，你學會了在撐不住之前先停下來。');
   if(G.g.soon&&ek==='late')ps.push('過年時，親戚又問你什麼時候畢業。你說：「快了快了。」');
@@ -700,12 +784,13 @@ function ending(){
   if(G.tr.peer>=70)ps.push('分組報告的組員們，後來約你吃了一頓慶功宴。');
   if(G.tr.prof>=70)ps.push('口試結束後，教授請整間研究室吃了一頓大餐。');
   if(G.walks>=3)ps.push(`這段時間你一共散步了 ${G.walks} 次。每一次，你都有好好回來。`);
+  if(ek==='rest'){ps.length=0;ps.push('休學那天，你把研究室的鑰匙交給系辦。助理說：「先放我這裡，等你回來。」')}
   ps.splice(3);
   const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b])=>{const t=G.ax[a]+G.ax[b]||1;return[NAMES[a],NAMES[b],G.ax[b]/t]});
   const ax=axData.map(([la,lb,r])=>`<div class="axis"><span>${la}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${lb}</span></div>`).join('');
   const endName=E.no.replace(/^.*：/,'');
   const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\nhttps://steve120888.github.io/master-not-smooth/`;
-  paper.innerHTML=`<div class="no">${E.no}</div>
+  paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
   <p>${ek==='work'?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
@@ -856,7 +941,22 @@ async function saveCardImage(cd,nm,qt,endName,axData){
   }
 }
 
+function lotPage(){
+  $('top').hidden=true;
+  if(!G.lot){
+    paper.innerHTML=`<div class="cover"><div class="uni">開學之前</div><h1 style="font-size:clamp(28px,6vw,40px)">命運請你先抽一支籤</h1>
+    <p class="sub">這支籤會決定你這一輪的運氣。每一輪都不一樣。</p><div class="seal-big">命運<br>籤筒</div>
+    <div class="act"><button class="go" id="draw">抽籤</button></div></div>`;
+    $('draw').onclick=()=>{drawLot();save();lotPage()};return;
+  }
+  const L=LOTS[G.lot];
+  paper.innerHTML=`<div class="cover"><div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
+  <p class="sub">「${L.poem}」</p><div class="how">${L.d}</div>
+  <div class="act"><button class="go" id="go1">收下這支籤，開始</button></div></div>`;
+  $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0})};
+}
 function render(){
+  if(G.phase==='lot')return lotPage();
   if(G.phase==='cover')return cover();
   paper.classList.remove('is-cover');
   document.body.classList.remove('cover-mode');
