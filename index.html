@@ -43,8 +43,9 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 <body>
 
 <style>
-.mus{position:fixed;right:max(14px,3vw);bottom:max(14px,3vw);z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,240,210,.25);background:rgba(30,24,18,.72);color:#f3e6cc;font-size:19px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.mus.off{opacity:.55}.mus.off::after{content:'';position:absolute;left:11px;right:11px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
+.mus{position:fixed;right:max(14px,3vw);bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,202,140,.42);background:rgba(48,12,20,.82);color:#f3dca6;font-size:19px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .14s,opacity .14s,border-color .14s}
+.mus:hover{border-color:rgba(232,202,140,.8);transform:translateY(-1px)}
+.mus.off{opacity:.52}.mus.off::after{content:'';position:absolute;left:11px;right:11px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
 .mus:focus-visible{outline:2px solid #e8b65a;outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;background:var(--desk);background:color-mix(in srgb,var(--desk) 94%,transparent);backdrop-filter:blur(8px);padding:10px max(16px,4vw) 12px;border-bottom:1px solid rgba(255,240,210,.12)}
 .top-in{max-width:720px;margin:0 auto;display:grid;gap:8px}
@@ -75,7 +76,9 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 </header>
 
 <style>
-main{padding:20px max(14px,4vw) 56px}
+main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,0px)))}
+.page-in{animation:page-in .22s ease-out}
+@keyframes page-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px 8px 8px 4px;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 0 rgba(0,0,0,.22),3px 3px 0 rgba(0,0,0,.12),0 20px 44px -18px rgba(0,0,0,.55);padding:clamp(22px,5vw,46px) clamp(20px,5vw,46px) clamp(24px,5vw,46px) clamp(26px,5.5vw,52px);position:relative}
 .paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 24px);border-right:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
 /* 章節扉頁與鋼筆線稿插圖 */
@@ -705,7 +708,7 @@ function scene(){
     h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
-  paper.innerHTML=h;
+  paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
   const n=$('next');if(n)n.onclick=advance;
 }
@@ -810,7 +813,7 @@ function ending(){
     if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'我的碩士不可能這麼順利',text:share.split('\n')[0],url}).catch(()=>{})}
     else copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData)};
-  $('again').onclick=()=>{track('replay');G=fresh();G.phase='scene';save();render();window.scrollTo({top:0})};
+  $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
 }
 
 // 複製文字（支援舊版或 App 內建瀏覽器備援）
@@ -946,14 +949,17 @@ async function saveCardImage(cd,nm,qt,endName,axData){
 
 function lotPage(){
   $('top').hidden=true;
+  paper.classList.add('is-cover');
+  document.body.classList.add('cover-mode');
+  const frame='<div class="cover-frame" aria-hidden="true"></div><svg class="crest" viewBox="0 0 68 24" aria-hidden="true"><path d="M2 12h22M44 12h22M34 4l6 8-6 8-6-8z" fill="none" stroke="#e6cb95" stroke-width="1.5"/></svg>';
   if(!G.lot){
-    paper.innerHTML=`<div class="cover"><div class="uni">開學之前</div><h1 style="font-size:clamp(28px,6vw,40px)">命運請你先抽一支籤</h1>
+    paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">開學之前</div><h1 style="font-size:clamp(28px,6vw,40px)">命運請你先抽一支籤</h1>
     <p class="sub">這支籤會決定你這一輪的運氣。每一輪都不一樣。</p><div class="seal-big">命運<br>籤筒</div>
     <div class="act"><button class="go" id="draw">抽籤</button></div></div>`;
     $('draw').onclick=()=>{drawLot();save();lotPage()};return;
   }
   const L=LOTS[G.lot];
-  paper.innerHTML=`<div class="cover"><div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
+  paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
   <p class="sub">「${L.poem}」</p><div class="how">${L.d}</div>
   <div class="act"><button class="go" id="go1">收下這支籤，開始</button></div></div>`;
   $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0})};
@@ -964,7 +970,7 @@ function render(){
   paper.classList.remove('is-cover');
   document.body.classList.remove('cover-mode');
   $('top').hidden=false;
-  if(G.phase==='end')return ending();
+  if(G.phase==='end'){ending();paper.firstElementChild&&paper.firstElementChild.classList.add('page-in');return}
   scene();
 }
 G=fresh();render();
@@ -973,12 +979,12 @@ G=fresh();render();
   clearTimeout(armT);rb.classList.remove('arm');rb.textContent='重來';track('restart');G=fresh();save();render();window.scrollTo({top:0})};}
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(G.phase!=='scene')return;
   const tag=(e.target&&e.target.tagName)||'';
+  if(G.phase==='lot'&&(e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const b=$('draw')||$('go1');if(b){e.preventDefault();b.click()}return}
+  if(G.phase!=='scene')return;
   if(/^[1-4]$/.test(e.key)){const b=paper.querySelectorAll('.ch')[+e.key-1];if(b){e.preventDefault();b.click()}return}
   if((e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const n=$('next')||$('tapb');if(n){e.preventDefault();n.click()}}
 });
-}
 
 /* ---- 背景音樂：Web Audio 即時合成的原創 lo-fi，不使用任何外部音檔 ---- */
 const BGM=(()=>{
@@ -990,7 +996,7 @@ const BGM=(()=>{
   const PROG={work:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],
               end:[[48,52,55,60],[43,50,55,59],[45,52,57,60],[41,48,53,57]]};
   const SCALE=[72,74,76,79,81,84];
-  const mood=()=>(typeof G!=='undefined'&&G&&G.phase==='end')?'end':'work';
+  const mood=()=>(G&&G.phase==='end')?'end':'work';
   function init(){
     if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
     ac=new C();master=ac.createGain();master.gain.value=0;
@@ -1032,11 +1038,12 @@ const BGM=(()=>{
   const paint=()=>{btn.textContent='♪';btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'關閉背景音樂':'開啟背景音樂');btn.title=btn.getAttribute('aria-label')};
   paint();document.body.appendChild(btn);
   btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem(MK,on?'1':'0')}catch(_){}paint();on?play():stop();track(on?'music-on':'music-off')};
-  // 瀏覽器規定要使用者先互動才能出聲：第一次點畫面任何地方就開始
-  document.addEventListener('click',e=>{if(on&&!started)play();if(e.target.closest&&e.target.closest('.ch'))blip()},true);
+  // 瀏覽器規定要使用者先互動才能出聲：第一次點畫面任何地方（排除音樂鈕本身）就開始
+  document.addEventListener('click',e=>{if(btn.contains(e.target))return;if(on&&!started)play();if(e.target.closest&&e.target.closest('.ch'))blip()},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(on&&started)play()});
   return{play,stop};
 })();
+}
 </script>
 </body>
 </html>
