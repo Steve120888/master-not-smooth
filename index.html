@@ -136,6 +136,25 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .tap .pg{font-size:15.5px;min-height:3em;line-height:1.65}
 .tap .ln{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 14px}
 .tap .ln i{display:block;height:100%;background:var(--seal);transition:width .25s ease}
+/* 論文題目小條、電腦當機閃屏、委員評語與相性配對 */
+.thesis-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;padding:10px 13px;background:var(--chip);border:1px dashed var(--line);border-radius:6px;font-size:14px;color:var(--ink)}
+.thesis-bar small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.thesis-bar b{font-family:"Noto Serif TC","Songti TC",serif;font-size:15px}
+.reroll{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font-size:13px;color:var(--soft);white-space:nowrap;transition:border-color .14s,color .14s}
+.reroll:hover{border-color:var(--ink);color:var(--ink)}
+.thesis-tag{font-size:13px;color:var(--soft);margin:-10px 0 14px;font-family:"Noto Serif TC","Songti TC",serif}
+.glitch-ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0a1f44;color:#e6f0ff;font:700 15px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left;padding:24px;pointer-events:none;animation:glitch-out 1.05s ease-out forwards}
+@keyframes glitch-out{0%{opacity:1}68%{opacity:.96}100%{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.glitch-ov{display:none!important}}
+.card .thesis-in{font:700 13.5px/1.55 "Noto Serif TC","Songti TC",serif;color:var(--soft);margin:2px 0 10px}
+.card .note{margin-top:16px;padding:10px 12px;background:var(--chip);border-left:3px solid var(--seal);border-radius:0 5px 5px 0;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.card .note b{display:block;font-size:12px;letter-spacing:.06em;color:var(--seal);margin-bottom:2px}
+.card .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--soft)}
+.card .pair b{display:block;color:var(--ink);font-size:14px;margin-top:2px}
+.ends button{font:inherit;font-size:13px;padding:3px 10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--soft);white-space:nowrap;transition:border-color .14s,color .14s}
+.ends button:not(.on):hover{border-color:var(--ink);color:var(--ink)}
+.ends button.on{background:var(--hl);color:var(--hl-ink);border-color:transparent;cursor:default}
+.hint-box{margin-top:10px;padding:9px 12px;border-radius:6px;background:var(--chip);border:1px solid var(--line);font-size:13.5px;color:var(--ink);line-height:1.6}
 </style>
 <main>
   <article class="paper" id="paper" aria-live="polite"></article>
@@ -310,6 +329,30 @@ const CARDS={
 'F-H-B':['截稿前揪團型','最後三天，整間研究室都被我拉進來一起熬。'],
 'F-H-Z':['隨緣抱大腿型','不懂就問，問完就睡，最後還是畢業了。']};
 const PLACE={stem:'實驗室',biz:'會議室，對著投影片',hum:'教授辦公室，喝著他泡的茶'};
+const THESES={
+  stem:['基於深度學習之凌晨三點肚子餓預測模型','實驗室冷氣溫度與程式碼出錯率之相關性研究','以生成式模型自動補完實驗數據之可行性探討','熬夜對大腦運算效能衰退之動態模擬分析','超商微波食品加熱秒數最佳化演算法設計','指導教授已讀不回等待時間之隨機過程建模'],
+  biz:['咖啡因攝取量與截稿前產出效率之實證研究','研究生分組報告搭便車行為之賽局分析','「這個需要再評估」於口試防禦之策略性應用','外送免運門檻對研究室宵夜團購決策之影響','以投資報酬率探討準時畢業與延畢半年之權衡','碩士班簡報字體大小與教授滿意度之關聯性研究'],
+  hum:['後疫情時代研究生拖延行為之質性初探','校園中庭散步與論文靈感浮現之田野民族誌','「快了快了」：當代碩士生面對親戚關懷之話語分析','從凌晨四點的便利商店看研究生的孤獨與救贖','文獻回顧的無限延伸：一場關於閱讀焦慮的自我敘事','咖啡廳插座分配與學術生產空間權力關係之研究']
+};
+const PAIRS={
+  'P-S-B':['P-H-B 研究室總召型','F-H-Z 隨緣抱大腿型'],
+  'P-S-Z':['P-H-Z 資源整合型','F-H-B 截稿前揪團型'],
+  'P-H-B':['P-S-B 一人研究室型','F-S-Z 散步哲學家型'],
+  'P-H-Z':['P-S-Z 佛系提早交型','F-S-B 不甘心燃燒型'],
+  'F-S-B':['F-H-B 截稿前揪團型','P-S-Z 佛系提早交型'],
+  'F-S-Z':['F-H-Z 隨緣抱大腿型','P-H-B 研究室總召型'],
+  'F-H-B':['F-S-B 不甘心燃燒型','P-S-B 一人研究室型'],
+  'F-H-Z':['F-S-Z 散步哲學家型','P-S-B 一人研究室型']
+};
+const END_HINTS={
+  ontime:'穩穩顧好研究進度與精神值，順利走完口試。',
+  burn:'順利口試通過，但把精神值榨乾或病倒太多次。',
+  late:'撐到了口試，但研究進度還差最後臨門一腳。',
+  quit:'碩二上跑去實習，且研究進度嚴重落後時會被公司留下。',
+  phd:'教授非常信任你（≥85）、進度夠穩，且人格屬於燃燒（B）型。',
+  rest:'精神值連續歸零、病倒第三次時，身體會替你喊停。',
+  work:'落榜後先逛逛人力銀行，重考期間有機會踏上截然不同的路。'
+};
 const F='命運：';
 
 const S={
@@ -687,13 +730,50 @@ function cover(){
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
 }
 
+// 依領域隨機抽選寫實又自嘲的論文題目（避免抽到同一個）
+function pickThesis(field,prev){
+  const list=THESES[field||'biz']||THESES.biz;
+  const pool=list.filter(t=>t!==prev);
+  return pool[Math.floor(Math.random()*pool.length)]||list[0];
+}
+// 依本輪實際行為動態產生口試委員評語
+function committeeNote(ek){
+  if(G.g.aiAll)return'第五章文筆流暢得不太像本人，建議口試時關閉 Wi-Fi。';
+  if(ek==='work')return'未完成學位，但成功解鎖另一條不被教授半夜傳訊息的人生。';
+  if(ek==='rest')return'身體比學位重要。委員一致同意先回家睡到自然醒。';
+  if((G.collapses||0)>=2)return'靠意志力與止痛藥撐完的奇蹟，請務必先回家睡三天。';
+  if(G.walks>=3)return'校園中庭行走里程創本系新高，建議同時申請體育學分。';
+  if(G.g.crash)return'歷經硬碟浩劫仍生還，備份意識已達資安專家等級。';
+  if(G.g.intern&&ek!=='quit')return'一邊實習一邊寫論文，時間管理能力令委員感到不安。';
+  if(G.g.safe)return'在保底學校過得比誰都快樂，並對校門口雞排有深入田野研究。';
+  if(G.tr.prof>=80)return'深得指導教授信任，委員高度懷疑該生已經被內定讀博。';
+  if(G.g.army)return'歷經國軍文書歷練，本論文目錄與頁碼排版堪稱典範。';
+  if(G.g.aiKid)return'曾向 AI 自稱什麼都不懂的小學生，如今已能冷靜面對委員。';
+  return'過程坎坷、黑眼圈深重，但終究撐到這裡了。准予通過。';
+}
+
 function scene(){
   const q=seq(),id=q[G.i],s=S[id],g=ctx();
   if(G.pick===null&&G.tapN===0)track('page-'+id);
   $('chap').textContent=s.ch;bars();
   const chMain=s.ch.split('・')[0],prevCh=G.i>0?S[q[G.i-1]].ch.split('・')[0]:'';
   const chBanner=(chMain!==prevCh&&CH_ART[chMain])?`<div class="ch-head"><div class="ch-k">${CH_ART[chMain][0]}</div>${CH_ART[chMain][1]}<div class="ch-name">${chMain}</div></div>`:'';
-  let h=`${chBanner}<div class="world">${s.w}</div><div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>`;
+  const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
+  let h=`${chBanner}<div class="world">${s.w}</div><div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
+  // 推甄放榜（R3）：模擬教務系統刷備取榜單互動
+  if(id==='R3'&&G.tapN<4){
+    const steps=[
+      ['目前備取遞補進度：備取 8（你的號碼：備取 12）','重新整理榜單'],
+      ['目前備取遞補進度：備取 9……（心臟開始加速）','再重新整理一次'],
+      ['目前備取遞補進度：備取 10……（只差兩個名額了）','重新整理！'],
+      ['目前備取遞補進度：備取 11……（下一個就是你了）','最後一次重新整理']
+    ];
+    const[pg,lbl]=steps[G.tapN];
+    h+=`<div class="txt"><p>推甄放榜了，你是備取 12。你打開教務系統，盯著遞補名單。</p></div><div class="tap"><div class="pg">${pg}</div><div class="ln"><i style="width:${(G.tapN+1)/4*100}%"></i></div><button class="go" id="tapb">${lbl}</button></div>`;
+    paper.innerHTML=G.tapN===0?`<div class="page-in">${h}</div>`:h;
+    $('tapb').onclick=()=>{G.tapN++;save();scene()};
+    return;
+  }
   if(s.tap&&G.tapN<s.tap.length){
     h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${G.tapN/s.tap.length*100}%"></i></div><button class="go" id="tapb">下一頁</button></div>`;
     paper.innerHTML=h;
@@ -705,10 +785,19 @@ function scene(){
     h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
   }else{
     const c=s.c(g)[G.pick.k];
-    h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
+    const thBox=(id==='P0'&&G.g.thesis)?`<div class="thesis-bar"><div><small>系統先幫你擬了一個暫定論文題目</small><b>《${G.g.thesis}》</b></div><button class="reroll" id="reroll" type="button">🎲 換一個</button></div>`:'';
+    h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
+  // 電腦當機（X1）進頁瞬間的 1 秒藍畫面閃屏特效（不阻擋操作、尊重 prefers-reduced-motion）
+  if(id==='X1'&&G.pick===null&&G.tapN===0&&!G.g.glitchSeen){
+    G.g.glitchSeen=1;save();
+    const ov=document.createElement('div');ov.className='glitch-ov';ov.setAttribute('aria-hidden','true');
+    ov.innerHTML='<div>:( 系統發生問題<br><br>正在嘗試自動還原「碩士論文_final_v14.docx」……<br>錯誤代碼：UNSAVED_3_MONTHS_AGO</div>';
+    document.body.appendChild(ov);setTimeout(()=>ov.remove(),1150);
+  }
+  const rr=$('reroll');if(rr)rr.onclick=()=>{G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
   const n=$('next');if(n)n.onclick=advance;
 }
@@ -723,6 +812,7 @@ function choose(k){
   for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
   for(const a of[c.ax,c.ax2].filter(Boolean)){G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a}
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
+  if(id==='P0'&&G.field&&!G.g.thesis)G.g.thesis=pickThesis(G.field,'');
   if(c.walk)G.walks++;
   let r=c.r.slice();
   if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'接家教回補存款',1);bump(G.st,'prog',-5,'研究進度',1);r.push(A+'存款見底|存款見底了。你接了兩份家教，週末從此不見了。')}
@@ -766,7 +856,7 @@ function ending(){
   if(!G.endTracked){track('end-'+ek);track('card-'+cd);const mins=(Date.now()-(G.t0||Date.now()))/60000;track('time-'+(mins<5?'0-5':mins<10?'5-10':mins<15?'10-15':'15plus'));G.endTracked=1;save()}
   let ends=[];try{ends=(JSON.parse(localStorage.getItem(EKEY))||[]).filter(k=>ENDS[k])}catch(e){}
   if(!ends.includes(ek)){ends.push(ek);try{localStorage.setItem(EKEY,JSON.stringify(ends))}catch(e){}}
-  const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<span class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</span>`).join('')}</div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}</p></div>`;
+  const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<button type="button" data-ek="${k}" class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</button>`).join('')}</div><div class="hint-box" id="ehint" hidden></div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}${ends.length<Object.keys(ENDS).length?'（點「？？？」可看解鎖線索）':''}</p></div>`;
   $('chap').textContent=E.no.split('：')[0];
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
@@ -795,24 +885,28 @@ function ending(){
   const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b])=>{const t=G.ax[a]+G.ax[b]||1;return[NAMES[a],NAMES[b],G.ax[b]/t]});
   const ax=axData.map(([la,lb,r])=>`<div class="axis"><span>${la}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${lb}</span></div>`).join('');
   const endName=E.no.replace(/^.*：/,'');
-  const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\nhttps://steve120888.github.io/master-not-smooth/`;
+  const note=committeeNote(ek);
+  const [bestMate,nemesis]=PAIRS[cd]||['P-H-Z 資源整合型','F-H-Z 隨緣抱大腿型'];
+  const thesis=G.g.thesis||'';
+  const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\n最怕遇到：${nemesis}，你呢？\nhttps://steve120888.github.io/master-not-smooth/`;
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
   <p>${ek==='work'?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
   <div class="chat"><div class="hd"><span>家人群組</span><span class="hd-sub">今天 晚上</span></div><div class="chat-body"><div class="chat-date">晚上</div>${msgs.join('')}</div><div class="chat-foot" aria-hidden="true"><span>傳送訊息…</span></div></div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
-  <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3><p class="quote">「${qt}」</p>${ax}</div>
+  <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="imgbox" id="imgbox"></div>
   <div class="row"><button class="go" id="copy">分享結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
   ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
+  paper.querySelectorAll('.ends button:not(.on)').forEach(b=>b.onclick=()=>{const box=$('ehint');box.hidden=false;box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！')});
   $('copy').onclick=()=>{track('share');
     const url='https://steve120888.github.io/master-not-smooth/';
-    if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'我的碩士不可能這麼順利',text:share.split('\n')[0],url}).catch(()=>{})}
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'我的碩士不可能這麼順利',text:share.replace('\n'+url,''),url}).catch(()=>{})}
     else copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
-  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData)};
+  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
 }
 
@@ -834,107 +928,132 @@ function fallbackCopy(text,ok,fail){
 }
 
 // 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載
-async function saveCardImage(cd,nm,qt,endName,axData){
+async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis){
   $('toast').textContent='產生圖片中……';
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
   const W=1080,H=1350,cv=document.createElement('canvas');
   cv.width=W;cv.height=H;
   const c=cv.getContext('2d');
+  // 自動換行小工具
+  const wrap=(str,x,y0,maxW,lh)=>{
+    let ln='',yy=y0;
+    for(const ch of str){if(c.measureText(ln+ch).width>maxW){c.fillText(ln,x,yy);ln=ch;yy+=lh}else ln+=ch}
+    if(ln){c.fillText(ln,x,yy);yy+=lh}
+    return yy;
+  };
   // 深酒紅精裝論文底色＋古典燙金細框
   const bg=c.createRadialGradient(W*0.52,H*0.36,80,W*0.5,H*0.5,H*0.78);
   bg.addColorStop(0,'#7b2131');bg.addColorStop(0.58,'#5e1522');bg.addColorStop(1,'#3a0a12');
   c.fillStyle=bg;c.fillRect(0,0,W,H);
-  // 外圍雙層燙金細線
   c.strokeStyle='rgba(232,202,140,0.34)';c.lineWidth=2;
   c.strokeRect(28,28,W-56,H-56);
   c.strokeStyle='rgba(232,202,140,0.16)';c.lineWidth=1;
   c.strokeRect(38,38,W-76,H-76);
-  // 頂部標題與菱形書飾
   c.fillStyle='#ebd08e';
   c.font='700 28px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';
-  c.fillText('— ◇  我的碩士不可能這麼順利  ◇ —',W/2,92);
-  // 中央溫潤米白論文紙卡（含左側裝訂線與厚邊陰影）
-  const px=76,py=134,pw=W-152,ph=1082;
+  c.fillText('— ◇  我的碩士不可能這麼順利  ◇ —',W/2,88);
+  // 中央溫潤米白論文紙卡
+  const px=72,py=124,pw=W-144,ph=1100;
   c.save();
   c.shadowColor='rgba(0,0,0,0.45)';c.shadowBlur=44;c.shadowOffsetY=18;
   c.fillStyle='#fdfbf7';
   c.beginPath();c.roundRect(px,py,pw,ph,14);c.fill();
   c.restore();
-  // 紙卡左側裝訂虛線感
   c.strokeStyle='#e4ddd3';c.lineWidth=2;
   for(let dy=py+36;dy<py+ph-36;dy+=26){c.beginPath();c.moveTo(px+6,dy);c.lineTo(px+16,dy);c.stroke();}
-  // 雙層墨黑與淡線內框
   c.strokeStyle='#1b1817';c.lineWidth=3.5;
   c.beginPath();c.roundRect(px+26,py+26,pw-52,ph-52,10);c.stroke();
   c.strokeStyle='#e4ddd3';c.lineWidth=1.5;
   c.beginPath();c.roundRect(px+36,py+36,pw-72,ph-72,6);c.stroke();
   // 右上角雙框朱紅「命運鑑定」印章
   c.save();
-  c.translate(px+pw-120,py+122);c.rotate(7*Math.PI/180);
+  c.translate(px+pw-116,py+116);c.rotate(7*Math.PI/180);
   c.shadowColor='rgba(217,35,26,0.3)';c.shadowBlur=16;c.shadowOffsetY=6;
   c.fillStyle='#d9231a';
-  c.beginPath();c.roundRect(-60,-60,120,120,12);c.fill();
+  c.beginPath();c.roundRect(-56,-56,112,112,12);c.fill();
   c.shadowColor='transparent';
   c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;
-  c.beginPath();c.roundRect(-49,-49,98,98,7);c.stroke();
-  c.fillStyle='#ffffff';c.font='900 30px "Noto Serif TC","Songti TC",serif';
+  c.beginPath();c.roundRect(-46,-46,92,92,7);c.stroke();
+  c.fillStyle='#ffffff';c.font='900 28px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';c.textBaseline='middle';
-  c.fillText('命運',0,-18);c.fillText('鑑定',0,20);
+  c.fillText('命運',0,-17);c.fillText('鑑定',0,19);
   c.restore();
-  // 卡片文字
-  const lx=px+78;
+  // 卡片主文
+  const lx=px+74,maxW=pw-148;
   c.textAlign='left';c.textBaseline='alphabetic';
-  c.fillStyle='#6a625c';c.font='500 26px "Noto Sans TC","PingFang TC",sans-serif';
-  c.fillText('你是哪一型研究生',lx,py+122);
-  c.fillStyle='#1b1817';c.font='900 110px "Noto Serif TC","Songti TC",serif';
-  c.fillText(cd,lx,py+248);
-  c.font='900 54px "Noto Serif TC","Songti TC",serif';
-  c.fillText(nm,lx,py+328);
-  // 金句自動換行
-  c.fillStyle='#2c2623';c.font='500 34px "Noto Sans TC","PingFang TC",sans-serif';
-  const qStr=`「${qt}」`,maxW=pw-156;
-  let line='',y=py+406;
-  for(const ch of qStr){
-    if(c.measureText(line+ch).width>maxW){c.fillText(line,lx,y);line=ch;y+=54;}
-    else line+=ch;
+  c.fillStyle='#6a625c';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillText('你是哪一型研究生',lx,py+104);
+  c.fillStyle='#1b1817';c.font='900 96px "Noto Serif TC","Songti TC",serif';
+  c.fillText(cd,lx,py+212);
+  c.font='900 48px "Noto Serif TC","Songti TC",serif';
+  c.fillText(nm,lx,py+280);
+  let y=py+326;
+  if(thesis){
+    c.fillStyle='#6a625c';c.font='700 24px "Noto Serif TC","Songti TC",serif';
+    y=wrap(`論文：《${thesis}》`,lx,y,maxW,36)+8;
   }
-  if(line){c.fillText(line,lx,y);y+=54;}
+  c.fillStyle='#2c2623';c.font='500 30px "Noto Sans TC","PingFang TC",sans-serif';
+  y=wrap(`「${qt}」`,lx,y+4,maxW,46);
   // 雙細分隔線
-  const sepY=Math.max(y+26,py+548);
+  const sepY=Math.max(y+14,py+450);
   c.strokeStyle='#e4ddd3';c.lineWidth=2;
-  c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-78,sepY);c.stroke();
-  c.beginPath();c.moveTo(lx,sepY+6);c.lineTo(px+pw-78,sepY+6);c.stroke();
-  // 三條光譜軸（含中線刻度與外環紅點）
-  let ay=sepY+80;
-  const barX=lx+116,barW=pw-156-232;
+  c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-74,sepY);c.stroke();
+  c.beginPath();c.moveTo(lx,sepY+6);c.lineTo(px+pw-74,sepY+6);c.stroke();
+  // 三條光譜軸
+  let ay=sepY+58;
+  const barX=lx+110,barW=maxW-220;
   for(const[la,lb,ratio]of axData){
-    c.fillStyle='#1b1817';c.font='700 30px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillStyle='#1b1817';c.font='700 28px "Noto Sans TC","PingFang TC",sans-serif';
     c.textAlign='left';c.textBaseline='middle';c.fillText(la,lx,ay);
-    c.textAlign='right';c.fillText(lb,px+pw-78,ay);
+    c.textAlign='right';c.fillText(lb,px+pw-74,ay);
     c.fillStyle='#f5f0e8';c.strokeStyle='#e4ddd3';c.lineWidth=2;
-    c.beginPath();c.roundRect(barX,ay-10,barW,20,10);c.fill();c.stroke();
+    c.beginPath();c.roundRect(barX,ay-9,barW,18,9);c.fill();c.stroke();
     c.strokeStyle='#d6cdc0';c.lineWidth=2;
-    c.beginPath();c.moveTo(barX+barW/2,ay-14);c.lineTo(barX+barW/2,ay+14);c.stroke();
+    c.beginPath();c.moveTo(barX+barW/2,ay-12);c.lineTo(barX+barW/2,ay+12);c.stroke();
     c.fillStyle='#fdfbf7';
-    c.beginPath();c.arc(barX+barW*ratio,ay,20,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(barX+barW*ratio,ay,18,0,Math.PI*2);c.fill();
     c.fillStyle='#d9231a';
-    c.beginPath();c.arc(barX+barW*ratio,ay,15,0,Math.PI*2);c.fill();
-    ay+=84;
+    c.beginPath();c.arc(barX+barW*ratio,ay,13,0,Math.PI*2);c.fill();
+    ay+=64;
+  }
+  // 口試委員評語框
+  if(note){
+    const ny=ay+4,nh=112;
+    c.fillStyle='#f5f0e8';
+    c.beginPath();c.roundRect(lx,ny,maxW,nh,8);c.fill();
+    c.fillStyle='#d9231a';c.fillRect(lx,ny,6,nh);
+    c.textAlign='left';c.textBaseline='alphabetic';
+    c.fillStyle='#d9231a';c.font='700 21px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillText('口試委員評語',lx+24,ny+34);
+    c.fillStyle='#1b1817';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
+    wrap(note,lx+24,ny+68,maxW-44,34);
+    ay=ny+nh+34;
+  }
+  // 最佳戰友與最怕遇到
+  if(bestMate&&nemesis){
+    const py2=Math.max(ay,py+ph-218);
+    c.textAlign='left';c.textBaseline='alphabetic';
+    c.fillStyle='#6a625c';c.font='500 21px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillText('最佳研究室戰友',lx,py2);
+    c.fillText('分組最怕遇到',lx+maxW/2+16,py2);
+    c.fillStyle='#1b1817';c.font='700 25px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillText(bestMate,lx,py2+34);
+    c.fillText(nemesis,lx+maxW/2+16,py2+34);
   }
   // 結局標籤（酒紅金字精裝書腰風格）
   c.fillStyle='#5e1522';
-  c.beginPath();c.roundRect(lx,py+ph-144,pw-156,74,10);c.fill();
+  c.beginPath();c.roundRect(lx,py+ph-132,maxW,68,10);c.fill();
   c.strokeStyle='rgba(232,202,140,0.55)';c.lineWidth=2;
-  c.beginPath();c.roundRect(lx+5,py+ph-139,pw-166,64,7);c.stroke();
-  c.fillStyle='#f5e2b5';c.font='700 28px "Noto Serif TC","Songti TC",serif';
+  c.beginPath();c.roundRect(lx+5,py+ph-127,maxW-10,58,7);c.stroke();
+  c.fillStyle='#f5e2b5';c.font='700 27px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';c.textBaseline='middle';
-  c.fillText(`本次結局：${endName}`,W/2,py+ph-107);
+  c.fillText(`本次結局：${endName}`,W/2,py+ph-98);
   // 底部網址
-  c.fillStyle='rgba(244,225,186,0.78)';c.font='500 25px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillStyle='rgba(244,225,186,0.78)';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
   c.textAlign='center';c.textBaseline='alphabetic';
-  c.fillText('steve120888.github.io/master-not-smooth',W/2,H-54);
+  c.fillText('steve120888.github.io/master-not-smooth',W/2,H-50);
   try{
     const url=cv.toDataURL('image/png');
     const box=$('imgbox'),touch=matchMedia('(pointer:coarse)').matches;
