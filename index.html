@@ -55,8 +55,11 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,#e8c675,#ffe14d);transition:width .4s ease}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .st{color:rgba(255,250,242,.92);font-size:13px}
-.st span{display:flex;justify-content:space-between;align-items:baseline}
+.st span{display:flex;justify-content:space-between;align-items:baseline;position:relative}
 .st b{font-variant-numeric:tabular-nums;font-weight:700}
+.st .chg{font-size:11.5px;font-weight:700;margin-left:4px;animation:chg-fade 1.2s ease-out forwards}
+.st .chg.up{color:var(--hl)}.st .chg.dn{color:#ff9b95}
+@keyframes chg-fade{0%{opacity:1;transform:translateY(0)}70%{opacity:.95;transform:translateY(-2px)}100%{opacity:0;transform:translateY(-6px)}}
 .bar{height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}
 .bar i{display:block;height:100%;background:rgba(255,252,246,.92);border-radius:4px;transition:width .45s cubic-bezier(.22,1,.36,1)}
 .st.low span b{color:var(--hl)}
@@ -158,6 +161,9 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .ends button:not(.on):hover{border-color:var(--ink);color:var(--ink)}
 .ends button.on{background:var(--hl);color:var(--hl-ink);border-color:transparent;cursor:default}
 .hint-box{margin-top:10px;padding:9px 12px;border-radius:6px;background:var(--chip);border:1px solid var(--line);font-size:13.5px;color:var(--ink);line-height:1.6}
+.recap{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.recap span{font-size:12.5px;padding:3px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--soft)}
+.recap b{color:var(--ink)}
 </style>
 <main>
   <article class="paper" id="paper" aria-live="polite"></article>
@@ -682,11 +688,15 @@ const paper=$('paper');
 // 安全發送 GoatCounter 自訂事件（僅記錄代號，不記錄個人資料）
 function track(name){if(window.goatcounter&&typeof window.goatcounter.count==='function'){window.goatcounter.count({path:name,event:true})}}
 
-function bars(){
+function bars(chg){
   const q=seq(),curId=q[G.i]||'';
   const inGrad=G.phase==='end'||/^[GMXW]/.test(curId);
   const L=[['prog',inGrad?'研究進度':'考研準備'],['mind','精神值'],['money','存款']];
-  $('stats').innerHTML=L.map(([k,n])=>`<div class="st${G.st[k]<25?' low':''}"><span>${n}<b>${G.st[k]}</b></span><div class="bar"><i style="width:${G.st[k]}%"></i></div></div>`).join('');
+  $('stats').innerHTML=L.map(([k,n])=>{
+    const d=chg&&chg[k]?chg[k]:0;
+    const tag=d?`<em class="chg ${d>0?'up':'dn'}">${d>0?'+':''}${d}</em>`:'';
+    return`<div class="st${G.st[k]<25?' low':''}"><span>${n}<span><b>${G.st[k]}</b>${tag}</span></span><div class="bar"><i style="width:${G.st[k]}%"></i></div></div>`;
+  }).join('');
   const relEl=$('rels');
   if(inGrad){
     const parts=[];
@@ -813,6 +823,7 @@ function choose(k){
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const inGrad=/^[GMXW]/.test(id);
   const N={prog:inGrad?'研究進度':'考研準備',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學人脈'};
+  const b0={prog:G.st.prog,mind:G.st.mind,money:G.st.money};
   const bump=(o,a,v,n,w)=>{const b=o[a];o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d,w?1:0])};
   for(const[a,v]of Object.entries(c.fx||{}))bump(G.st,a,v,N[a]);
   for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
@@ -827,7 +838,10 @@ function choose(k){
   if((G.collapses||0)>=3&&!endK){endK='rest';r.push('第三次病倒之後，你終於承認，自己需要停下來。')}
   G.pick={k,r,dl,end:endK};
   if(endK)G.end=endK;
-  save();scene();bars();
+  const chg={prog:G.st.prog-b0.prog,mind:G.st.mind-b0.mind,money:G.st.money-b0.money};
+  save();scene();bars(chg);
+  if(r.some(s=>s.startsWith(F))&&typeof BGM!=='undefined'&&BGM.stamp)setTimeout(()=>BGM.stamp(),120);
+  requestAnimationFrame(()=>{const el=paper.querySelector('.res');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})});
 }
 function advance(){
   if(G.pick&&G.pick.end){G.phase='end';G.pick=null;save();render();return}
@@ -894,6 +908,8 @@ function ending(){
   const note=committeeNote(ek);
   const [bestMate,nemesis]=PAIRS[cd]||['P-H-Z 資源整合型','F-H-Z 隨緣抱大腿型'];
   const thesis=G.g.thesis||'';
+  const elapsed=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/60000));
+  const recap=`<div class="recap"><span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}</div>`;
   const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\n最怕遇到：${nemesis}，你呢？\nhttps://steve120888.github.io/master-not-smooth/`;
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
@@ -901,6 +917,7 @@ function ending(){
   <p>${ek==='work'?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
   <div class="chat"><div class="hd"><span>家人群組</span><span class="hd-sub">今天 晚上</span></div><div class="chat-body"><div class="chat-date">晚上</div>${msgs.join('')}</div><div class="chat-foot" aria-hidden="true"><span>傳送訊息…</span></div></div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
+  ${recap}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="imgbox" id="imgbox"></div>
   <div class="row"><button class="go" id="copy">分享結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
@@ -1081,13 +1098,22 @@ function lotPage(){
     paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">開學之前</div><h1 style="font-size:clamp(28px,6vw,40px)">命運請你先抽一支籤</h1>
     <p class="sub">這支籤會決定你這一輪的運氣。每一輪都不一樣。</p><div class="seal-big">命運<br>籤筒</div>
     <div class="act"><button class="go" id="draw">抽籤</button></div></div>`;
-    $('draw').onclick=()=>{drawLot();save();lotPage()};return;
+    $('draw').onclick=()=>{if(typeof BGM!=='undefined'&&BGM.shake)BGM.shake();drawLot();save();lotPage()};return;
   }
-  const L=LOTS[G.lot];
+  const L=LOTS[G.lot],canSkip=cards().length>0;
   paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
   <p class="sub">「${L.poem}」</p><div class="how">${L.d}</div>
-  <div class="act"><button class="go" id="go1">收下這支籤，開始</button></div></div>`;
+  <div class="act"><button class="go" id="go1">收下這支籤，開始</button>${canSkip?'<button class="ghost" id="skippre" type="button">直接入學（跳過序章）</button>':''}</div>
+  <div id="fastfield" hidden style="margin-top:16px"><p class="sub" style="margin-bottom:10px">二周目快速入學：選一個領域直接從碩一上開始</p><div class="act"><button class="ghost" data-f="stem" type="button">理工</button><button class="ghost" data-f="biz" type="button">商管</button><button class="ghost" data-f="hum" type="button">人文社科</button></div></div></div>`;
   $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0})};
+  const sk=$('skippre');
+  if(sk)sk.onclick=()=>{$('fastfield').hidden=false;sk.hidden=true};
+  paper.querySelectorAll('#fastfield [data-f]').forEach(b=>b.onclick=()=>{
+    track('skip-prologue');
+    G.field=b.dataset.f;G.g.thesis=pickThesis(G.field,'');
+    const gi=seq().indexOf('G1');G.i=gi>=0?gi:0;G.phase='scene';
+    save();render();window.scrollTo({top:0});
+  });
 }
 function render(){
   if(G.phase==='lot')return lotPage();
@@ -1159,6 +1185,18 @@ const BGM=(()=>{
   function blip(){ // 選項點擊的小聲音
     if(!on||!ac||!started)return;const t=ac.currentTime;note(hz(84),t,.12,.03,'sine');note(hz(91),t+.05,.14,.02,'sine');
   }
+  function stamp(){ // 命運印章重壓蓋下的低沉悶擊聲
+    if(!on)return;init();if(!ac)return;if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);
+    g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.16);
+  }
+  function shake(){ // 抽籤木筒清脆敲擊聲
+    if(!on)return;init();if(!ac)return;if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime;
+    [520,660,790].forEach((f,i)=>note(f,t+i*.065,.07,.045,'triangle'));
+  }
   const btn=document.createElement('button');btn.className='mus';btn.type='button';
   const paint=()=>{btn.textContent='♪';btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'關閉背景音樂':'開啟背景音樂');btn.title=btn.getAttribute('aria-label')};
   paint();document.body.appendChild(btn);
@@ -1166,7 +1204,7 @@ const BGM=(()=>{
   // 瀏覽器規定要使用者先互動才能出聲：第一次點畫面任何地方（排除音樂鈕本身）就開始
   document.addEventListener('click',e=>{if(btn.contains(e.target))return;if(on&&!started)play();if(e.target.closest&&e.target.closest('.ch'))blip()},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(on&&started)play()});
-  return{play,stop};
+  return{play,stop,stamp,shake};
 })();
 }
 </script>
