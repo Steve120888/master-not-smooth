@@ -403,7 +403,7 @@ R3:{ch:'序章・推甄線',t:'推甄放榜',w:'同學在限時動態發了「�
  :['名額就停在備取 11。',V(['卡住了，整整兩個禮拜都沒再動過。','連續十天，螢幕上都是同一個數字。','沒有然後了。你甚至開始懷疑教務系統是不是當機了。'],'R3')],
  c:g=>g.recOK?[
  {t:'「會！我會去！」',d:'聲音大到整條走廊都聽得到。',ax:'B',fx:{mind:15,prog:10},set:{recIn:1},r:['你掛掉電話，在房間裡轉了三圈。','暑假，你提前搬進宿舍，開始預習研究所的書單。',F+'命運這次站在你這邊。好好珍惜，它不常這樣。']},
- {t:'先截圖傳家人群組',d:'這種事要第一個讓家人知道。',ax:'H',fx:{mind:10,prog:10},tr:{fam:10},set:{recIn:1},r:['你把錄取通知截圖，傳到家人群組。','十秒內出現三個「讚」的貼圖。']},
+ {t:'答應後馬上截圖傳家人群組',d:'這種事要第一個讓家人知道。',ax:'H',fx:{mind:10,prog:10},tr:{fam:10},set:{recIn:1},r:['你說好一掛電話，馬上把遞補名單截圖傳到家人群組。','十秒內出現三個「讚」的貼圖。']},
  {t:'冷靜地說好，掛掉再尖叫',d:'要有研究生的樣子。',ax:'P',fx:{mind:10,prog:10},set:{recIn:1},r:['「好的，謝謝您，我會準時報到。」','掛掉電話之後，你把臉埋進枕頭，叫了很久。']}]:[
  {t:'馬上衝刺考試',d:'離考試只剩兩個多月。',ax:'B',fx:{prog:5},r:['你當天就把書桌上的研究計畫收起來，換成考古題。','離考試還有兩個多月。你第一次覺得，時間是有聲音的。']},
  {t:'休息一週再說',d:'先睡飽。',ax:'Z',fx:{mind:15},r:['你睡了一整週。','醒來的時候，你覺得自己可以再戰一次。']},
@@ -788,7 +788,9 @@ function scene(){
     return;
   }
   if(s.tap&&G.tapN<s.tap.length){
-    h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${G.tapN/s.tap.length*100}%"></i></div><button class="go" id="tapb">下一頁</button></div>`;
+    const pct=G.tapN?Math.round(G.tapN/36*100):0;
+    const pgNote=G.tapN?`第 ${G.tapN} / 36 頁`:'共 36 頁（全英文）';
+    h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${pct}%"></i></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button class="go" id="tapb" style="margin-top:0">翻下一頁</button><span style="font-size:13px;color:var(--soft)">${pgNote}</span></div></div>`;
     paper.innerHTML=h;
     $('tapb').onclick=()=>{G.tapN++;save();scene()};
     return;
