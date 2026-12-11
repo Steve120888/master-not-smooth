@@ -143,8 +143,11 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .reroll{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font-size:13px;color:var(--soft);white-space:nowrap;transition:border-color .14s,color .14s}
 .reroll:hover{border-color:var(--ink);color:var(--ink)}
 .thesis-tag{font-size:13px;color:var(--soft);margin:-10px 0 14px;font-family:"Noto Serif TC","Songti TC",serif}
-.glitch-ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0a1f44;color:#e6f0ff;font:700 15px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left;padding:24px;pointer-events:none;animation:glitch-out 1.05s ease-out forwards}
-@keyframes glitch-out{0%{opacity:1}68%{opacity:.96}100%{opacity:0;visibility:hidden}}
+.glitch-ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0a1f44;color:#e6f0ff;font:600 15px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left;padding:28px;cursor:pointer;animation:glitch-out 3.2s ease-out forwards}
+.glitch-ov .sad{font-size:64px;line-height:1.1;margin-bottom:18px;font-weight:400}
+.glitch-ov .skip{margin-top:26px;font-size:12.5px;opacity:.6}
+.glitch-ov.bye{animation:none;opacity:0;transition:opacity .18s ease-out;pointer-events:none}
+@keyframes glitch-out{0%{opacity:1}78%{opacity:.98}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.glitch-ov{display:none!important}}
 .card .thesis-in{font:700 13.5px/1.55 "Noto Serif TC","Songti TC",serif;color:var(--soft);margin:2px 0 10px}
 .card .note{margin-top:16px;padding:10px 12px;background:var(--chip);border-left:3px solid var(--seal);border-radius:0 5px 5px 0;font-size:13.5px;line-height:1.6;color:var(--ink)}
@@ -790,12 +793,15 @@ function scene(){
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
-  // 電腦當機（X1）進頁瞬間的 1 秒藍畫面閃屏特效（不阻擋操作、尊重 prefers-reduced-motion）
+  // 電腦當機（X1）進頁瞬間的 3.2 秒藍畫面特效（可點擊提早跳過、尊重 prefers-reduced-motion）
   if(id==='X1'&&G.pick===null&&G.tapN===0&&!G.g.glitchSeen){
     G.g.glitchSeen=1;save();
+    const fname=G.g.thesis?`${G.g.thesis.slice(0,12)}_final_v14.docx`:'碩士論文_final_v14.docx';
     const ov=document.createElement('div');ov.className='glitch-ov';ov.setAttribute('aria-hidden','true');
-    ov.innerHTML='<div>:( 系統發生問題<br><br>正在嘗試自動還原「碩士論文_final_v14.docx」……<br>錯誤代碼：UNSAVED_3_MONTHS_AGO</div>';
-    document.body.appendChild(ov);setTimeout(()=>ov.remove(),1150);
+    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… 失敗<br><br>錯誤代碼：UNSAVED_3_MONTHS_AGO<div class="skip">（點擊任意處繼續）</div></div>`;
+    const close=()=>{ov.classList.add('bye');setTimeout(()=>ov.remove(),200)};
+    ov.onclick=close;
+    document.body.appendChild(ov);setTimeout(()=>ov.remove(),3300);
   }
   const rr=$('reroll');if(rr)rr.onclick=()=>{G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
