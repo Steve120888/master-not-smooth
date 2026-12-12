@@ -922,11 +922,13 @@ function ending(){
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
   msgs.push(`<div class="bub"><span class="who">家人</span>${E.fam}</div>`);
-  if(G.g.safe&&ek!=='work')msgs.push(`<div class="bub"><span class="who">家人</span>對了，你常說學校旁邊那家雞排，下次帶我們去吃。</div>`);
-  if(G.g.acc==='yes')msgs.push(`<div class="bub photo">［照片：考試週那幾天，你們一起住的那間旅館］</div><div class="bub"><span class="who">家人</span>那時候陪你去考試，好像昨天一樣。</div>`);
-  else if(G.g.acc==='no')msgs.push(`<div class="bub"><span class="who">家人</span>說好不用陪，結果我們在考場外面等了三天。</div>`);
-  else msgs.push(`<div class="bub"><span class="who">家人</span>有空回來吃飯。</div>`);
-  if(G.tr.fam>=80)msgs.push(`<div class="bub"><span class="who">家人</span>不管怎樣，家裡永遠有你的房間和熱飯。</div>`);
+  const isPause=ek==='work'||ek==='quit'||ek==='rest';
+  if(G.g.safe&&!isPause)msgs.push(`<div class="bub"><span class="who">家人</span>對了，你常說學校旁邊那家雞排，下次帶我們去吃。</div>`);
+  if(!isPause&&G.g.acc==='yes')msgs.push(`<div class="bub photo">［照片：考試週那幾天，你們一起住的那間旅館］</div><div class="bub"><span class="who">家人</span>一轉眼就兩年了，那時候陪你去考試，好像昨天一樣。</div>`);
+  else if(!isPause&&G.g.acc==='no')msgs.push(`<div class="bub"><span class="who">家人</span>一轉眼就兩年了。還記得當初你說不用陪考，我們還是忍不住跑去校門口等你吃飯。</div>`);
+  if(G.tr.fam>=80)msgs.push(`<div class="bub"><span class="who">家人</span>不管走哪條路，家裡永遠有你的房間和熱飯。</div>`);
+  else if(isPause)msgs.push(`<div class="bub"><span class="who">家人</span>這陣子累了就先好好喘口氣，不用想太多。</div>`);
+  else if(!G.g.acc)msgs.push(`<div class="bub"><span class="who">家人</span>有空記得常回來吃飯。</div>`);
   const ps=[];
   if(G.g.recIn)ps.push('推甄備取最後一刻遞補上的那通電話，你到現在都還記得那個號碼。');
   if(G.g.thrice)ps.push('三戰才考上的你，是那屆年紀最大的碩一新生。助教點名時，還以為你是來旁聽的老師。');
