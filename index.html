@@ -146,6 +146,7 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .reroll{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font-size:13px;color:var(--soft);white-space:nowrap;transition:border-color .14s,color .14s}
 .reroll:hover{border-color:var(--ink);color:var(--ink)}
 .thesis-tag{font-size:13px;color:var(--soft);margin:-10px 0 14px;font-family:"Noto Serif TC","Songti TC",serif}
+.uni-pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--seal);background:rgba(217,35,26,.08);border:1px solid rgba(217,35,26,.28);border-radius:4px;padding:2px 8px;margin-bottom:8px}
 .glitch-ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0a1f44;color:#e6f0ff;font:600 15px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left;padding:28px;cursor:pointer;animation:glitch-out 3.2s ease-out forwards}
 .glitch-ov .sad{font-size:64px;line-height:1.1;margin-bottom:18px;font-weight:400}
 .glitch-ov .skip{margin-top:26px;font-size:12.5px;opacity:.6}
@@ -362,6 +363,20 @@ const END_HINTS={
   rest:'精神值連續歸零、病倒第三次時，身體會替你喊停。',
   work:'落榜後先逛逛人力銀行，重考期間有機會踏上截然不同的路。'
 };
+// 4 級寫實代稱學校（不點名真實校名，安全又有台灣味）
+const UNIS={
+  top:{n:'國立頂尖大學',short:'國立頂大',g1:'隔壁桌的新生開學第一週就在聊要投哪場國際頂會。你默默把手機收了起來。',ps:'頂大的畢業證書很重，你後來才知道，重的是那兩年沒睡飽的晚上。',hint:'序章多拚一點，把考研準備拉高（≥55）再迎戰放榜。'},
+  mid:{n:'國立中字輩大學',short:'中字輩',g1:'學長說這裡進可攻退可守，只要別太混，兩年都能平安下莊。',ps:'中字輩校園裡那條你走了兩年的路，後來變成你最懷念的風景。',hint:'序章維持中等考研準備（35～54）迎戰放榜。'},
+  tech:{n:'國立科技大學',short:'國立科大',g1:'學長開學第一週就問你會不會接產學合作案，說每個月有額外津貼。',ps:'在科大練出來的實作能力，後來面試時主考官眼睛都亮了。',hint:'序章考研準備落在 20～34 之間迎戰放榜（或二周目抽到下籤直接入學）。'},
+  safe:{n:'國立地名大學（雞排保底校）',short:'雞排保底校',g1:'校園不大，但校門口的雞排攤每天下午四點就開始排隊。',ps:'',hint:'在「退路的誘惑」直接選就讀保底學校，或落榜後回頭報到。'}
+};
+// 隨機直屬學長姐（每輪進碩一上配對一位）
+const SENIORS=[
+  {n:'延畢兩年的活化石學長',hi:'直屬學長拍拍你肩膀：「別緊張，我碩四了都還在。」',ps:'那位延畢的直屬學長，最後竟然跟你同一天辦離校手續。'},
+  {n:'準時兩年畢業傳說學姐',hi:'直屬學姐留了一整份雲端筆記給你：「照這個節奏，兩年一定走得掉。」',ps:'直屬學姐留下的那份雲端筆記，畢業前你也原封不動傳給了下一屆。'},
+  {n:'凌晨三點還在寫程式的神人學長',hi:'直屬學長凌晨三點回你訊息：「有問題隨時問，我通常這時候最清醒。」',ps:'你到畢業都沒搞懂，凌晨三點回訊息的直屬學長到底是幾點睡覺。'},
+  {n:'宵夜團購總召學姐',hi:'直屬學姐第一天就把你拉進三個外送群組：「研究室活下去靠的是碳水。」',ps:'畢業那天，宵夜團購學姐送了你一張折價券，說出社會也要記得吃飯。'}
+];
 const F='命運：';
 
 const S={
@@ -431,7 +446,7 @@ P5:{ch:'序章',t:'重考日常',w:'Dcard 首頁出現了今天第 6 篇上榜�
 P6:{ch:'序章',t:'退路的誘惑',w:'保底學校的教授回信了：「歡迎來聊聊。」',
  x:()=>['今年你順手報了一間保底學校的推甄。十二月，放榜了：你上了。','你甚至已經開始寫信找教授。','「保底也很好啊，」你對自己說，「不然就這樣吧。」'],
  c:()=>[
- {t:'就讀保底學校吧',d:'夠好了。',ax:'Z',set:{safe:1},r:['你把保底學校的錄取通知印了出來，貼在書桌前。','這是另一條路。它也很好。九月，你就是研究生了。']},
+ {t:'就讀保底學校吧',d:'夠好了。',ax:'Z',set:{safe:1,uni:'safe'},r:['你把保底學校的錄取通知印了出來，貼在書桌前。','這是另一條路。它也很好。九月，你就是研究生了。']},
  {t:'最差就是保底，再賭兩個月',d:'算一下就知道。',ax:'P',r:['最壞的結果，不過是多花兩個月和一筆報名費。','你把錄取通知收進資料夾，打開考古題。']},
  {t:'憑什麼他們可以',d:'我也可以。',ax:'B',ax2:'B',r:['你想起那些上榜文。','你的不甘心，比咖啡還有用。']}]},
 P7:{ch:'序章',t:'考試週',w:'考場附近的旅館，全被考生訂滿了。',
@@ -440,16 +455,34 @@ P7:{ch:'序章',t:'考試週',w:'考場附近的旅館，全被考生訂滿了�
  {t:'好，一起去',d:'有人陪比較安心。',ax:'H',tr:{fam:15},set:{acc:'yes'},r:['那幾天，家人幫你買早餐、記考場、找休息的地方。','你考得怎麼樣還不知道，但你記得每次走出考場，門外都有人在等你。']},
  {t:'我自己可以',d:'不想讓家人跑一趟。',ax:'S',tr:{fam:10},set:{acc:'no'},r:['你說你自己可以。',F+'第一天考完走出考場，家人就站在校門口，手裡提著剛買的熱便當——「想說你考完應該餓了，來看看你。」']}]},
 P8:{ch:'序章',t:'第二次放榜',w:'你的手機跳出 37 則群組通知。',
- x:g=>g.fail2?['放榜了。','這一次，名單上還是沒有你的名字。','你盯著螢幕，第一次覺得命運有點過分。']:['放榜了。','這次，兩間中字輩都有你的名字。'],
+ x:g=>g.fail2?['放榜了。','這一次，名單上還是沒有你的名字。','你盯著螢幕，第一次覺得命運有點過分。']
+ :g.st.prog>=55?['放榜了。','你揉了揉眼睛——兩間國立頂尖大學的正取名單上，都有你的名字。']
+ :g.st.prog>=35?['放榜了。','這次，兩間中字輩都有你的名字。']
+ :g.st.prog>=20?['放榜了。','兩間以實作和產學聞名的國立科大，都錄取你了。']
+ :['放榜了。','志願學校差了一點，但至少那間保底學校順利錄取你了。'],
  c:g=>g.fail2?[
- {t:'去讀保底學校',d:'先上岸再說。',ax:'Z',fx:{mind:5},set:{safe:1},r:['你打電話給保底學校的教授：「請問，那個位置還在嗎？」','還在。九月，你就是研究生了。']},
+ {t:'去讀保底學校',d:'先上岸再說。',ax:'Z',fx:{mind:5},set:{safe:1,uni:'safe'},r:['你打電話給保底學校的教授：「請問，那個位置還在嗎？」','還在。九月，你就是研究生了。']},
  {t:'不考了，去工作',d:'也許這就是答案。',ax:'F',end:'work',r:['你把考古題收進箱子，封好膠帶。',F+'命運拉了你三次。這一次，你自己放手了。']},
- {t:'再考一年',d:'三戰。',ax:'B',fx:{mind:-15,money:-15},set:{thrice:1},r:['你又準備了一年。這一年，你連過年都在讀書。',F+'第三次放榜，命運終於鬆手：你上了。']}]:[
- {t:'離家近的那間',d:'週末可以回家吃飯。',fx:{money:5},r:['你選了離家近的那間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
- {t:'海邊有夕陽的那間',d:'寫不出論文的時候，可以看海。',fx:{mind:5},r:['你選了海邊那間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
- {t:'擲筊',d:'交給神明。',r:['連擲三次，都是笑筊。','你自己選了一間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]},
+ {t:'再考一年',d:'三戰。',ax:'B',fx:{mind:-15,money:-15},set:{thrice:1,uni:'mid'},r:['你又準備了一年。這一年，你連過年都在讀書。',F+'第三次放榜，命運終於鬆手：你上了。']}]
+ :g.st.prog>=55?[
+ {t:'公館椰林大道那間',d:'資源最多、校園大到要騎腳踏車。',fx:{prog:5},set:{uni:'top'},r:['你選了椰林大道那間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'新竹風很大那間',d:'實驗室風氣超拚，學長姐出路很強。',fx:{prog:5,money:5},set:{uni:'top'},r:['你選了風很大那間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'擲筊',d:'交給神明。',set:{uni:'top'},r:['連擲三次，都是笑筊。','你自己選了一間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
+ :g.st.prog>=35?[
+ {t:'離家近的那間',d:'週末可以回家吃飯。',fx:{money:5},set:{uni:'mid'},r:['你選了離家近的中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'海邊有夕陽的那間',d:'寫不出論文的時候，可以看海。',fx:{mind:5},set:{uni:'mid'},r:['你選了海邊那間中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'擲筊',d:'交給神明。',set:{uni:'mid'},r:['連擲三次，都是笑筊。','你自己選了一間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
+ :g.st.prog>=20?[
+ {t:'公館旁實作超強那間',d:'專題和競賽風氣很盛。',fx:{prog:5},set:{uni:'tech'},r:['你選了實作超強那間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'產學案津貼多那間',d:'邊做計畫邊賺生活費。',fx:{money:10},set:{uni:'tech'},r:['你選了產學案很多那間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'擲筊',d:'交給神明。',set:{uni:'tech'},r:['連擲三次，都是笑筊。','你自己選了一間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
+ :[
+ {t:'去讀這間保底學校',d:'有書讀最重要，校門口聽說東西很好吃。',fx:{mind:10},set:{safe:1,uni:'safe'},r:['你辦好了報到手續。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]},
 G1:{ch:'碩一上',t:'開學第一週',w:'大學部的學弟妹在迎新宿營喊口號。',
- x:()=>['你原本以為，研究所的人都很認真。','開學一週後你發現：跟大學一樣。','大家一樣遲到，一樣在課堂上滑手機。'],
+ x:g=>{
+  const u=UNIS[g.uni||'mid'],sr=typeof g.senior==='number'?SENIORS[g.senior]:null;
+  return['你原本以為，研究所的人都很認真。','開學一週後你發現：跟大學一樣。大家一樣遲到，一樣在課堂上滑手機。',u?u.g1:'',sr?sr.hi:''].filter(Boolean);
+ },
  c:()=>[
  {t:'決定拚起來',d:'我不一樣。',ax:'P',fx:{prog:10,mind:-5},r:['你每天第一個到研究室。','第三天，你發現自己的門禁權限還沒開通，每天都要在門外等學長來開門。']},
  {t:'融入大家',d:'入境隨俗。',ax:'Z',fx:{mind:10},tr:{peer:10},r:['你加入了所上的宵夜群組。','這會是你碩班兩年最重要的人脈。']},
@@ -632,6 +665,7 @@ function drawLot(){
   for(const x of ks){if(r<LOTS[x].w){k=x;break}r-=LOTS[x].w}
   const L=LOTS[k];G.lot=k;
   for(const[a,v]of Object.entries(L.st||{}))G.st[a]=clamp(G.st[a]+v);
+  G.g.senior=Math.floor(Math.random()*SENIORS.length);
   const pg=Math.max(.2,Math.min(.8,.5+.15*L.luck));
   G.ev=POOL.map(p=>{const arr=Math.random()<pg?p.good:p.bad;return arr[Math.floor(Math.random()*arr.length)]});
   track('lot-'+k);
@@ -672,7 +706,7 @@ const ENDS={
  work:{no:'隱藏結局：另一條路',h:g=>g.work?'兩年後，你成了店長。':'兩年後，你已經是職場上的前輩了。',x:g=>g.work?['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。']:['你的大學同學還在寫論文第四章。','他們有時候約你吃飯，跟你抱怨教授。','你請客。這是你第一次覺得，沒讀研究所好像也不錯。'],me:g=>g.work?'［店裡新品上市的照片］':'［公司尾牙抽到的獎品照片］',fam:'你沒讀研究所也很好。今天店裡忙嗎？'},
 };
 
-const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends';
+const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends',UKEY='msThesis.unis';
 const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now()});
 let G;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
@@ -771,8 +805,9 @@ function scene(){
   $('chap').textContent=s.ch;bars();
   const chMain=s.ch.split('・')[0],prevCh=G.i>0?S[q[G.i-1]].ch.split('・')[0]:'';
   const chBanner=(chMain!==prevCh&&CH_ART[chMain])?`<div class="ch-head"><div class="ch-k">${CH_ART[chMain][0]}</div>${CH_ART[chMain][1]}<div class="ch-name">${chMain}</div></div>`:'';
+  const uniPill=(id==='G1'&&UNIS[G.g.uni||'mid'])?`<div class="uni-pill">入學學校：${UNIS[G.g.uni||'mid'].n}</div>`:'';
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
-  let h=`${chBanner}<div class="world">${s.w}</div><div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
+  let h=`${chBanner}<div class="world">${s.w}</div>${uniPill}<div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
   // 推甄放榜（R3）：模擬教務系統刷備取榜單互動
   if(id==='R3'&&G.tapN<4){
     const steps=[
@@ -832,6 +867,7 @@ function choose(k){
   for(const a of[c.ax,c.ax2].filter(Boolean)){G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a}
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(id==='P0'&&G.field&&!G.g.thesis)G.g.thesis=pickThesis(G.field,'');
+  if(id==='R3'&&G.g.recIn&&!G.g.uni)G.g.uni=G.st.prog>=45?'top':G.st.prog>=28?'mid':'tech';
   if(c.walk)G.walks++;
   let r=c.r.slice();
   if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'接家教回補存款',1);bump(G.st,'prog',-5,'研究進度',1);r.push(A+'存款見底|存款見底了。你接了兩份家教，週末從此不見了。')}
@@ -878,7 +914,10 @@ function ending(){
   if(!G.endTracked){track('end-'+ek);track('card-'+cd);const mins=(Date.now()-(G.t0||Date.now()))/60000;track('time-'+(mins<5?'0-5':mins<10?'5-10':mins<15?'10-15':'15plus'));G.endTracked=1;save()}
   let ends=[];try{ends=(JSON.parse(localStorage.getItem(EKEY))||[]).filter(k=>ENDS[k])}catch(e){}
   if(!ends.includes(ek)){ends.push(ek);try{localStorage.setItem(EKEY,JSON.stringify(ends))}catch(e){}}
-  const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<button type="button" data-ek="${k}" class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</button>`).join('')}</div><div class="hint-box" id="ehint" hidden></div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}${ends.length<Object.keys(ENDS).length?'（點「？？？」可看解鎖線索）':''}</p></div>`;
+  const uniKey=ek==='work'?'':(G.g.uni||(G.g.safe?'safe':'mid'));
+  let unis=[];try{unis=(JSON.parse(localStorage.getItem(UKEY))||[]).filter(k=>UNIS[k])}catch(e){}
+  if(uniKey&&!unis.includes(uniKey)){unis.push(uniKey);try{localStorage.setItem(UKEY,JSON.stringify(unis))}catch(e){}}
+  const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<button type="button" data-ek="${k}" class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</button>`).join('')}</div><div class="ends">${Object.keys(UNIS).map(k=>`<button type="button" data-uk="${k}" class="${unis.includes(k)?'on':''}">${unis.includes(k)?UNIS[k].short:'？？？大學'}</button>`).join('')}</div><div class="hint-box" id="ehint" hidden></div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}，學校 <b>${unis.length}</b> / 4${(ends.length<Object.keys(ENDS).length||unis.length<4)?'（點「？？？」可看解鎖線索）':''}</p></div>`;
   $('chap').textContent=E.no.split('：')[0];
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
@@ -892,6 +931,8 @@ function ending(){
   if(G.g.recIn)ps.push('推甄備取最後一刻遞補上的那通電話，你到現在都還記得那個號碼。');
   if(G.g.thrice)ps.push('三戰才考上的你，是那屆年紀最大的碩一新生。助教點名時，還以為你是來旁聽的老師。');
   if(G.g.safe)ps.push('保底學校旁邊那家雞排，你吃了兩年。老闆後來會直接問你：「老樣子？」');
+  if(uniKey&&UNIS[uniKey]&&UNIS[uniKey].ps)ps.push(UNIS[uniKey].ps);
+  if(typeof G.g.senior==='number'&&SENIORS[G.g.senior]&&ek!=='work')ps.push(SENIORS[G.g.senior].ps);
   if(G.collapses)ps.push('那次病倒之後，你學會了在撐不住之前先停下來。');
   if(G.g.soon&&ek==='late')ps.push('過年時，親戚又問你什麼時候畢業。你說：「快了快了。」');
   if(G.g.intern&&ek!=='quit')ps.push('實習公司的主管，後來幫你內推了第一份正職。');
@@ -910,8 +951,9 @@ function ending(){
   const note=committeeNote(ek);
   const [bestMate,nemesis]=PAIRS[cd]||['P-H-Z 資源整合型','F-H-Z 隨緣抱大腿型'];
   const thesis=G.g.thesis||'';
+  const uniName=uniKey&&UNIS[uniKey]?UNIS[uniKey].n:'';
   const elapsed=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/60000));
-  const recap=`<div class="recap"><span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}</div>`;
+  const recap=`<div class="recap">${uniName?`<span>學校 <b>${UNIS[uniKey].short}</b></span>`:''}<span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}</div>`;
   const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\n最怕遇到：${nemesis}，你呢？\nhttps://steve120888.github.io/master-not-smooth/`;
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
@@ -920,18 +962,22 @@ function ending(){
   <div class="chat"><div class="hd"><span>家人群組</span><span class="hd-sub">今天 晚上</span></div><div class="chat-body"><div class="chat-date">晚上</div>${msgs.join('')}</div><div class="chat-foot" aria-hidden="true"><span>傳送訊息…</span></div></div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   ${recap}
-  <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
+  <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="imgbox" id="imgbox"></div>
   <div class="row"><button class="go" id="copy">分享結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
   ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
-  paper.querySelectorAll('.ends button:not(.on)').forEach(b=>b.onclick=()=>{const box=$('ehint');box.hidden=false;box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！')});
+  paper.querySelectorAll('.ends button:not(.on)').forEach(b=>b.onclick=()=>{
+    const box=$('ehint');box.hidden=false;
+    if(b.dataset.uk)box.textContent='錄取線索：'+(UNIS[b.dataset.uk]?.hint||'試試看不同的序章準備方式！');
+    else box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！');
+  });
   $('copy').onclick=()=>{track('share');
     const url='https://steve120888.github.io/master-not-smooth/';
     if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'我的碩士不可能這麼順利',text:share.replace('\n'+url,''),url}).catch(()=>{})}
     else copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
-  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis)};
+  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
 }
 
@@ -953,7 +999,7 @@ function fallbackCopy(text,ok,fail){
 }
 
 // 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載
-async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis){
+async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName){
   $('toast').textContent='產生圖片中……';
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
@@ -1009,7 +1055,7 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   const lx=px+74,maxW=pw-148;
   c.textAlign='left';c.textBaseline='alphabetic';
   c.fillStyle='#6a625c';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
-  c.fillText('你是哪一型研究生',lx,py+104);
+  c.fillText(uniName?`${uniName}　｜　你是哪一型研究生`:'你是哪一型研究生',lx,py+104);
   c.fillStyle='#1b1817';c.font='900 96px "Noto Serif TC","Songti TC",serif';
   c.fillText(cd,lx,py+212);
   c.font='900 48px "Noto Serif TC","Songti TC",serif';
@@ -1113,6 +1159,7 @@ function lotPage(){
   paper.querySelectorAll('#fastfield [data-f]').forEach(b=>b.onclick=()=>{
     track('skip-prologue');
     G.field=b.dataset.f;G.g.thesis=pickThesis(G.field,'');
+    G.g.uni=G.lot==='best'?'top':G.lot==='bad'?'tech':'mid';
     const gi=seq().indexOf('G1');G.i=gi>=0?gi:0;G.phase='scene';
     save();render();window.scrollTo({top:0});
   });
