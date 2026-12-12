@@ -317,8 +317,6 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 .dx.on{border-style:solid;color:var(--ink);background:var(--paper)}
 .dx.now{border-color:var(--seal);box-shadow:inset 0 0 0 1px var(--seal)}
 .ends{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.ends span{font-size:13px;padding:2px 10px;border-radius:12px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
-.ends span.on{background:var(--hl);color:var(--hl-ink);border-color:transparent}
 .imgbox{margin-top:14px;text-align:center}
 .imgbox img{width:min(100%,420px);border-radius:8px;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
 .imgbox p{font-size:14px;color:var(--soft);margin:8px 0 0}
@@ -446,7 +444,7 @@ P5:{ch:'序章',t:'重考日常',w:'Dcard 首頁出現了今天第 6 篇上榜�
 P6:{ch:'序章',t:'退路的誘惑',w:'保底學校的教授回信了：「歡迎來聊聊。」',
  x:()=>['今年你順手報了一間保底學校的推甄。十二月，放榜了：你上了。','你甚至已經開始寫信找教授。','「保底也很好啊，」你對自己說，「不然就這樣吧。」'],
  c:()=>[
- {t:'就讀保底學校吧',d:'夠好了。',ax:'Z',set:{safe:1,uni:'safe'},r:['你把保底學校的錄取通知印了出來，貼在書桌前。','這是另一條路。它也很好。九月，你就是研究生了。']},
+ {t:'就讀保底學校吧',d:'夠好了。',ax:'Z',set:{safe:1,skipExam:1,uni:'safe'},r:['你把保底學校的錄取通知印了出來，貼在書桌前。','這是另一條路。它也很好。九月，你就是研究生了。']},
  {t:'最差就是保底，再賭兩個月',d:'算一下就知道。',ax:'P',r:['最壞的結果，不過是多花兩個月和一筆報名費。','你把錄取通知收進資料夾，打開考古題。']},
  {t:'憑什麼他們可以',d:'我也可以。',ax:'B',ax2:'B',r:['你想起那些上榜文。','你的不甘心，比咖啡還有用。']}]},
 P7:{ch:'序章',t:'考試週',w:'考場附近的旅館，全被考生訂滿了。',
@@ -703,17 +701,17 @@ const ENDS={
  quit:{no:'結局：休學去工作',h:'你沒有拿到學位，但拿到了 offer。',x:['實習的公司問你要不要留下來。','你辦了休學。辦手續那天，你在校門口站了很久。','這也是一種答案。'],me:'我決定休學去工作了。',fam:'沒關係，回來吃飯。'},
  phd:{no:'隱藏結局：決定讀博',h:'教授問你要不要繼續讀。你說好。',x:['口試結束，教授把你叫進辦公室。','「今年博班的考試已經過了。要不要先當一年專任助理，明年再考？」','你說好。',F+'一年後，你又站在同一間辦公室門口。這次，門牌上多了你的名字。'],me:'我要讀博士了。',fam:'你開心就好。……博士要讀幾年？'},
  rest:{no:'結局：先好好休息',h:'你辦了休學，先回家好好休息。',x:['你終於承認，自己需要停下來。','辦手續那天，系辦助理對你說：「身體顧好，隨時歡迎回來。」','論文會等你。這次，換你先照顧自己。'],me:'我辦休學了，想回家休息一陣子。',fam:'身體最重要。房間幫你整理好了，回來吧。'},
- work:{no:'隱藏結局：另一條路',h:g=>g.work?'兩年後，你成了店長。':'兩年後，你已經是職場上的前輩了。',x:g=>g.work?['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。']:['你的大學同學還在寫論文第四章。','他們有時候約你吃飯，跟你抱怨教授。','你請客。這是你第一次覺得，沒讀研究所好像也不錯。'],me:g=>g.work?'［店裡新品上市的照片］':'［公司尾牙抽到的獎品照片］',fam:'你沒讀研究所也很好。今天店裡忙嗎？'},
+ work:{no:'隱藏結局：另一條路',h:g=>g.work?'兩年後，你成了店長。':'兩年後，你已經是職場上的前輩了。',x:g=>g.work?['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。']:['你的大學同學還在寫論文第四章。','他們有時候約你吃飯，跟你抱怨教授。','你請客。這是你第一次覺得，沒讀研究所好像也不錯。'],me:g=>g.work?'［店裡新品上市的照片］':'［公司尾牙抽到的獎品照片］',fam:g=>g.work?'你沒讀研究所也很好。今天店裡忙嗎？':'你沒讀研究所也很好。工作別太累喔。'},
 };
 
 const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends',UKEY='msThesis.unis';
-const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now()});
+const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now(),seed:Math.floor(Math.random()*1e9)});
 let G;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){return[]}}
 
-const seq=()=>{const ev=G.ev||[];const pro=G.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(G.g.safe&&!G.g.fail2?[]:['P7','P8'])];
+const seq=()=>{const ev=G.ev||[];const pro=G.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(G.g.skipExam?[]:['P7','P8'])];
  return['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3','G4',...(ev[1]?[ev[1]]:[]),'G5','G6','G7','M1','M2',...(ev[2]?[ev[2]]:[]),'M3',...(G.g.warn?['W1']:[]),'X1','M4','M5','M6','X2'])};
 const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
@@ -724,7 +722,7 @@ function track(name){if(window.goatcounter&&typeof window.goatcounter.count==='f
 
 function bars(chg){
   const q=seq(),curId=q[G.i]||'';
-  const inGrad=G.phase==='end'||/^[GMXW]/.test(curId);
+  const inGrad=G.phase==='end'||(S[curId]&&!S[curId].ch.startsWith('序章'));
   const L=[['prog',inGrad?'研究進度':'考研準備'],['mind','精神值'],['money','存款']];
   $('stats').innerHTML=L.map(([k,n])=>{
     const d=chg&&chg[k]?chg[k]:0;
@@ -858,7 +856,7 @@ function scene(){
 function choose(k){
   const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):(id==='R3'&&G.g.recOK)?'R3ok':(id==='P8'&&G.g.fail2)?'P8f':id,ov=BAL[bkey+'-'+k]||{},dl=[];
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
-  const inGrad=/^[GMXW]/.test(id);
+  const inGrad=S[id]&&!S[id].ch.startsWith('序章');
   const N={prog:inGrad?'研究進度':'考研準備',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學人脈'};
   const b0={prog:G.st.prog,mind:G.st.mind,money:G.st.money};
   const bump=(o,a,v,n,w)=>{const b=o[a];o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d,w?1:0])};
@@ -932,7 +930,7 @@ function ending(){
   const ps=[];
   if(G.g.recIn)ps.push('推甄備取最後一刻遞補上的那通電話，你到現在都還記得那個號碼。');
   if(G.g.thrice)ps.push('三戰才考上的你，是那屆年紀最大的碩一新生。助教點名時，還以為你是來旁聽的老師。');
-  if(G.g.safe)ps.push('保底學校旁邊那家雞排，你吃了兩年。老闆後來會直接問你：「老樣子？」');
+  if(G.g.safe&&!isPause)ps.push('保底學校旁邊那家雞排，你吃了兩年。老闆後來會直接問你：「老樣子？」');
   if(uniKey&&UNIS[uniKey]&&UNIS[uniKey].ps)ps.push(UNIS[uniKey].ps);
   if(typeof G.g.senior==='number'&&SENIORS[G.g.senior]&&ek!=='work')ps.push(SENIORS[G.g.senior].ps);
   if(G.collapses)ps.push('那次病倒之後，你學會了在撐不住之前先停下來。');
@@ -960,7 +958,7 @@ function ending(){
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
-  <p>${ek==='work'?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
+  <p>${ek==='work'?(G.g.work?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':'那天晚上，你打開家人群組。往上滑，還留著你第一天進公司報到時拍的照片。'):(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
   <div class="chat"><div class="hd"><span>家人群組</span><span class="hd-sub">今天 晚上</span></div><div class="chat-body"><div class="chat-date">晚上</div>${msgs.join('')}</div><div class="chat-foot" aria-hidden="true"><span>傳送訊息…</span></div></div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   ${recap}
@@ -1162,6 +1160,7 @@ function lotPage(){
     track('skip-prologue');
     G.field=b.dataset.f;G.g.thesis=pickThesis(G.field,'');
     G.g.uni=G.lot==='best'?'top':G.lot==='bad'?'tech':'mid';
+    G.st.prog=Math.max(G.st.prog,G.g.uni==='top'?45:G.g.uni==='mid'?38:35);
     const gi=seq().indexOf('G1');G.i=gi>=0?gi:0;G.phase='scene';
     save();render();window.scrollTo({top:0});
   });
