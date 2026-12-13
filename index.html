@@ -619,14 +619,26 @@ X1:{ch:'碩二上',t:'電腦當機',w:'社群上有人在宣導「記得備份�
  g.tr.peer>=60?{t:'找會修電腦的同學救',d:'平常的人情，現在派上用場（進度 -3、存款 -5）。',ax:'H',fx:{prog:-3,money:-5},set:{crash:1},r:['同學半夜來你的房間，接上一顆外接硬碟。','二十分鐘後，檔案全部救回來了。你請他吃了一個月的宵夜。']}
  :{t:'找會修電腦的同學救',d:'平常沒什麼往來，但試試看（進度 -10、精神 -5）。',ax:'H',fx:{prog:-10,mind:-5},set:{crash:1},r:['同學說他這週要趕期末，下週再幫你看。',F+'下週，他的電腦也當機了。']}]},
 X2:{ch:'碩二下',t:'口試',w:'口試教室外，下一位學長正在走廊上來回踱步。',fate:1,
- x:()=>['你講完二十分鐘的簡報，委員翻開了你的論文。','「整體方向不錯。但是第四章的分析，可能要重做。」','你聽見自己的心跳。'],
- c:g=>[
- {t:'全部照改',d:'委員說的都對。',ax:'S',fx:{prog:5,mind:-15},r:['委員點點頭，在評分表上寫下「修改後通過」。','接下來三週，你每天只睡四個小時。']},
- g.st.prog>=75?{t:'說明你的分析理由',d:'這部分你其實想過。',ax:'B',fx:{prog:5},tr:{prof:5},r:[g.field==='hum'?'你條理分明地說明當初的分析架構，還補上了兩筆田野筆記裡的關鍵訪談。':'你說明當初這樣分析的理由，還補充了兩個沒寫進論文的檢定。','委員點點頭：「這樣的話，小修就好。」']}
- :{t:'說明你的分析理由',d:'這部分你應該有想過。',ax:'B',fx:{mind:-10},tr:{prof:-5},r:['你試著說明，但講到一半，自己也卡住了。',F+'委員說：「那就照我們剛剛講的改吧。」']},
- g.tr.prof>=70?{t:'看向指導教授',d:'求救的眼神。',ax:'H',fx:{prog:5},r:['你看向指導教授。','他清了清喉嚨：「這部分我們之前討論過……」他幫你擋下了一半的修改。']}
- :g.adv==='new'?{t:'看向指導教授',d:'求救的眼神。',ax:'H',fx:{prog:5,mind:-10},r:['你看向指導教授。','他直接站起來，跟委員爭論了十分鐘。',F+'委員說：「那就照指導教授的意思。但第四章還是要補。」']}
- :{t:'看向指導教授',d:'求救的眼神。',ax:'H',fx:{mind:-10},r:['你看向指導教授。','他剛好走出去接一通電話。',F+'你只好全部照改。']}]}
+ x:g=>{const out=['你講完二十分鐘的簡報，委員翻開了你的論文。','「整體方向不錯。但是第四章的分析，可能要重做。」','你聽見自己的心跳。'];
+  if(g.drifted)out.push('另一位委員皺起眉頭：「這個方向，跟你指導教授的專長好像有點遠？」');
+  if(g.copiedTemplate)out.push('委員停在某張圖表上：「這張圖我好像在哪看過？」');
+  if(g.sampleCompromise)out.push('委員指著研究方法：「這個樣本結構的代表性，你可能要再補說明。」');
+  if(g.abstractOnly)out.push('委員翻到文獻回顧：「你引用的這篇外文研究，它的方法細節你確定嗎？」');
+  if(g.avoidedBigFix)out.push('委員翻到你當初跳過沒修的那一頁：「這個大問題，初稿時教授應該有問過吧？」');
+  if(g.aiHonest||g.aiGrammarOnly)out.push('委員順口問到 AI 工具的使用規範，你把修改紀錄與界線交代得很從容，委員點點頭沒再追問。');
+  if(g.seniorTreasure)out.push('還好你事前整理過學姐給的地雷清單，簡報裡幾個格式與引用陷阱全數避開了。');
+  return out;},
+ c:g=>{const b=(g.taDone?5:0)+(g.seniorTreasure?5:0),scopeT=g.askedScope?5:0,bNote=g.taDone?'（當過助教台風很穩，收益 +5）':g.seniorTreasure?'（學姐筆記避開地雷，收益 +5）':'';
+  const arr=[
+  {t:'全部照改',d:'委員說的都對。'+bNote,ax:'S',fx:{prog:5+b,mind:-15},r:['委員點點頭，在評分表上寫下「修改後通過」。','接下來三週，你每天只睡四個小時。']},
+  g.st.prog>=75?{t:'說明你的分析理由',d:'這部分你其實想過。'+bNote,ax:'B',fx:{prog:5+b},tr:{prof:5+scopeT},r:[g.field==='hum'?'你條理分明地說明當初的分析架構，還補上了兩筆田野筆記裡的關鍵訪談。':'你說明當初這樣分析的理由，還補充了兩個沒寫進論文的檢定。','委員點點頭：「這樣的話，小修就好。」']}
+  :{t:'說明你的分析理由',d:'這部分你應該有想過。'+bNote,ax:'B',fx:b?{prog:b,mind:-10}:{mind:-10},tr:{prof:-5+scopeT},r:['你試著說明，但講到一半，自己也卡住了。',F+'委員說：「那就照我們剛剛講的改吧。」']},
+  g.tr.prof>=70?{t:'看向指導教授',d:'求救的眼神。'+bNote,ax:'H',fx:{prog:5+b},r:['你看向指導教授。','他清了清喉嚨：「這部分我們之前討論過……」他幫你擋下了一半的修改。']}
+  :g.adv==='new'?{t:'看向指導教授',d:'求救的眼神。'+bNote,ax:'H',fx:{prog:5+b,mind:-10},r:['你看向指導教授。','他直接站起來，跟委員爭論了十分鐘。',F+'委員說：「那就照指導教授的意思。但第四章還是要補。」']}
+  :{t:'看向指導教授',d:'求救的眼神。',ax:'H',fx:b?{prog:b,mind:-10}:{mind:-10},r:['你看向指導教授。','他剛好走出去接一通電話。',F+'你只好全部照改。']}];
+  if(g.askedSenior)arr.push({t:'搬出博班學長姐教的備案',d:'當初請教過方向，這題剛好準備過。'+bNote,ax:'H',fx:{prog:10+b,mind:-5},tr:{peer:5},r:['你把當初和博班學長姐討論好的備案切出來，逐項回應委員的疑慮。','委員翻了翻補充資料：「有想過這層，那修改幅度可以小很多。」']});
+  if(g.copiedTemplate)arr.push({t:'坦承沿用舊範本，承諾重繪圖表',d:'正面回應委員的疑問，口試後全部重畫。',ax:'P',fx:{prog:5+b,mind:-10},tr:{prof:-5},r:['你老實承認這張圖是套用研究室舊範本改的，當場承諾口試後全部重畫。','委員嘆了口氣：「格式可以參考，但圖表還是要自己產出。記得改。」']});
+  return arr;}}
 };
 Object.assign(S,X);
 // 每個選項的數值取捨（鍵：事件代號-選項序號；G6 依是否提早做完分 G6e／G6l）
@@ -695,8 +707,138 @@ L11:{ch:'碩一下',t:'教授當上系主任',w:'系網首頁換上了新任系�
 L12:{ch:'碩一下',t:'房東漲房租',w:'房東在 LINE 上傳了一長串訊息。',
  x:()=>[A+'房租漲價|房東說下個月起，房租每個月漲兩千。'],
  c:()=>[{t:'接受',d:'搬家太麻煩了。',ax:'F',fx:{money:-15},r:['你開始自己帶便當。','同學說你的便當越來越像樣了。']},
- {t:'搬家',d:'不能讓房東予取予求。',ax:'B',fx:{mind:-10,money:-5},r:['你花了兩個週末找房子、搬家。','新房間比較小，但離學校近了十分鐘。']}]}
+ {t:'搬家',d:'不能讓房東予取予求。',ax:'B',fx:{mind:-10,money:-5},r:['你花了兩個週末找房子、搬家。','新房間比較小，但離學校近了十分鐘。']}]},
+/* ---- v3 原創事件包（15 個，依階段與條件動態進池抽取） ---- */
+V1:{ch:'碩一上',t:'meeting 前一晚想請假',w:'研究室群組貼出明天的報告順序，你排第一個。',
+ x:()=>['明天 meeting，你的進度條還停在上週同一格。','手機打了又刪：「老師，我明天有點不舒服……」','其實你不舒服的，是良心。'],
+ c:()=>[
+ {t:'硬著頭皮去，承認沒進度',d:'被唸完至少知道下一步怎麼走。',ax:'B',fx:{prog:5,mind:-10},tr:{prof:5},r:['你深呼吸走進會議室，老實說這週卡住了。','教授唸了十分鐘，但最後幫你指了一條活路。']},
+ {t:'連夜趕一份能看的簡報',d:'咖啡開下去，撐過明天再說。',ax:'S',fx:{prog:10,mind:-15},r:['你熬到凌晨五點拼出八頁投影片。','報告時聲音在飄，但至少沒開天窗。']},
+ {t:'請假裝病，躲一週',d:'先把這關逃過去再說。',ax:'F',fx:{mind:10},tr:{prof:-10},set:{skippedMeeting:1},r:['你按下了傳送，然後把手機翻面蓋在桌上。','這一週你睡得很飽，但每次經過教授辦公室都會自動加速。']}]},
+V2:{ch:'碩一上',t:'放養型教授的自由',w:'系館走廊上，別間研究室正傳出激烈討論聲。',
+ x:()=>['你的教授一個月出現一次，出現時只問一句：「還順利嗎？」','你說順利，他就真的相信了。','自由是真的，迷路也是真的。'],
+ c:()=>[
+ {t:'自己排進度表貼在牆上',d:'沒人盯，就自己盯自己。',ax:'P',fx:{prog:10,mind:-5},r:['你買了白板筆，把每週進度寫在桌前。','雖然只有你自己會看，但劃掉代辦事項的感覺很踏實。']},
+ {t:'去問博士班學長姐方向對不對',d:'找有經驗的人校準一下。',ax:'H',fx:{prog:5,mind:-5},tr:{peer:10},set:{askedSenior:1},r:['博班學長幫你把大綱看了一遍，圈出三個你沒注意到的盲點。','你突然覺得，學長姐比教授還像指導教授。']},
+ {t:'享受自由，先玩兩週',d:'難得沒人管，先喘口氣。',ax:'Z',fx:{mind:15,prog:-10},set:{drifted:1},r:['這兩週你把積了一年的劇都追完了。','快樂是真的，但開學兩個月後你發現文獻資料夾還是空的。']}]},
+V3:{ch:'碩一上',t:'盯人型教授的每週檢查',w:'週一早上八點五十九分，手機準時震動。',
+ x:()=>['教授每週一早上準時傳訊息：「這週進度？」','後面附上一個微笑貼圖。','那個貼圖，比任何罵人的話都可怕。'],
+ c:()=>[
+ {t:'每週固定交一頁，哪怕是廢話',d:'養成習慣，至少穩定產出。',ax:'P',fx:{prog:10,mind:-10},tr:{prof:5},set:{weeklyPage:1},r:['不管多忙，你每週日晚上都會擠出一頁進度寄出去。','教授回了「很好，繼續保持」。你竟然有點被馴化了。']},
+ {t:'把大進度拆小，製造一直有進展的錯覺',d:'細水長流，每次只交一點。',ax:'F',fx:{prog:5,mind:-5},tr:{prof:5},set:{progressTheater:1},r:['你把同一張圖換了三種配色，分三週交出去。','教授點頭稱讚你很穩定。你心裡默默祈禱他不要翻舊信。']},
+ {t:'已讀不回，假裝在實驗室沒訊號',d:'能拖一天是一天。',ax:'Z',fx:{mind:5},tr:{prof:-15},r:['你撐了兩天沒回，第三天在樓梯口迎面撞見教授。','空氣瞬間安靜到能聽見電梯運轉聲。']}]},
+V4:{ch:'碩二上',t:'沒有學弟妹的那一年',w:'所辦公告了今年新生報到名單：你的研究室掛零。',
+ x:()=>['今年研究室沒有新生。','教授看著你說：「那這學期的助教就你來當吧。」','你本來還想把雜事交接給學弟妹，現在你就是學弟妹。'],
+ c:()=>[
+ {t:'接下助教，順便練台風',d:'賺點薪水，當作口試預演。',ax:'B',fx:{money:10,mind:-10},tr:{peer:5},set:{taDone:1},r:['你每週站上講台帶大學部實習，順便批改六十份作業。','一學期下來，你在台上已經完全不發抖了。']},
+ {t:'跟教授談條件：只接一半，換論文時間',d:'折衷方案，顧進度也拿點津貼。',ax:'P',fx:{prog:5,money:5},tr:{prof:-5},r:['你鼓起勇氣提出只接半學期，教授皺了皺眉但還是答應了。','你守住了寫論文的週末。']},
+ {t:'裝忙推掉，專心論文',d:'現在畢業最大，其他都先放一邊。',ax:'S',fx:{prog:10},tr:{prof:-10,peer:-5},set:{loneWolf:1},r:['你以趕論文為由婉拒了助教缺，教授只好去別間借人。','研究室氣氛冷了一週，但你的論文章節默默往前推進了。']}]},
+V5:{ch:'碩一上',t:'學長姐的傳家寶',w:'剛畢業的學姐回來清空座位。',
+ x:()=>['畢業學姐把一顆隨身碟塞進你手裡：「裡面有歷年簡報、格式範本，還有教授的地雷清單。」','她壓低聲音補了一句：「不要問我怎麼來的。」'],
+ c:()=>[
+ {t:'認真整理成自己的筆記',d:'消化吸收，變成自己的武器。',ax:'P',fx:{prog:10,mind:-5},set:{seniorTreasure:1},r:['你花了一整個週末把地雷清單和排版技巧整理進筆記本。','這份武功秘笈，後來幫你少走了好多冤枉路。']},
+ {t:'直接套範本改一改交出去',d:'前人種樹，後人乘涼。',ax:'F',fx:{prog:5,mind:5},set:{copiedTemplate:1},r:['你直接把學姐的簡報和圖表框架套來用，省了一半時間。','只是偶爾會忘記把頁尾的年份改成今年。']},
+ {t:'請學姐吃飯，順便問口試秘訣',d:'花點小錢換最真實的情報。',ax:'H',fx:{money:-10,mind:5},tr:{peer:15},set:{seniorTreasure:1},r:['一頓簡餐換來兩小時的口試求生指南，還多了一個能隨時求救的學姐。','這頓飯，是你碩士兩年報酬率最高的投資。']}]},
+V6:{ch:'碩二上',t:'問卷缺的永遠是那一群人',w:'問卷後台顯示：有效樣本 187 / 200。',
+ x:()=>['問卷收了快兩百份，唯獨缺的那個年齡層只有三個人。','抽獎獎品已經從超商禮券，一路加碼到你自己的存款了。'],
+ c:()=>[
+ {t:'到處拜託朋友轉發，欠一圈人情',d:'連三年沒聯絡的同學都私訊了。',ax:'H',fx:{prog:10,mind:-5},tr:{peer:-10},set:{owedFriends:1},r:['你厚著臉皮把所有通訊錄滑了一遍，終於湊齊最後那群樣本。','你也順便欠下了至少五頓飯的人情債。']},
+ {t:'加碼抽獎獎品',d:'重賞之下必有勇夫。',ax:'B',fx:{money:-15,prog:10},r:['你咬牙加碼了藍牙耳機當大獎，兩天內樣本瞬間達標。','存款瘦了一圈，但至少資料收齊了。']},
+ {t:'跟教授討論放寬樣本條件',d:'實務上真的收不到，調整研究範圍。',ax:'P',fx:{prog:5,mind:5},tr:{prof:-5},set:{sampleCompromise:1},r:['教授嘆了口氣同意微調抽樣條件，但提醒你口試一定會被問。','你先把這段寫進了「研究限制」裡。']}]},
+V7:{ch:'碩一上',t:'那篇完美的論文要 39 美元',w:'資料庫畫面彈出付費牆：Purchase PDF $39.00。',
+ x:()=>['你找到一篇摘要跟你的題目幾乎一模一樣的英文論文。','點下去：全文 39 美元。','你的存款跟你的研究熱情，同時沉默了。'],
+ c:g=>{const ok=(LOTS[G.lot]?.luck||0)>=0&&((G.seed||1)%3!==0);return[
+ {t:'用學校圖書館館際合作合法取得',d:'免費且正規，只是要等三天。',ax:'P',fx:{prog:10,mind:-5},r:['你填了館際合作申請表，三天後信箱就收到了合法 PDF。','學校圖書館果然是研究生最好的朋友。']},
+ {t:'只看摘要，硬著頭皮自己推導',d:'省時間，但可能漏掉關鍵細節。',ax:'S',fx:{prog:5,mind:-10},set:{abstractOnly:1},r:['你把三百字摘要來回讀了十遍，硬是自己補完推論。','希望口試委員不要問這篇的方法細節。']},
+ {t:'寫信問原作者要全文，賭他是好人',d:'直接禮貌寄信請教（成功率受籤運影響）。',ax:'H',fx:ok?{prog:10,mind:-5}:{mind:-5},tr:ok?{peer:5}:{},set:ok?{authorReplied:1}:{},r:ok?['隔天早上，作者親自回信附上了全文 PDF，還祝你研究順利！','你感動到差點想在謝辭寫上他的名字。']:['三天過去，你只收到一封自動回覆：「我目前在休假中。」','你只好摸摸鼻子回頭找圖書館。']}]}},
+V8:{ch:'碩一上',t:'教授說題目太大',w:'你才剛把研究構想印成三頁紙。',
+ x:()=>['教授看完你的題目只說了四個字：「題目太大。」','你點頭走出辦公室，走到電梯口才發現——','你根本不知道要縮小哪裡。'],
+ c:()=>[
+ {t:'回去問清楚：是範圍、變項還是資料太大',d:'怕被唸也要問明白。',ax:'H',fx:{prog:10,mind:-5},tr:{prof:5},set:{askedScope:1},r:['你轉身敲門再問一次，教授反而笑了：「有問就好，把變項砍掉兩個。」','早知道五分鐘就能解決的事，差點自己猜兩週。']},
+ {t:'自己砍一半，賭他滿意',d:'不想再被問倒，自己猜方向。',ax:'S',fx:{prog:5,mind:-10},r:['你悶著頭把架構砍掉一半，下次拿去給教授看時心跳超快。','還好方向沒偏太遠，但你多繞了好幾天遠路。']},
+ {t:'換一個小到無聊但安全的題目',d:'穩穩畢業最重要。',ax:'Z',fx:{prog:10,mind:5},set:{safeTopic:1},r:['你挑了一個超好收資料的小題目，教授點頭說這個兩年一定寫得完。','安全感滿分，只是你偶爾還是會多看一眼原本那個大題目。']}]},
+V9:{ch:'碩二下',t:'初稿回來滿江紅',w:'Word 檔案右側的批註欄密密麻麻連成一條紅線。',
+ x:()=>['論文初稿回來了，每一頁都有批註。','你數了數，教授寫的「？」比你寫的結論還多。'],
+ c:()=>[
+ {t:'先分類：文字、邏輯、設計問題，逐層修',d:'硬仗一場，但一次把根治好。',ax:'P',fx:{prog:15,mind:-10},set:{fixedLayers:1},r:['你把批註分成三種顏色，花了一整週從大架構一路修到標點符號。','交出第二版時，文件乾淨到你自己都認不出來。']},
+ {t:'從最簡單的錯字開始修，逃避大問題',d:'先獲得一點點成就感。',ax:'F',fx:{prog:5,mind:5},set:{avoidedBigFix:1},r:['你一口氣刪掉了四十個錯字和格式批註，心情好多了。','至於第四章那個大問號，你決定明天再面對。']},
+ {t:'找同門一起看，互相取暖',d:'集思廣益，順便確認大家都很慘。',ax:'H',fx:{prog:10,mind:-5},tr:{peer:10},r:['同門看了你的滿江紅，笑著打開他自己的給你看——紅得比你還徹底。','你們互相幫彼此改完一輪，突然沒那麼絕望了。']}]},
+V10:{ch:'碩二上',t:'研討會投稿，教授不買單',w:'某場國內研討會的截稿倒數只剩 7 天。',
+ x:()=>['你想投一篇研討會論文，教授說他沒空看、也沒有經費補助。','截稿日是下週，你的摘要目前只寫了標題。'],
+ c:()=>{const ok=(LOTS[G.lot]?.luck||0)>=0&&((G.seed||2)%2===0);return[
+ {t:'自費投稿，拚一個發表紀錄',d:'存款 -15，自己扛下報名費與熬夜。',ax:'B',fx:{money:-15,prog:10,mind:-10},set:{selfFundedConf:1},r:['你自掏腰包付了註冊費，熬了三個晚上把文章趕出來投出去。','履歷上多了一行發表紀錄，存款也少了一大截。']},
+ {t:'放棄投稿，專心寫論文',d:'把力氣全部留在學位論文上。',ax:'P',fx:{prog:10,mind:5},r:['你想了想，還是準時畢業最實在。','少了一場研討會的焦慮，你的正文默默多寫了兩千字。']},
+ {t:'先投再說，錄取了再跟教授報喜',d:'賭一把運氣（受籤運影響）。',ax:'F',fx:ok?{prog:5,mind:-5}:{prog:5,mind:-15},tr:ok?{prof:10}:{},set:ok?{}:{confRejected:1},r:ok?['一個月後收到錄取通知！教授意外地很開心，還說幫你報帳。','這把賭對了。']:['一個月後信箱跳出審查意見：「缺乏新穎性，建議退稿。」','你盯著那句罐頭評語，默默關掉了信箱。']}]}},
+V11:{ch:'碩二上',t:'AI 寫的段落被教授圈起來',w:'教授把你的文檔放大到 150%，停在第三頁。',
+ x:()=>['教授把你的一段文字圈起來：「這段寫得很好，好到不像你寫的。」','辦公室瞬間安靜得聽得到冷氣聲。'],
+ c:()=>{const ok=(LOTS[G.lot]?.luck||0)>=0&&((G.seed||1)%2===0);return[
+ {t:'老實說用了 AI 輔助，並秀出修改紀錄',d:'誠實面對，守住學術底線。',ax:'P',fx:{prog:5,mind:-10},tr:{prof:5},set:{aiHonest:1},r:['你打開版本紀錄，說明哪些句子請 AI 潤飾、哪些論點是你自己寫的。','教授點點頭：「工具可以用，但每一句都要是你負得了責的。」']},
+ {t:'堅持是自己寫的，現場逐句解釋',d:'硬撐解釋（若籤運差容易露餡）。',ax:'B',fx:{prog:5,mind:-15},tr:ok?{}:{prof:-15},set:ok?{}:{aiBluffFail:1},r:ok?['你硬著頭皮把每一句的推論都現場重講了一遍，勉強過關。','走出辦公室時，你背後的襯衫已經濕了一半。']:['講到第三句時，你連裡面那個專有名詞都唸不出來。',F+'教授合上電腦：「回去重寫，用你自己的話。」']},
+ {t:'承認潤飾過頭，承諾之後只讓 AI 改文法',d:'自己重寫這段，建立明確界線。',ax:'S',fx:{prog:10,mind:-5},set:{aiGrammarOnly:1},r:['你回去把整段打掉重寫，只留 AI 幫忙抓錯字和順句子。','字數變少了，但每一句你都敢直視教授的眼睛唸出來。']}]}},
+V12:{ch:'碩二上',t:'實習主管說：畢業後直接來上班',w:'部門聚餐結束，主管在電梯口叫住你。',
+ x:()=>['實習主管拍拍你的肩：「論文寫完就來報到，位子幫你留著。」','你很感動，然後突然想起——','你的論文還剩三章。'],
+ c:()=>[
+ {t:'先口頭答應，回去拚論文',d:'有了目標更有動力，壓力也翻倍。',ax:'B',fx:{prog:10,mind:-10},set:{jobPromise:1},r:['你笑著說沒問題，回家就把桌布換成「準時畢業」。','從那天起，每多寫一段都像離 offer 更近一步。']},
+ {t:'誠實說畢業時間未定，請他等你',d:'把話說清楚，不給自己挖坑。',ax:'P',fx:{money:5,mind:5},tr:{prof:5},r:['主管笑說他當年也差點延畢，願意等你把論文好好寫完。','你心裡那塊大石頭，終於放下一半。']},
+ {t:'先在公司加班表現，論文先放著',d:'趁現在多賺點錢、站穩腳步。',ax:'F',fx:{money:15,prog:-15,mind:-10},r:['你這週連加了三天班，主管對你讚不絕口。','只是論文檔案已經連續兩週沒點開過了。']}]},
+V13:{ch:'碩二下',t:'畢業門檻的最後一哩路',w:'系辦寄來一封主旨全大寫的提醒信。',
+ x:()=>['口試都排好了，系辦突然寄信提醒：','英文門檻證明、學術倫理課程、論文比對報告，少一樣都不能畢業。','你以為打完魔王就結束，結果還有行政副本。'],
+ c:()=>[
+ {t:'一項一項跑完，印出清單打勾',d:'先苦後甘，把所有雜事一次清掉。',ax:'P',fx:{prog:5,mind:-10},set:{adminDone:1},r:['你花了一整天在各個行政系統間奔波、截圖、蓋章。','清單全部打勾的那一刻，你覺得自己比寫完論文還爽。']},
+ {t:'先拚口試，行政之後再說',d:'眼前的簡報比較急，證明之後再補。',ax:'F',fx:{prog:10,mind:-5},set:{adminLater:1},r:['你把系辦的信標成未讀，專心衝刺口試簡報。','希望口試完不會因為一張紙卡關。']},
+ {t:'問學長姐哪個最容易卡關，先處理那個',d:'抓重點，把最花時間的先排掉。',ax:'H',fx:{prog:5,mind:-5},tr:{peer:5},r:['學姐提醒你論文比對系統塞車要提早跑，你立刻先送審。','少踩了一個大坑。']}]},
+V14:{ch:'碩二上',t:'同學已經在領年終',w:'大學同學群組正在曬出國機票和年終獎金。',
+ x:()=>['大學同學群組在討論年終和出國玩。','同一時間，媽媽傳訊息問：「你那個論文還要多久？」','你看著螢幕上的第三章，決定先回一個貼圖。'],
+ c:()=>[
+ {t:'老實跟媽媽說進度，順便討拍',d:'偶爾脆弱一下沒關係。',ax:'H',fx:{mind:10,prog:5},tr:{fam:5},set:{momKnows:1},r:['你打了一大段跟媽媽抱怨論文好難，她回了一串語音叫你別熬夜。','聽完竟然真的比較有力量繼續寫。']},
+ {t:'回「快了快了」，繼續埋頭寫',d:'不想讓家人擔心，咬牙撐住。',ax:'S',fx:{prog:10,mind:-10},r:['你打了四個字傳出去，關掉同學群組的通知。','把羨慕收起來，繼續敲鍵盤。']},
+ {t:'約同學吃飯，聽聽外面世界的消息',d:'出門透透氣，順便聊聊職場近況。',ax:'Z',fx:{money:-10,mind:10},tr:{peer:10},r:['吃了一頓大餐，聽同學抱怨職場的鳥事。','你突然發現，原來大家都各有各的煩惱。']}]},
+V15:{ch:'碩一上',t:'研究室的小確幸',w:'窗外下著小雨，時鐘指向晚上十一點。',
+ x:()=>['深夜的研究室，只剩你和冷氣運轉的聲音。','同門默默放了一杯手搖在你桌上，杯身寫著：「撐住，快畢業了。」','他自己明明也還沒畢業。'],
+ c:()=>[
+ {t:'喝完繼續拚，順便幫他看一段論文',d:'互相拉一把，走得比較遠。',ax:'H',fx:{mind:15,prog:5},tr:{peer:10},set:{savedByTea:1},r:['那杯半糖溫奶茶暖到胃裡，你也順手幫他抓出了三個邏輯漏洞。','深夜的研究室，好像沒那麼冷了。']},
+ {t:'今天就到這裡，回家睡覺',d:'明天再戰（獲得休息加成）。',ax:'Z',fx:{mind:15},set:{savedByTea:1,restBuff:1},r:['你跟同門道謝後關掉電腦，決定今晚好好睡一覺。','能被人記得的疲憊，就沒那麼難熬了。']},
+ {t:'回請他一杯，兩個人聊到半夜',d:'存款 -5，但友情無價。',ax:'F',fx:{money:-5,mind:10},tr:{peer:15},set:{savedByTea:1},r:['你們叫了兩杯熱飲和鹽酥雞，從教授聊到畢業後的夢想。','那天晚上沒寫半個字，卻是你碩班最記得的夜晚之一。']}]}
 });
+// 階段動態事件池加權抽取（同輪不重複，優先避開上輪抽過的 v3 事件）
+function pickV3(cands,count,used){
+  let last=[];try{last=JSON.parse(localStorage.getItem('msThesis.lastV3')||'[]')}catch(e){}
+  const out=[],pool=cands.filter(([id])=>!used.has(id));
+  for(let k=0;k<count&&pool.length;k++){
+    const freshPool=pool.filter(([id])=>!last.includes(id));
+    const cur=freshPool.length?freshPool:pool;
+    const tot=cur.reduce((a,[,w])=>a+w,0);
+    let r=Math.random()*tot,picked=cur[0][0];
+    for(const[id,w]of cur){if(r<w){picked=id;break}r-=w}
+    out.push(picked);used.add(picked);
+    const idx=pool.findIndex(([id])=>id===picked);if(idx>=0)pool.splice(idx,1);
+  }
+  return out;
+}
+function rollV3(stage){
+  const used=new Set([...(G.v3y1||[]),...(G.v3y2||[]),...(G.v3pre||[])]);
+  if(stage==='y1'){
+    const c=[];
+    c.push(['V1',G.st.mind<50?3:1]);
+    if(G.g.adv==='free'||G.g.adv==='big')c.push(['V2',3]);
+    if(G.g.adv==='new')c.push(['V3',3]);
+    c.push(['V5',G.tr.peer>=50?2.5:1]);
+    c.push(['V7',1.5],['V8',2],['V15',G.st.mind<40?3.5:1.5]);
+    G.v3y1=pickV3(c,2,used);
+  }else if(stage==='y2'){
+    const c=[['V4',2],['V6',2],['V10',2],['V14',2]];
+    c.push(['V11',(G.g.aiPlan||G.g.aiKid)?3.5:0.6]);
+    if(G.g.intern)c.push(['V12',3.5]);
+    if(G.st.mind<40)c.push(['V15',3]);
+    if(G.st.mind<50)c.push(['V1',2]);
+    if(G.g.adv==='new')c.push(['V3',2]);
+    G.v3y2=pickV3(c,2,used);
+  }else if(stage==='pre'){
+    const c=[['V9',2],['V13',2]];
+    G.v3pre=pickV3(c,1,used);
+    try{localStorage.setItem('msThesis.lastV3',JSON.stringify([...(G.v3y1||[]),...(G.v3y2||[]),...(G.v3pre||[])]))}catch(e){}
+  }
+}
 const V=(arr,k)=>{let h=(G&&G.seed)||0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return arr[h%arr.length]};
 function drawLot(){
   const ks=Object.keys(LOTS),tot=ks.reduce((a,k)=>a+LOTS[k].w,0);let r=Math.random()*tot,k=ks[0];
@@ -752,16 +894,16 @@ const ENDS={
 };
 
 const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends',UKEY='msThesis.unis',RKEY='msThesis.lastRun';
-const SAVE_VER=2;
-const fresh=()=>({v:SAVE_VER,phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now(),seed:Math.floor(Math.random()*1e9)});
+const SAVE_VER=3;
+const fresh=()=>({v:SAVE_VER,phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},v3y1:[],v3y2:[],v3pre:[],walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now(),seed:Math.floor(Math.random()*1e9)});
 let G,advLock=0;
-// 讀取並安全遷移舊版存檔，避免改版後舊進度損壞
+// 讀取並安全遷移 v1/v2 舊版存檔，補齊 v3 新欄位避免舊進度損壞
 function load(){
   try{
     const v=JSON.parse(localStorage.getItem(KEY));
     if(!v||!v.st)return null;
     const base=fresh();
-    const out=Object.assign(base,v,{v:SAVE_VER,st:Object.assign(base.st,v.st),tr:Object.assign(base.tr,v.tr||{}),ax:Object.assign(base.ax,v.ax||{}),g:Object.assign({},v.g||{})});
+    const out=Object.assign(base,v,{v:SAVE_VER,st:Object.assign(base.st,v.st),tr:Object.assign(base.tr,v.tr||{}),ax:Object.assign(base.ax,v.ax||{}),g:Object.assign({},v.g||{}),v3y1:Array.isArray(v.v3y1)?v.v3y1:[],v3y2:Array.isArray(v.v3y2)?v.v3y2:[],v3pre:Array.isArray(v.v3pre)?v.v3pre:[]});
     if(!out.seed)out.seed=Math.floor(Math.random()*1e9);
     if(out.i>=seqOf(out).length&&out.phase==='scene')out.phase='end';
     return out;
@@ -772,8 +914,9 @@ function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){
 // 讀取並保留進站 UTM 來源參數（不傳送任何個人資料）
 try{const u=new URLSearchParams(location.search).get('utm_source');if(u)sessionStorage.setItem('mns_utm',u.slice(0,32))}catch(e){}
 
-const seqOf=st=>{const ev=st.ev||[];const pro=st.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(st.g.skipExam?[]:['P7','P8'])];
- return['P0','P1','P2'].concat(st.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3','G4',...(ev[1]?[ev[1]]:[]),'G5','G6','G7','M1','M2',...(ev[2]?[ev[2]]:[]),'B1','M3',...(st.g.warn?['W1']:[]),'X1','M4','M5','M6','X2'])};
+const seqOf=st=>{const ev=st.ev||[],y1=st.v3y1||[],y2=st.v3y2||[],pre=st.v3pre||[];
+ const pro=st.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(st.g.skipExam?[]:['P7','P8'])];
+ return['P0','P1','P2'].concat(st.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3',...(y1[0]?[y1[0]]:[]),'G4',...(y1[1]?[y1[1]]:(ev[1]?[ev[1]]:[])),'G5','G6','G7','M1','M2','B1','M3',...(y2[0]?[y2[0]]:[]),...(st.g.warn?['W1']:[]),'X1','M4',...(y2[1]?[y2[1]]:[]),'M5',...(pre[0]?[pre[0]]:[]),'M6','X2'])};
 const seq=()=>seqOf(G);
 const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
@@ -922,7 +1065,21 @@ function scene(){
     $('tapb').onclick=()=>{G.tapN++;save();scene()};
     return;
   }
-  h+=`<div class="txt">${para(s.x(g))}</div>`;
+  // 進頁延遲回收：上次裝病請假 / 拼湊進度 / 同門模擬口試
+  let extraAlert='';
+  if(id==='M1'&&G.g.skippedMeeting&&!G.g.skipRec){
+    G.g.skipRec=1;G.tr.prof=clamp(G.tr.prof-5);save();bars();
+    extraAlert=A+'上次請假的回馬槍|教授開口第一句不是問論文，而是淡淡地說：「上次身體好點了嗎？」（教授信任 -5）';
+  }
+  if(id==='M6'&&G.g.progressTheater&&!G.g.ptRec){
+    G.g.ptRec=1;G.tr.prof=clamp(G.tr.prof-10);save();bars();
+    extraAlert=A+'拼湊進度曝光|教授整理你的每週報告時發現好幾週都是同一張圖換色。（教授信任 -10）';
+  }
+  if(id==='M6'&&G.g.savedByTea&&G.tr.peer>=75&&!G.g.mockRec){
+    G.g.mockRec=1;G.st.prog=clamp(G.st.prog+5);save();bars();
+    extraAlert=A+'同門義氣相挺|之前請你喝手搖的同門主動留下來幫你跑了一輪模擬口試！（研究進度 +5）';
+  }
+  h+=`${extraAlert?para([extraAlert]):''}<div class="txt">${para(s.x(g))}</div>`;
   if(G.pick===null){
     paper.classList.remove('tap-next');paper.onclick=null;
     h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
@@ -1023,13 +1180,21 @@ function advance(){
   advLock=Date.now()+240;
   if(G.pick&&G.pick.end){G.phase='end';G.pick=null;save();render();return}
   const prevId=seq()[G.i];
+  // 階段動態抽取 v3 事件池（確保依當下教授類型、實習與狀態篩選）
+  if(prevId==='G2'&&(!G.v3y1||!G.v3y1.length))rollV3('y1');
+  if(prevId==='M3'&&(!G.v3y2||!G.v3y2.length))rollV3('y2');
+  if(prevId==='M5'&&(!G.v3pre||!G.v3pre.length))rollV3('pre');
   G.pick=null;G.tapN=0;G.i++;
   // 若在碩二上結束（M4 後）實習中且研究進度嚴重落後，直接進入休學去工作結局（不再假裝跑去口試）
   if(prevId==='M4'&&G.g.intern&&G.st.prog<40){G.end='quit';G.phase='end';save();render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(seq()[G.i]==='X1'&&!G.g.warnChecked){G.g.warnChecked=1;if(G.st.prog<40)G.g.warn=1}
   if(seq()[G.i]==='R3'&&!G.g.recChecked){G.g.recChecked=1;if(Math.random()<({best:.6,grind:.25,norm:.15,bad:.05}[G.lot]||.15))G.g.recOK=1}
   if(seq()[G.i]==='P8'&&!G.g.p8Checked){G.g.p8Checked=1;if(Math.random()<({best:0,grind:.1,norm:.1,bad:.4}[G.lot]||.1))G.g.fail2=1}
-  if(G.i>=seq().length){G.phase='end'}
+  if(G.i>=seq().length){
+    // 口試後行政未清（adminLater）觸發小扣分
+    if(G.g.adminLater&&!G.g.adminRec){G.g.adminRec=1;G.st.mind=clamp(G.st.mind-10);}
+    G.phase='end';
+  }
   save();render();window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1048,7 +1213,11 @@ function explainEnd(ek,cd){
   else if(G.g.crash&&G.g.hasBackup)reasons.push('提早做了論文雲端備份，在凌晨兩點電腦當機時成功保住進度。');
   if(G.g.intern&&ek!=='quit')reasons.push('碩二同時兼顧實習，分走了部分寫論文的時間。');
   if(G.g.aiAll)reasons.push('第五章過度依賴 AI 產生幻覺文獻，增加了後段修改壓力。');
+  else if(G.g.aiHonest||G.g.aiGrammarOnly)reasons.push('你誠實面對 AI 使用界線，口試時從容過關。');
   else if(G.g.aiPlan)reasons.push('推甄時請 AI 代寫研究計畫，面試時差點被教授問倒。');
+  if(G.g.skippedMeeting)reasons.push('你曾經裝病逃掉的那次 meeting，讓教授對你的信任少了一截。');
+  if(G.g.fixedLayers)reasons.push('你把滿江紅的初稿逐層分類修完，硬是修成了畢業證書。');
+  if(G.g.adminLater&&G.g.adminRec)reasons.push('口試後才補跑畢業行政門檻，差點因為一張證明延畢（精神 -10）。');
   if(G.g.work&&ek!=='work')reasons.push('空窗期打工存下的本錢，幫你在研究所撐過幾次花錢關卡。');
   if(G.tr.prof>=70&&ek!=='phd')reasons.push(`教授信任累積到 ${G.tr.prof}，關鍵時刻幫你擋下不少麻煩。`);
 
@@ -1077,7 +1246,7 @@ function explainEnd(ek,cd){
     gap='你已解鎖最高難度之一的隱藏結局！';
     tip='下一輪建議：試試佛系（Z）或不同領域／學校，收集剩下的人格卡與結局。';
   }
-  return`<div class="why"><h3>為什麼是這個結局？</h3><ul>${reasons.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul><div class="gap">${gap}<br>${tip}</div></div>`;
+  return`<div class="why"><h3>為什麼是這個結局？</h3><ul>${reasons.slice(0,5).map(x=>`<li>${x}</li>`).join('')}</ul><div class="gap">${gap}<br>${tip}</div></div>`;
 }
 
 function code(){
@@ -1113,6 +1282,9 @@ function ending(){
   if(G.g.safe&&!isPause)msgs.push(`<div class="bub"><span class="who">家人</span>對了，你常說學校旁邊那家雞排，下次帶我們去吃。</div>`);
   if(!isPause&&G.g.acc==='yes')msgs.push(`<div class="bub photo">［照片：考試週那幾天，你們一起住的那間旅館］</div><div class="bub"><span class="who">家人</span>一轉眼就兩年了，那時候陪你去考試，好像昨天一樣。</div>`);
   else if(!isPause&&G.g.acc==='no')msgs.push(`<div class="bub"><span class="who">家人</span>一轉眼就兩年了。還記得當初你說不用陪考，我們還是忍不住跑去校門口等你吃飯。</div>`);
+  if(G.g.selfFundedConf&&!isPause)msgs.push(`<div class="bub"><span class="who">家人</span>對了，上次你去研討會開會，怎麼還要自己出錢喔？</div>`);
+  if(G.g.jobPromise&&ek==='ontime')msgs.push(`<div class="bub"><span class="who">家人</span>恭喜畢業即就業！實習主管幫你留位子真的太好了。</div>`);
+  if(G.g.momKnows)msgs.push(`<div class="bub"><span class="who">家人</span>媽早就知道你很拚，不用什麼事都自己扛。</div>`);
   if(G.tr.fam>=80)msgs.push(`<div class="bub"><span class="who">家人</span>不管走哪條路，家裡永遠有你的房間和熱飯。</div>`);
   else if(isPause)msgs.push(`<div class="bub"><span class="who">家人</span>這陣子累了就先好好喘口氣，不用想太多。</div>`);
   else if(!G.g.acc)msgs.push(`<div class="bub"><span class="who">家人</span>有空記得常回來吃飯。</div>`);
@@ -1132,6 +1304,11 @@ function ending(){
   if(G.tr.peer>=70&&G.g.teamWork)ps.push('分組報告的組員們，後來約你吃了一頓慶功宴。');
   else if(G.tr.peer>=70&&!isPause)ps.push('研究所這兩年一起熬過來的同學，後來約你吃了一頓慶功宴。');
   if(G.tr.prof>=70&&!isPause)ps.push('口試結束後，教授請整間研究室吃了一頓大餐。');
+  if(G.g.weeklyPage&&!isPause)ps.push('教授難得在離校前誇了你一句：「你每週固定交進度的習慣，很值得學弟妹學。」');
+  if(G.g.owedFriends)ps.push('手機跳出朋友訊息：「問卷早就幫你填完了，口試完記得請吃飯！」');
+  if(G.g.safeTopic&&!isPause)ps.push('順利畢業後，你偶爾還是會想：當初如果選那個大題目，做完會是什麼樣子？');
+  if(G.g.confRejected)ps.push('那封寫著「缺乏新穎性」的研討會退稿信，你截圖存進了「勵志資料夾」。');
+  if(G.g.jobPromise&&ek==='late')ps.push('看著延畢申請單，你忍不住私訊問實習主管：「那個位子……還留著嗎？」');
   if(G.walks>=3)ps.push(`這段時間你一共散步了 ${G.walks} 次。每一次，你都有好好回來。`);
   if(ek==='rest'){ps.length=0;ps.push('休學那天，你把研究室的鑰匙交給系辦。助理說：「先放我這裡，等你回來。」')}
   if(!ps.length)ps.push('回頭看這一段路，每一個選擇都把你帶到了這裡。');
@@ -1144,7 +1321,13 @@ function ending(){
   const thesis=G.g.thesis||'';
   const uniName=uniKey&&UNIS[uniKey]?UNIS[uniKey].n:'';
   const elapsed=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/60000));
-  const recap=`<div class="recap">${uniName?`<span>學校 <b>${UNIS[uniKey].short}</b></span>`:''}<span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}</div>`;
+  const tags=[];
+  if(G.g.loneWolf)tags.push('專注的孤狼');
+  if(G.g.authorReplied)tags.push('學術圈的好人緣');
+  if(G.g.aiBluffFail)tags.push('差點出事的人');
+  if(G.g.adminDone)tags.push('行政全清');
+  if(G.g.savedByTea)tags.push('被手搖救過的人');
+  const recap=`<div class="recap">${uniName?`<span>學校 <b>${UNIS[uniKey].short}</b></span>`:''}<span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}${tags.map(t=>`<span>稱號 <b>${t}</b></span>`).join('')}</div>`;
   const whyBox=explainEnd(ek,cd);
   // 與上一輪比較：先讀上一輪並鎖定在 G.g.prevRun（避免重整結局頁被本輪覆寫），再把本輪存成新紀錄
   if(!G.g.runSaved){
