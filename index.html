@@ -187,7 +187,8 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .cmp b{color:var(--ink)}
 .goal-tip{margin:8px 0 4px;font-size:13.5px;color:var(--soft);padding:8px 12px;background:var(--chip);border-radius:6px;border:1px solid var(--line)}
 .goal-tip b{color:var(--seal)}
-.res.tap-next{cursor:pointer}
+.paper.tap-next{cursor:pointer;transition:transform .08s ease,box-shadow .12s ease}
+.paper.tap-next:active{transform:scale(.995)}
 .res .tap-hint{font-size:12px;color:var(--soft);margin-left:10px}
 .pop-toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,20px));transform:translateX(-50%);z-index:30;background:rgba(30,22,20,.92);color:#fbf0d8;border:1px solid rgba(232,202,140,.45);padding:7px 14px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:.03em;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:pop-fade 1.9s ease-out forwards}
 @keyframes pop-fade{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
@@ -384,7 +385,7 @@ const END_HINTS={
   burn:'研究進度達標、順利口試通過，但把精神值榨乾（<30）或病倒兩次以上。',
   late:'撐到了口試，但研究進度還未達畢業門檻（<65）。',
   quit:'碩二上跑去實習，且研究進度嚴重落後（<40）時會被公司直接留下。',
-  phd:'教授非常信任你（≥85）、進度達標（≥65），且人格屬於燃燒（B）型。',
+  phd:'教授非常信任你（≥85）、研究進度高標（≥80），且人格屬於燃燒（B）型。',
   rest:'精神值連續歸零、在撐不住時還硬撐直到第三次病倒，身體會替你喊停。',
   work:'落榜後先逛逛人力銀行，在重考期間打工或落榜時勇敢踏上另一條路。'
 };
@@ -536,7 +537,7 @@ G5:{ch:'碩一上',t:'分組報告',w:'組員已讀了你的訊息，沒有回�
  x:()=>['期中分組報告，下週要交。','有人擺爛，有人什麼都要照他的意思做。','到現在，連共用文件都還沒人開。'],
  c:()=>[
  {t:'自己扛',d:'與其等，不如自己做。',ax:'S',fx:{prog:10,mind:-10},r:['你一個人做完了八成。','報告那天，負責上台的是最愛發號施令的那位。']},
- {t:'開共用文件分工',d:'把工作切成五份。',ax:'H',tr:{peer:15},r:['你開了共用文件，把工作切成五份，標上名字。','有名字的工作，突然就有人做了。']},
+ {t:'開共用文件分工',d:'把工作切成五份。',ax:'H',tr:{peer:15},set:{teamWork:1},r:['你開了共用文件，把工作切成五份，標上名字。','有名字的工作，突然就有人做了。']},
  {t:'讓他全權決定',d:'省點力氣。',ax:'Z',fx:{mind:10},r:['你讓他全權決定。','結果意外地不錯。你決定不要想太多。']}]},
 G6:{ch:'碩一上',t:'期末週',w:'圖書館座位在早上七點就被占滿了。',
  x:g=>g.ax.P>=g.ax.F?['期末週到了。','照劇本，這裡應該安排你熬夜趕報告。','但你早就提早做完了。','命運不知道該怎麼辦。']:['期末週到了。','照劇本，你現在應該在熬夜趕報告。','你確實在熬夜趕報告。命運很欣慰。'],
@@ -601,19 +602,22 @@ const X={
 B1:{ch:'碩二上',t:'雲端空間滿了',w:'電腦右下角跳出通知：「雲端硬碟剩餘空間不足」。',
  x:()=>['論文資料夾越來越大，免費用量紅字已經亮了兩週。','你的筆電風扇最近轉起來像要起飛，要不要花點心思做備份？'],
  c:()=>[
- {t:'付費升級雲端自動備份',d:'花點小錢買心安，每次存檔自動同步。',ax:'P',fx:{money:-10},set:{hasBackup:1},r:['你刷卡買了一年雲端空間，把論文資料夾設成即時同步。','看著右下角的綠色勾勾，你突然覺得這筆錢花得很值。']},
- {t:'花一晚手動備份到外接硬碟',d:'省錢，但要熬夜整理檔名。',ax:'S',fx:{mind:-5},set:{hasBackup:1},r:['你把「final_v1」到「final_真的最後一版」全數備份到外接硬碟。','雖然多花了一小時，但至少睡得比較安穩。']},
- {t:'賭筆電不會壞，先衝進度',d:'哪有那麼倒楣，先把這章寫完再說。',ax:'F',fx:{prog:5},r:['你按掉通知，繼續埋頭寫論文。',F+'墨菲定律，從來不會缺席。']}]},
+ {t:'付費升級雲端自動備份',d:'存款 -10；若遇硬碟意外，只會小損進度（-5）。',ax:'P',fx:{money:-10},set:{hasBackup:'cloud'},r:['你刷卡買了一年雲端空間，把論文資料夾設成即時同步。','看著右下角的綠色勾勾，你突然覺得這筆錢花得很值。']},
+ {t:'花一晚手動備份到外接硬碟',d:'精神 -5；若遇硬碟意外，仍會損失部分進度（-10）。',ax:'S',fx:{mind:-5},set:{hasBackup:'manual'},r:['你把「final_v1」到「final_真的最後一版」全數備份到外接硬碟。','雖然多花了一小時，但至少多了一層保險。']},
+ {t:'賭筆電不會壞，先衝進度',d:'進度 +5；但若真的當機，會面臨重大進度損失（-15）。',ax:'F',fx:{prog:5},r:['你按掉通知，繼續埋頭寫論文。',F+'墨菲定律，從來不會缺席。']}]},
 X1:{ch:'碩二上',t:'電腦當機',w:'社群上有人在宣導「記得備份」，你按了讚，然後滑走。',fate:1,
- x:g=>g.hasBackup?['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','你心跳漏了一拍——下一秒突然想起，你之前有把論文備份起來！','打開手機確認雲端與備份碟，最新進度完好無缺，只少了今晚剛打的三行字。']
+ x:g=>g.hasBackup==='cloud'?['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','你心跳漏了一拍——下一秒突然想起，你之前有付費開雲端自動備份！','檔案幾乎完整留在雲端，但借電腦重裝環境、還原排版還是耗掉了一整天。']
+ :g.hasBackup==='manual'?['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','還好你之前有手動備份到外接硬碟——但那是上週的版本，這幾天新寫的段落全沒了。']
  :['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','論文的檔案，在裡面。','你最後一次備份，是三個月前。'],
- c:g=>g.hasBackup?[
- {t:'謝謝過去的自己',d:'用備份檔接續寫，順便拿筆電去檢修。',ax:'P',fx:{mind:10,money:-5},set:{crash:1},r:['你借了研究室公用電腦把備份拉下來，明天再送修筆電。','你第一次發自內心感謝兩週前那個勤勞的自己。']},
- {t:'直接買杯熱飲慶祝逃過一劫',d:'先去睡覺，明天神清氣爽再戰。',ax:'Z',fx:{mind:15,money:-5},set:{crash:1,restBuff:1},r:['如果沒備份，今晚大概就崩潰了。','你關上燈睡了個好覺，明天效率一定更好。']}]:[
- {t:'送修',d:'花錢消災。',ax:'B',fx:{money:-20,prog:-5},set:{crash:1},r:['維修行說硬碟救得回來，但要五個工作天和一筆錢。','那五天，你在網咖寫論文。']},
- {t:'從三個月前的備份重寫',d:'自己的論文自己救。',ax:'S',fx:{prog:-15,mind:-10},set:{crash:1},r:['你打開三個月前的檔案。','有一半的內容，你完全不記得自己為什麼要這樣寫。']},
- g.tr.peer>=60?{t:'找會修電腦的同學救',d:'平常的人情，現在派上用場。',ax:'H',fx:{prog:-3,money:-5},set:{crash:1},r:['同學半夜來你的房間，接上一顆外接硬碟。','二十分鐘後，檔案全部救回來了。你請他吃了一個月的宵夜。']}
- :{t:'找會修電腦的同學救',d:'平常沒什麼往來，但試試看。',ax:'H',fx:{prog:-10,mind:-5},set:{crash:1},r:['同學說他這週要趕期末，下週再幫你看。',F+'下週，他的電腦也當機了。']}]},
+ c:g=>g.hasBackup==='cloud'?[
+ {t:'謝謝過去的自己',d:'用雲端備份還原重整，只小損進度（-5）。',ax:'P',fx:{prog:-5,mind:5,money:-5},set:{crash:1},r:['你借了研究室公用電腦把雲端檔拉下來重整，順便送修筆電。','雖然還是耗掉一天重排格式，但你發自內心感謝過去的自己。']},
+ {t:'先睡一覺明天再還原',d:'進度小損（-5），先顧好精神（+10，獲得休息加成）。',ax:'Z',fx:{prog:-5,mind:10,money:-5},set:{crash:1,restBuff:1},r:['還好有雲端備份，不然今晚大概直接崩潰。','你關上燈睡了個好覺，明天再慢慢把環境裝回來。']}]
+ :g.hasBackup==='manual'?[
+ {t:'從外接硬碟把上週的進度補回來',d:'損失部分進度（-10），精神 -5。',ax:'S',fx:{prog:-10,mind:-5},set:{crash:1},r:['你插上外接硬碟，把這週漏掉的段落重新補寫一遍。','雖然還是痛，但至少沒回到三個月前。']}]:[
+ {t:'送修',d:'花錢消災（存款 -20、進度 -5）。',ax:'B',fx:{money:-20,prog:-5},set:{crash:1},r:['維修行說硬碟救得回來，但要五個工作天和一筆錢。','那五天，你在網咖寫論文。']},
+ {t:'從三個月前的備份重寫',d:'自己的論文自己救（進度 -15、精神 -10）。',ax:'S',fx:{prog:-15,mind:-10},set:{crash:1},r:['你打開三個月前的檔案。','有一半的內容，你完全不記得自己為什麼要這樣寫。']},
+ g.tr.peer>=60?{t:'找會修電腦的同學救',d:'平常的人情，現在派上用場（進度 -3、存款 -5）。',ax:'H',fx:{prog:-3,money:-5},set:{crash:1},r:['同學半夜來你的房間，接上一顆外接硬碟。','二十分鐘後，檔案全部救回來了。你請他吃了一個月的宵夜。']}
+ :{t:'找會修電腦的同學救',d:'平常沒什麼往來，但試試看（進度 -10、精神 -5）。',ax:'H',fx:{prog:-10,mind:-5},set:{crash:1},r:['同學說他這週要趕期末，下週再幫你看。',F+'下週，他的電腦也當機了。']}]},
 X2:{ch:'碩二下',t:'口試',w:'口試教室外，下一位學長正在走廊上來回踱步。',fate:1,
  x:()=>['你講完二十分鐘的簡報，委員翻開了你的論文。','「整體方向不錯。但是第四章的分析，可能要重做。」','你聽見自己的心跳。'],
  c:g=>[
@@ -828,6 +832,7 @@ const CH_ART={
 
 function cover(){
   $('top').hidden=true;
+  paper.classList.remove('tap-next');paper.onclick=null;
   paper.classList.add('is-cover');
   document.body.classList.add('cover-mode');
   const had=load();
@@ -873,12 +878,13 @@ function committeeNote(ek){
 const SYNC_IDS=new Set(['P0','P4','G7','X2']);
 function scene(){
   const q=seq(),id=q[G.i],s=S[id],g=ctx();
-  // 首次進研究所 G1 時套用所屬學校的初始差異
+  // 首次進研究所 G1 時：考研準備打折承接為研究進度，並套用學校初始差異
   if(id==='G1'&&!G.g.uniApplied){
     G.g.uniApplied=1;
     const u=UNIS[G.g.uni||'mid'];
+    const uniProg=(u&&u.init&&u.init.prog)||0;
+    G.st.prog=clamp(Math.max(30,Math.min(55,Math.round(G.st.prog*0.55)+15+uniProg)));
     if(u&&u.init){
-      if(u.init.prog)G.st.prog=clamp(G.st.prog+u.init.prog);
       if(u.init.mind)G.st.mind=clamp(G.st.mind+u.init.mind);
       if(u.init.money)G.st.money=clamp(G.st.money+u.init.money);
       if(u.init.prof)G.tr.prof=clamp(G.tr.prof+u.init.prof);
@@ -918,11 +924,13 @@ function scene(){
   }
   h+=`<div class="txt">${para(s.x(g))}</div>`;
   if(G.pick===null){
+    paper.classList.remove('tap-next');paper.onclick=null;
     h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
   }else{
+    paper.classList.add('tap-next');
     const c=s.c(g)[G.pick.k];
     const thBox=(id==='P0'&&G.g.thesis)?`<div class="thesis-bar"><div><small>系統先幫你擬了一個暫定論文題目</small><b>《${G.g.thesis}》</b></div><button class="reroll" id="reroll" type="button">🎲 換一個</button></div>`:'';
-    h+=`<div class="res tap-next" id="resbox"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
+    h+=`<div class="res" id="resbox"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
@@ -931,7 +939,7 @@ function scene(){
     G.g.glitchSeen=1;save();
     const fname=G.g.thesis?`${G.g.thesis.slice(0,12)}_final_v14.docx`:'碩士論文_final_v14.docx';
     const ov=document.createElement('div');ov.className='glitch-ov';ov.setAttribute('aria-hidden','true');
-    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… ${G.g.hasBackup?'偵測到雲端備份！':'失敗'}<br><br>錯誤代碼：${G.g.hasBackup?'CLOUD_SYNC_SAVED_YOU':'UNSAVED_3_MONTHS_AGO'}<div class="skip">（點擊任意處繼續）</div></div>`;
+    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… ${G.g.hasBackup==='cloud'?'偵測到雲端自動備份！':G.g.hasBackup==='manual'?'偵測到外接硬碟備份（上週）':'失敗'}<br><br>錯誤代碼：${G.g.hasBackup==='cloud'?'CLOUD_SYNC_SAVED_YOU':G.g.hasBackup==='manual'?'PARTIAL_BACKUP_FOUND':'UNSAVED_3_MONTHS_AGO'}<div class="skip">（點擊任意處繼續）</div></div>`;
     const close=()=>{ov.classList.add('bye');setTimeout(()=>ov.remove(),200)};
     ov.onclick=close;
     document.body.appendChild(ov);setTimeout(()=>ov.remove(),3300);
@@ -939,11 +947,12 @@ function scene(){
   const rr=$('reroll');if(rr)rr.onclick=e=>{e.stopPropagation();G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
   const n=$('next');if(n)n.onclick=e=>{e.stopPropagation();advance()};
-  const rb=$('resbox');
-  if(rb)rb.onclick=e=>{
-    if(e.target.closest('button')||window.getSelection&&String(window.getSelection()).trim())return;
-    advance();
-  };
+  if(G.pick!==null){
+    paper.onclick=e=>{
+      if(e.target.closest('button,a')||(window.getSelection&&String(window.getSelection()).trim()))return;
+      advance();
+    };
+  }
 }
 
 function choose(k){
@@ -981,8 +990,8 @@ function choose(k){
   }
   // 若有「休息加成」且本次推進研究進度，額外 +5
   if(gotProgGain&&G.g.restBuff){G.g.restBuff=0;bump(G.st,'prog',5,'休息加成',0)}
-  // 若本次是休息／散步／睡覺選項，給予下次研究加成 buff
-  if(ov.rest||(c.set&&c.set.restBuff)){G.g.restBuff=1;toastMsg='✨ 好好休息：下次研究進度 +5'}
+  // 若本次是休息／散步／睡覺選項，一律給予下次研究加成 buff 並顯示提示
+  if(ov.rest||c.walk||(c.set&&c.set.restBuff)){G.g.restBuff=1;toastMsg='✨ 好好休息：下次研究進度 +5'}
   for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
   for(const a of[c.ax,c.ax2].filter(Boolean)){
     G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a;
@@ -1077,13 +1086,14 @@ function code(){
 }
 function whichEnd(){
   if(G.end)return G.end;
-  if(G.tr.prof>=85&&code().endsWith('B')&&G.st.prog>=65)return'phd';
+  if(G.tr.prof>=85&&code().endsWith('B')&&G.st.prog>=80)return'phd';
   if(G.g.intern&&G.st.prog<40)return'quit';
   if(G.st.prog<65)return'late';
   if(G.st.mind<30||(G.collapses||0)>=2)return'burn';
   return'ontime';
 }
 function ending(){
+  paper.classList.remove('tap-next');paper.onclick=null;
   $('top').hidden=false;bars();$('progbar').style.width='100%';$('count').textContent='結算';
   const cd=code(),[nm,qt]=CARDS[cd],got=cards();
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
@@ -1110,19 +1120,21 @@ function ending(){
   if(G.g.recIn)ps.push('推甄備取最後一刻遞補上的那通電話，你到現在都還記得那個號碼。');
   if(G.g.thrice)ps.push('三戰才考上的你，是那屆年紀最大的碩一新生。助教點名時，還以為你是來旁聽的老師。');
   if(G.g.safe&&!isPause)ps.push('保底學校旁邊那家雞排，你吃了兩年。老闆後來會直接問你：「老樣子？」');
-  if(uniKey&&UNIS[uniKey]&&UNIS[uniKey].ps)ps.push(UNIS[uniKey].ps);
-  if(typeof G.g.senior==='number'&&SENIORS[G.g.senior]&&ek!=='work')ps.push(SENIORS[G.g.senior].ps);
+  if(uniKey&&UNIS[uniKey]&&UNIS[uniKey].ps&&!isPause)ps.push(UNIS[uniKey].ps);
   if(G.collapses)ps.push('那次病倒之後，你學會了在撐不住之前先停下來。');
   if(G.g.soon&&ek==='late')ps.push('過年時，親戚又問你什麼時候畢業。你說：「快了快了。」');
   if(G.g.intern&&ek!=='quit')ps.push('實習公司的主管，後來幫你內推了第一份正職。');
   if(G.g.aiAll)ps.push('口試後你把第五章重寫了一遍。這次，每一句都是你的。');
-  if(G.g.crash)ps.push('從那天起，你每天睡前都會備份。');
+  if(G.g.crash&&!G.g.hasBackup)ps.push('從那天起，你每天睡前都會備份。');
+  else if(G.g.crash&&G.g.hasBackup)ps.push('你到現在都還慶幸，自己提早養成了備份的習慣。');
   if(G.g.army)ps.push('退伍很久以後，班長還傳訊息問你 Excel 怎麼用。');
   if(G.g.aiKid)ps.push('那段跟 AI 的對話紀錄，你一直沒刪。');
-  if(G.tr.peer>=70)ps.push('分組報告的組員們，後來約你吃了一頓慶功宴。');
-  if(G.tr.prof>=70)ps.push('口試結束後，教授請整間研究室吃了一頓大餐。');
+  if(G.tr.peer>=70&&G.g.teamWork)ps.push('分組報告的組員們，後來約你吃了一頓慶功宴。');
+  else if(G.tr.peer>=70&&!isPause)ps.push('研究所這兩年一起熬過來的同學，後來約你吃了一頓慶功宴。');
+  if(G.tr.prof>=70&&!isPause)ps.push('口試結束後，教授請整間研究室吃了一頓大餐。');
   if(G.walks>=3)ps.push(`這段時間你一共散步了 ${G.walks} 次。每一次，你都有好好回來。`);
   if(ek==='rest'){ps.length=0;ps.push('休學那天，你把研究室的鑰匙交給系辦。助理說：「先放我這裡，等你回來。」')}
+  if(!ps.length)ps.push('回頭看這一段路，每一個選擇都把你帶到了這裡。');
   ps.splice(3);
   const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b])=>{const t=G.ax[a]+G.ax[b]||1;return[NAMES[a],NAMES[b],G.ax[b]/t]});
   const ax=axData.map(([la,lb,r])=>`<div class="axis"><span>${la}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${lb}</span></div>`).join('');
@@ -1134,10 +1146,19 @@ function ending(){
   const elapsed=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/60000));
   const recap=`<div class="recap">${uniName?`<span>學校 <b>${UNIS[uniKey].short}</b></span>`:''}<span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}</div>`;
   const whyBox=explainEnd(ek,cd);
-  // 與上一輪比較（若有 localStorage 紀錄）
-  let prevRun=null;try{prevRun=JSON.parse(localStorage.getItem(RKEY))}catch(e){}
-  const cmpHtml=(prevRun&&prevRun.endName)?`<div class="cmp">與上一輪比較：上次拿到 <b>「${prevRun.endName}」</b>（進度 ${prevRun.prog}／精神 ${prevRun.mind}／存款 ${prevRun.money}）→ 本輪 <b>「${endName}」</b>（進度 ${G.st.prog}／精神 ${G.st.mind}／存款 ${G.st.money}）</div>`:'';
-  if(!G.g.runSaved){G.g.runSaved=1;try{localStorage.setItem(RKEY,JSON.stringify({endName,prog:G.st.prog,mind:G.st.mind,money:G.st.money,card:cd}))}catch(e){}save();}
+  // 與上一輪比較：先讀上一輪並鎖定在 G.g.prevRun（避免重整結局頁被本輪覆寫），再把本輪存成新紀錄
+  if(!G.g.runSaved){
+    let prev=null;try{prev=JSON.parse(localStorage.getItem(RKEY))}catch(e){}
+    if(prev&&prev.endName)G.g.prevRun=prev;
+    G.g.runSaved=1;
+    try{localStorage.setItem(RKEY,JSON.stringify({endName,prog:G.st.prog,mind:G.st.mind,money:G.st.money,card:cd}))}catch(e){}
+    save();
+  }
+  const prevRun=G.g.prevRun||null;
+  const diffStr=(a,b)=>{const d=b-a;return d===0?'持平':(d>0?`+${d}`:`${d}`)};
+  const cmpHtml=prevRun
+    ?`<div class="cmp"><b>與上一輪比較：</b>上次拿到「${prevRun.endName}」（${prevRun.card||'—'}，研究 ${prevRun.prog}／精神 ${prevRun.mind}）→ 本輪「${endName}」（${cd}，研究 ${G.st.prog} [${diffStr(prevRun.prog,G.st.prog)}]／精神 ${G.st.mind} [${diffStr(prevRun.mind,G.st.mind)}]）</div>`
+    :`<div class="cmp"><b>跨輪紀錄：</b>這是你的第一輪紀錄；再玩一輪，就能跟這次的自己比較。</div>`;
   // 未解鎖目標提示（給重玩動力）
   const lockedEnd=Object.keys(ENDS).find(k=>!ends.includes(k));
   const lockedUni=Object.keys(UNIS).find(k=>!unis.includes(k));
@@ -1335,6 +1356,7 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
 
 function lotPage(){
   $('top').hidden=true;
+  paper.classList.remove('tap-next');paper.onclick=null;
   paper.classList.add('is-cover');
   document.body.classList.add('cover-mode');
   const frame='<div class="cover-frame" aria-hidden="true"></div><svg class="crest" viewBox="0 0 68 24" aria-hidden="true"><path d="M2 12h22M44 12h22M34 4l6 8-6 8-6-8z" fill="none" stroke="#e6cb95" stroke-width="1.5"/></svg>';
@@ -1356,7 +1378,8 @@ function lotPage(){
     track('skip-prologue');
     G.field=b.dataset.f;G.g.thesis=pickThesis(G.field,'');
     G.g.uni=G.lot==='best'?'top':G.lot==='bad'?'tech':'mid';
-    G.st.prog=Math.max(G.st.prog,G.g.uni==='top'?45:G.g.uni==='mid'?38:35);
+    G.g.uniApplied=1;
+    G.st.prog=G.g.uni==='top'?42:G.g.uni==='mid'?36:34;
     const gi=seq().indexOf('G1');G.i=gi>=0?gi:0;G.phase='scene';
     save();render();window.scrollTo({top:0});
   });
