@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的碩士不可能這麼順利</title>
-<meta name="description" content="從大四一路到口試，10 分鐘測出你是哪一型研究生">
+<meta name="description" content="從大四一路到口試，5 分鐘測出你是哪一型研究生">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://steve120888.github.io/master-not-smooth/">
 <meta property="og:title" content="我的碩士不可能這麼順利">
-<meta property="og:description" content="從大四一路到口試，10 分鐘測出你是哪一型研究生">
+<meta property="og:description" content="從大四一路到口試，5 分鐘測出你是哪一型研究生">
 <meta property="og:image" content="https://steve120888.github.io/master-not-smooth/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="我的碩士不可能這麼順利">
-<meta name="twitter:description" content="從大四一路到口試，10 分鐘測出你是哪一型研究生">
+<meta name="twitter:description" content="從大四一路到口試，5 分鐘測出你是哪一型研究生">
 <meta name="twitter:image" content="https://steve120888.github.io/master-not-smooth/og.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23e1251b'/%3E%3Crect x='9' y='9' width='46' height='46' rx='6' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='2.5'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' font-weight='900' font-family='serif' fill='%23fff'%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,7 +67,15 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .rels{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:rgba(255,244,224,.78);padding-top:2px;font-variant-numeric:tabular-nums}
 .rels b{color:#fbf0d8;margin-left:3px}
 .rels .hi b{color:var(--hl)}
+.warnbar{font-size:12px;line-height:1.45;color:#fff4d6;background:rgba(217,35,26,.34);border:1px solid rgba(255,215,100,.45);border-radius:5px;padding:5px 9px}
 .top[hidden]{display:none}
+@media (max-width:390px){
+  .top{padding:8px 12px 10px}
+  .stats{gap:7px}
+  .st{font-size:12px}
+  .rels{gap:8px;font-size:11.5px}
+  .card .pair{grid-template-columns:1fr}
+}
 </style>
 <header class="top" id="top" hidden>
   <div class="top-in">
@@ -75,6 +83,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
     <div class="prog"><i id="progbar" style="width:0"></i></div>
     <div class="stats" id="stats"></div>
     <div class="rels" id="rels" hidden></div>
+    <div class="warnbar" id="warnbar" hidden></div>
   </div>
 </header>
 
@@ -91,7 +100,9 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .ch-head .ch-name{display:inline-flex;align-items:center;gap:12px;font:900 clamp(18px,4.5vw,21px)/1.2 "Noto Serif TC","Songti TC",serif;letter-spacing:.18em;color:var(--ink)}
 .ch-head .ch-name::before,.ch-head .ch-name::after{content:"";width:28px;height:1px;background:var(--line)}
 .world{font-size:13.5px;color:var(--soft);border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:18px;line-height:1.65}
-.world::before{content:"同一時間";display:inline-block;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-right:8px;vertical-align:1px}
+.world.sync::before{content:"同一時間";display:inline-block;font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-right:8px;vertical-align:1px}
+.world.aside{font-style:italic}
+.world.aside::before{content:"・";margin-right:4px;color:var(--seal);font-style:normal}
 .no{font-size:13.5px;color:var(--soft);letter-spacing:.04em;margin-bottom:6px}
 .paper h2{font-size:clamp(25px,5vw,34px);margin-bottom:18px;line-height:1.25}
 .txt p{margin:0 0 12px}
@@ -165,6 +176,22 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .recap{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
 .recap span{font-size:12.5px;padding:3px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--soft)}
 .recap b{color:var(--ink)}
+/* 結局解析、上輪比較、即時傾向浮動提示 */
+.why{margin:18px 0;padding:14px 16px;background:var(--chip);border:1px solid var(--line);border-left:3.5px solid var(--ink);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.68}
+.why h3{font-size:17px;margin-bottom:8px;color:var(--ink)}
+.why ul{margin:0 0 10px;padding-left:18px}
+.why li{margin:4px 0}
+.why .gap{padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--soft)}
+.why .gap b{color:var(--ink)}
+.cmp{margin:12px 0;padding:10px 13px;background:var(--paper);border:1px dashed var(--line);border-radius:6px;font-size:13.5px;color:var(--soft);line-height:1.6}
+.cmp b{color:var(--ink)}
+.goal-tip{margin:8px 0 4px;font-size:13.5px;color:var(--soft);padding:8px 12px;background:var(--chip);border-radius:6px;border:1px solid var(--line)}
+.goal-tip b{color:var(--seal)}
+.res.tap-next{cursor:pointer}
+.res .tap-hint{font-size:12px;color:var(--soft);margin-left:10px}
+.pop-toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,20px));transform:translateX(-50%);z-index:30;background:rgba(30,22,20,.92);color:#fbf0d8;border:1px solid rgba(232,202,140,.45);padding:7px 14px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:.03em;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:pop-fade 1.9s ease-out forwards}
+@keyframes pop-fade{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+.cover .btn-sub{font-size:12.5px;color:rgba(244,225,186,.72);margin-top:8px}
 </style>
 <main>
   <article class="paper" id="paper" aria-live="polite"></article>
@@ -353,20 +380,20 @@ const PAIRS={
   'F-H-Z':['F-S-Z 散步哲學家型','P-S-B 一人研究室型']
 };
 const END_HINTS={
-  ontime:'穩穩顧好研究進度與精神值，順利走完口試。',
-  burn:'順利口試通過，但把精神值榨乾或病倒太多次。',
-  late:'撐到了口試，但研究進度還差最後臨門一腳。',
-  quit:'碩二上跑去實習，且研究進度嚴重落後時會被公司留下。',
-  phd:'教授非常信任你（≥85）、進度夠穩，且人格屬於燃燒（B）型。',
-  rest:'精神值連續歸零、病倒第三次時，身體會替你喊停。',
-  work:'落榜後先逛逛人力銀行，重考期間有機會踏上截然不同的路。'
+  ontime:'研究進度達標（≥65）且精神值撐得住，穩穩走完口試。',
+  burn:'研究進度達標、順利口試通過，但把精神值榨乾（<30）或病倒兩次以上。',
+  late:'撐到了口試，但研究進度還未達畢業門檻（<65）。',
+  quit:'碩二上跑去實習，且研究進度嚴重落後（<40）時會被公司直接留下。',
+  phd:'教授非常信任你（≥85）、進度達標（≥65），且人格屬於燃燒（B）型。',
+  rest:'精神值連續歸零、在撐不住時還硬撐直到第三次病倒，身體會替你喊停。',
+  work:'落榜後先逛逛人力銀行，在重考期間打工或落榜時勇敢踏上另一條路。'
 };
-// 4 級寫實代稱學校（不點名真實校名，安全又有台灣味）
+// 4 級寫實代稱學校（不點名真實校名，各校具備實質數值與事件差異）
 const UNIS={
-  top:{n:'國立頂尖大學',short:'國立頂大',g1:'隔壁桌的新生開學第一週就在聊要投哪場國際頂會。你默默把手機收了起來。',ps:'頂大的畢業證書很重，你後來才知道，重的是那兩年沒睡飽的晚上。',hint:'序章多拚一點，把考研準備拉高（≥55）再迎戰放榜。'},
-  mid:{n:'國立中字輩大學',short:'中字輩',g1:'學長說這裡進可攻退可守，只要別太混，兩年都能平安下莊。',ps:'中字輩校園裡那條你走了兩年的路，後來變成你最懷念的風景。',hint:'序章維持中等考研準備（35～54）迎戰放榜。'},
-  tech:{n:'國立科技大學',short:'國立科大',g1:'學長開學第一週就問你會不會接產學合作案，說每個月有額外津貼。',ps:'在科大練出來的實作能力，後來面試時主考官眼睛都亮了。',hint:'序章考研準備落在 20～34 之間迎戰放榜（或二周目抽到下籤直接入學）。'},
-  safe:{n:'國立地名大學（雞排保底校）',short:'雞排保底校',g1:'校園不大，但校門口的雞排攤每天下午四點就開始排隊。',ps:'',hint:'在「退路的誘惑」直接選就讀保底學校，或落榜後回頭報到。'}
+  top:{n:'國立頂尖大學',short:'國立頂大',trait:'資源多・進度加成，但壓力較大',init:{prof:5},progBonus:2,mindPenalty:2,g1:'隔壁桌的新生開學第一週就在聊要投哪場國際頂會。你默默把手機收了起來。',ps:'頂大的畢業證書很重，你後來才知道，重的是那兩年沒睡飽的晚上。',hint:'序章多拚一點，把考研準備拉高（≥55）再迎戰放榜。'},
+  mid:{n:'國立中字輩大學',short:'中字輩',trait:'節奏均衡・進可攻退可守',init:{},progBonus:0,mindPenalty:0,g1:'學長說這裡進可攻退可守，只要別太混，兩年都能平安下莊。',ps:'中字輩校園裡那條你走了兩年的路，後來變成你最懷念的風景。',hint:'序章維持中等考研準備（35～54）迎戰放榜。'},
+  tech:{n:'國立科技大學',short:'國立科大',trait:'產學實作多・存款與進度較穩',init:{money:10,prog:5},progBonus:1,mindPenalty:0,g1:'學長開學第一週就問你會不會接產學合作案，說每個月有額外津貼。',ps:'在科大練出來的實作能力，後來面試時主考官眼睛都亮了。',hint:'序章考研準備落在 20～34 之間迎戰放榜（或二周目抽到下籤直接入學）。'},
+  safe:{n:'國立地名大學（雞排保底校）',short:'雞排保底校',trait:'步調舒服・精神損耗較低',init:{mind:10},progBonus:0,mindPenalty:-2,g1:'校園不大，但校門口的雞排攤每天下午四點就開始排隊。',ps:'',hint:'在「退路的誘惑」直接選就讀保底學校，或落榜後回頭報到。'}
 };
 // 隨機直屬學長姐（每輪進碩一上配對一位）
 const SENIORS=[
@@ -467,8 +494,8 @@ P8:{ch:'序章',t:'第二次放榜',w:'你的手機跳出 37 則群組通知。'
  {t:'新竹風很大那間',d:'實驗室風氣超拚，學長姐出路很強。',fx:{prog:5,money:5},set:{uni:'top'},r:['你選了風很大那間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'擲筊',d:'交給神明。',set:{uni:'top'},r:['連擲三次，都是笑筊。','你自己選了一間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
  :g.st.prog>=35?[
- {t:'離家近的那間',d:'週末可以回家吃飯。',fx:{money:5},set:{uni:'mid'},r:['你選了離家近的中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
- {t:'海邊有夕陽的那間',d:'寫不出論文的時候，可以看海。',fx:{mind:5},set:{uni:'mid'},r:['你選了海邊那間中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'離家近的那間',d:'週末可以回家吃飯，生活費也省。',fx:{money:10,mind:5},set:{uni:'mid',homeNear:1},r:['你選了離家近的中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
+ {t:'海邊有夕陽的那間',d:'寫不出論文的時候，可以看海放鬆。',fx:{mind:10},set:{uni:'mid'},r:['你選了海邊那間中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'擲筊',d:'交給神明。',set:{uni:'mid'},r:['連擲三次，都是笑筊。','你自己選了一間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
  :g.st.prog>=20?[
  {t:'公館旁實作超強那間',d:'專題和競賽風氣很盛。',fx:{prog:5},set:{uni:'tech'},r:['你選了實作超強那間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
@@ -499,8 +526,8 @@ G3:{ch:'碩一上',t:'第一次 meeting',w:'你的 meeting 簡報已經做到第
  {t:'問什麼算流水帳',d:'不懂就問。',ax:'H',r:['你鼓起勇氣問了。','教授想了五秒：「你剛剛報的那份就是。」']},
  {t:'說好，然後照原樣寫',d:'應該沒那麼嚴重。',ax:'F',r:['你說好。',F+'下次 meeting，教授說：「這還是有點流水帳喔。」']}]},
 G4:{ch:'碩一上',t:'精讀頂刊',w:'教授傳來第二篇：「這篇也很重要。」',
- tap:['第 1 頁：Abstract。看起來還行。','第 2 頁：Introduction。','第 3 頁：還是 Introduction。','第 4 頁：Introduction 還沒結束。','第 5 頁：文獻探討終於出現了。它有 11 頁。','第 6 頁：一個公式。你決定先跳過它。'],
- x:()=>['教授說，這學期要精讀五篇頂刊論文。','這是第一篇。你讀了六頁，還不知道它在研究什麼。'],
+ tap:['第 1 頁：Abstract 看起來還行——但你查了 7 個單字。','第 5 頁：Introduction 還沒結束，文獻探討有整整 11 頁。','第 12 頁：出現一個佔滿半頁的公式，你決定先假裝沒看到。'],
+ x:()=>['教授說，這學期要精讀五篇頂刊論文。','這是第一篇。你翻了十幾頁，還不知道它在研究什麼。'],
  c:()=>[
  {t:'硬啃',d:'一個字一個字讀。',ax:'S',fx:{prog:10,mind:-15},r:['你花了三天，把它讀完。','第四天，你發現教授說的是另一篇。']},
  {t:'問 AI',d:'「請把我當成什麼都不懂的小學生……」',ax:'H',fx:{prog:10},set:{aiKid:1},r:['你打開 AI：「請把我當成什麼都不懂的小學生，用最白話的方式講給我聽。」','AI 講得很清楚。你有點感動，也有點受傷。']},
@@ -571,9 +598,18 @@ M6:{ch:'碩二下',t:'口試前一晚',w:'口試委員剛把你的論文 PDF 下
  {t:'去拜拜',d:'盡人事，聽天命。',ax:'F',fx:{mind:5},r:['你去了學校附近的廟，把論文摘要印出來放在供桌上。','神明應該讀得懂英文吧。']}]}
 };
 const X={
+B1:{ch:'碩二上',t:'雲端空間滿了',w:'電腦右下角跳出通知：「雲端硬碟剩餘空間不足」。',
+ x:()=>['論文資料夾越來越大，免費用量紅字已經亮了兩週。','你的筆電風扇最近轉起來像要起飛，要不要花點心思做備份？'],
+ c:()=>[
+ {t:'付費升級雲端自動備份',d:'花點小錢買心安，每次存檔自動同步。',ax:'P',fx:{money:-10},set:{hasBackup:1},r:['你刷卡買了一年雲端空間，把論文資料夾設成即時同步。','看著右下角的綠色勾勾，你突然覺得這筆錢花得很值。']},
+ {t:'花一晚手動備份到外接硬碟',d:'省錢，但要熬夜整理檔名。',ax:'S',fx:{mind:-5},set:{hasBackup:1},r:['你把「final_v1」到「final_真的最後一版」全數備份到外接硬碟。','雖然多花了一小時，但至少睡得比較安穩。']},
+ {t:'賭筆電不會壞，先衝進度',d:'哪有那麼倒楣，先把這章寫完再說。',ax:'F',fx:{prog:5},r:['你按掉通知，繼續埋頭寫論文。',F+'墨菲定律，從來不會缺席。']}]},
 X1:{ch:'碩二上',t:'電腦當機',w:'社群上有人在宣導「記得備份」，你按了讚，然後滑走。',fate:1,
- x:()=>['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','論文的檔案，在裡面。','你最後一次備份，是三個月前。'],
- c:g=>[
+ x:g=>g.hasBackup?['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','你心跳漏了一拍——下一秒突然想起，你之前有把論文備份起來！','打開手機確認雲端與備份碟，最新進度完好無缺，只少了今晚剛打的三行字。']
+ :['凌晨兩點，你的筆電發出一聲怪響，然後整個黑畫面。','論文的檔案，在裡面。','你最後一次備份，是三個月前。'],
+ c:g=>g.hasBackup?[
+ {t:'謝謝過去的自己',d:'用備份檔接續寫，順便拿筆電去檢修。',ax:'P',fx:{mind:10,money:-5},set:{crash:1},r:['你借了研究室公用電腦把備份拉下來，明天再送修筆電。','你第一次發自內心感謝兩週前那個勤勞的自己。']},
+ {t:'直接買杯熱飲慶祝逃過一劫',d:'先去睡覺，明天神清氣爽再戰。',ax:'Z',fx:{mind:15,money:-5},set:{crash:1,restBuff:1},r:['如果沒備份，今晚大概就崩潰了。','你關上燈睡了個好覺，明天效率一定更好。']}]:[
  {t:'送修',d:'花錢消災。',ax:'B',fx:{money:-20,prog:-5},set:{crash:1},r:['維修行說硬碟救得回來，但要五個工作天和一筆錢。','那五天，你在網咖寫論文。']},
  {t:'從三個月前的備份重寫',d:'自己的論文自己救。',ax:'S',fx:{prog:-15,mind:-10},set:{crash:1},r:['你打開三個月前的檔案。','有一半的內容，你完全不記得自己為什麼要這樣寫。']},
  g.tr.peer>=60?{t:'找會修電腦的同學救',d:'平常的人情，現在派上用場。',ax:'H',fx:{prog:-3,money:-5},set:{crash:1},r:['同學半夜來你的房間，接上一顆外接硬碟。','二十分鐘後，檔案全部救回來了。你請他吃了一個月的宵夜。']}
@@ -664,8 +700,15 @@ function drawLot(){
   const L=LOTS[k];G.lot=k;
   for(const[a,v]of Object.entries(L.st||{}))G.st[a]=clamp(G.st[a]+v);
   G.g.senior=Math.floor(Math.random()*SENIORS.length);
+  let lastEv=[];try{lastEv=JSON.parse(localStorage.getItem('msThesis.lastEv')||'[]')}catch(e){}
   const pg=Math.max(.2,Math.min(.8,.5+.15*L.luck));
-  G.ev=POOL.map(p=>{const arr=Math.random()<pg?p.good:p.bad;return arr[Math.floor(Math.random()*arr.length)]});
+  G.ev=POOL.map((p,idx)=>{
+    const arr=Math.random()<pg?p.good:p.bad;
+    const diff=arr.filter(id=>id!==lastEv[idx]);
+    const pool=diff.length?diff:arr;
+    return pool[Math.floor(Math.random()*pool.length)];
+  });
+  try{localStorage.setItem('msThesis.lastEv',JSON.stringify(G.ev))}catch(e){}
   track('lot-'+k);
 }
 const BAL={
@@ -673,18 +716,18 @@ const BAL={
 'P2-0':{fx:{prog:5,mind:-5}},'P2-2':{fx:{prog:5,mind:-10}},
 'R1-1':{fx:{prog:5,money:-5},tr:{peer:5}},'R1-2':{fx:{prog:5,mind:5}},
 'R2-1':{fx:{mind:-5}},'R2-2':{fx:{prog:10,mind:-5}},
-'R3-0':{fx:{prog:5,mind:-10}},'R3-1':{fx:{mind:15,prog:-5}},'R3-2':{fx:{money:-15,prog:10}},
+'R3-0':{fx:{prog:5,mind:-10}},'R3-1':{fx:{mind:15},rest:1},'R3-2':{fx:{money:-15,prog:10}},
 'P3-0':{fx:{mind:5}},'P3-1':{fx:{prog:5,mind:-5}},'P3-2':{fx:{mind:-5}},
 'P4-0':{fx:{prog:-10,money:10,mind:-5}},'P4-1':{fx:{money:20,prog:-10}},'P4-2':{fx:{money:-20,prog:15,mind:-10}},
-'P5-0':{fx:{mind:-10,prog:5}},'P5-1':{fx:{mind:10,prog:-5}},'P5-2':{fx:{mind:15,prog:-10}},
+'P5-0':{fx:{mind:-10,prog:5}},'P5-1':{fx:{mind:12},rest:1},'P5-2':{fx:{mind:15,prog:-10}},
 'P6-1':{fx:{prog:5,mind:-5}},'P6-2':{fx:{prog:5,mind:-10}},
 'P7-0':{fx:{money:-5},tr:{fam:15}},'P7-1':{fx:{mind:-5},tr:{fam:5}},
 'G1-0':{fx:{prog:10,mind:-10}},'G1-1':{fx:{mind:10,prog:-5},tr:{peer:10}},
 'G2-0':{fx:{money:10}},'G2-1':{fx:{mind:-10},tr:{prof:15}},'G2-2':{fx:{mind:10}},
 'G3-0':{fx:{mind:-5},tr:{prof:10}},'G3-1':{fx:{prog:5},tr:{prof:-5}},'G3-2':{tr:{prof:-10}},
-'G4-0':{fx:{prog:10,mind:-10}},'G4-1':{fx:{prog:10,mind:-5}},'G4-2':{fx:{mind:15,prog:-5}},
+'G4-0':{fx:{prog:10,mind:-10}},'G4-1':{fx:{prog:10,mind:-5}},'G4-2':{fx:{mind:15},rest:1},
 'G5-0':{fx:{prog:10,mind:-10}},'G5-1':{fx:{mind:-5},tr:{peer:15}},'G5-2':{fx:{mind:10,prog:-5}},
-'G6e-1':{fx:{mind:-5},tr:{peer:15}},'G6e-2':{fx:{mind:20,prog:-5}},
+'G6e-1':{fx:{mind:-5},tr:{peer:15}},'G6e-2':{fx:{mind:20},rest:1},
 'G6l-0':{fx:{prog:10,mind:-10}},'G6l-1':{fx:{prog:5,mind:-5},tr:{peer:10}},'G6l-2':{fx:{mind:10,prog:-10}},
 'G7-0':{fx:{mind:-10}},'G7-1':{fx:{mind:-5}},'G7-2':{fx:{mind:-5},tr:{}},
 'M1-0':{fx:{prog:-5,mind:-5},tr:{prof:10}},'M1-1':{fx:{prog:5},tr:{prof:-10}},'M1-2':{fx:{prog:10,money:-5},tr:{peer:5}},
@@ -692,7 +735,7 @@ const BAL={
 'M3-1':{fx:{prog:15,money:-10}},
 'M4-0':{fx:{prog:10,mind:-5}},'M4-1':{fx:{prog:15,money:-20}},'M4-2':{fx:{prog:10,mind:-10}},
 'M5-0':{fx:{prog:10,mind:-5}},'M5-1':{fx:{prog:10,mind:-5}},'M5-2':{fx:{prog:15,mind:-10}},
-'M6-0':{fx:{prog:5,mind:-10}},'M6-1':{fx:{mind:10,prog:-5}},'M6-2':{fx:{mind:5,money:-5}}
+'M6-0':{fx:{prog:5,mind:-10}},'M6-1':{fx:{mind:12},rest:1},'M6-2':{fx:{mind:5,money:-5}}
 };
 const ENDS={
  ontime:{no:'結局：準時畢業',h:'口試通過的那天，你只想回家睡覺。',x:['交出最後一版定稿那天，指導教授終於在審定書上簽了名。','你走出系館，外面的太陽很大。','你想不起來，上一次在白天走出系館是什麼時候。'],me:'［口試通過的照片］',fam:'辛苦了，壓力不用那麼大。'},
@@ -704,38 +747,67 @@ const ENDS={
  work:{no:'隱藏結局：另一條路',h:g=>g.work?'兩年後，你成了店長。':'兩年後，你已經是職場上的前輩了。',x:g=>g.work?['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。']:['你的大學同學還在寫論文第四章。','他們有時候約你吃飯，跟你抱怨教授。','你請客。這是你第一次覺得，沒讀研究所好像也不錯。'],me:g=>g.work?'［店裡新品上市的照片］':'［公司尾牙抽到的獎品照片］',fam:g=>g.work?'你沒讀研究所也很好。今天店裡忙嗎？':'你沒讀研究所也很好。工作別太累喔。'},
 };
 
-const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends',UKEY='msThesis.unis';
-const fresh=()=>({phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now(),seed:Math.floor(Math.random()*1e9)});
-let G;
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.st)return v}catch(e){}return null}
+const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends',UKEY='msThesis.unis',RKEY='msThesis.lastRun';
+const SAVE_VER=2;
+const fresh=()=>({v:SAVE_VER,phase:'cover',i:0,route:'exam',field:'',st:{prog:20,mind:70,money:50},tr:{prof:50,fam:70,peer:50},ax:{P:0,F:0,S:0,H:0,B:0,Z:0},g:{},walks:0,last:{P:'',S:'',B:''},pick:null,tapN:0,end:'',endTracked:0,t0:Date.now(),seed:Math.floor(Math.random()*1e9)});
+let G,advLock=0;
+// 讀取並安全遷移舊版存檔，避免改版後舊進度損壞
+function load(){
+  try{
+    const v=JSON.parse(localStorage.getItem(KEY));
+    if(!v||!v.st)return null;
+    const base=fresh();
+    const out=Object.assign(base,v,{v:SAVE_VER,st:Object.assign(base.st,v.st),tr:Object.assign(base.tr,v.tr||{}),ax:Object.assign(base.ax,v.ax||{}),g:Object.assign({},v.g||{})});
+    if(!out.seed)out.seed=Math.floor(Math.random()*1e9);
+    if(out.i>=seqOf(out).length&&out.phase==='scene')out.phase='end';
+    return out;
+  }catch(e){return null}
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){return[]}}
+// 讀取並保留進站 UTM 來源參數（不傳送任何個人資料）
+try{const u=new URLSearchParams(location.search).get('utm_source');if(u)sessionStorage.setItem('mns_utm',u.slice(0,32))}catch(e){}
 
-const seq=()=>{const ev=G.ev||[];const pro=G.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(G.g.skipExam?[]:['P7','P8'])];
- return['P0','P1','P2'].concat(G.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3','G4',...(ev[1]?[ev[1]]:[]),'G5','G6','G7','M1','M2',...(ev[2]?[ev[2]]:[]),'M3',...(G.g.warn?['W1']:[]),'X1','M4','M5','M6','X2'])};
+const seqOf=st=>{const ev=st.ev||[];const pro=st.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(st.g.skipExam?[]:['P7','P8'])];
+ return['P0','P1','P2'].concat(st.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3','G4',...(ev[1]?[ev[1]]:[]),'G5','G6','G7','M1','M2',...(ev[2]?[ev[2]]:[]),'B1','M3',...(st.g.warn?['W1']:[]),'X1','M4','M5','M6','X2'])};
+const seq=()=>seqOf(G);
 const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
 const paper=$('paper');
 // 安全發送 GoatCounter 自訂事件（僅記錄代號，不記錄個人資料）
 function track(name){if(window.goatcounter&&typeof window.goatcounter.count==='function'){window.goatcounter.count({path:name,event:true})}}
+// 非侵入式小型浮動提示（顯示人格傾向或即時成就）
+function popToast(msg){
+  const old=document.querySelector('.pop-toast');if(old)old.remove();
+  const el=document.createElement('div');el.className='pop-toast';el.textContent=msg;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1950);
+}
 
 function bars(chg){
   const q=seq(),curId=q[G.i]||'';
   const inGrad=G.phase==='end'||(S[curId]&&!S[curId].ch.startsWith('序章'));
   const L=[['prog',inGrad?'研究進度':'考研準備'],['mind','精神值'],['money','存款']];
   $('stats').innerHTML=L.map(([k,n])=>{
-    const d=chg&&chg[k]?chg[k]:0;
+    const d=chg&&chg[k]?chg[k]:0,low=G.st[k]<20;
     const tag=d?`<em class="chg ${d>0?'up':'dn'}">${d>0?'+':''}${d}</em>`:'';
-    return`<div class="st${G.st[k]<25?' low':''}"><span>${n}<span><b>${G.st[k]}</b>${tag}</span></span><div class="bar"><i style="width:${G.st[k]}%"></i></div></div>`;
+    return`<div class="st${low?' low':''}"><span>${low?'⚠ ':''}${n}<span><b>${G.st[k]}</b>${tag}</span></span><div class="bar"><i style="width:${G.st[k]}%"></i></div></div>`;
   }).join('');
   const relEl=$('rels');
   if(inGrad){
     const parts=[];
     if(G.g.adv||G.phase==='end')parts.push(`<span class="${G.tr.prof>=70?'hi':''}">教授信任<b>${G.tr.prof}</b></span>`);
     parts.push(`<span class="${G.tr.peer>=60?'hi':''}">同學人脈<b>${G.tr.peer}</b></span>`);
+    if(G.g.restBuff)parts.push(`<span class="hi">✨ 休息加成中</span>`);
     relEl.innerHTML=parts.join('');relEl.hidden=false;
   }else{relEl.hidden=true;relEl.innerHTML=''}
+  const wb=$('warnbar');
+  if(G.phase==='scene'){
+    if(G.st.mind<10){wb.hidden=false;wb.textContent='⚠ 精神值瀕臨崩潰（<10）：研究效率減半，建議立刻選休息或散步回血。'}
+    else if(G.st.mind<20){wb.hidden=false;wb.textContent='⚠ 精神值偏低（<20）：再硬撐下去效率會打折甚至病倒，適度休息不會扣進度。'}
+    else if(inGrad&&G.st.prog<35){wb.hidden=false;wb.textContent='⚠ 研究進度落後（<35）：小心延畢或被教授約談，建議優先推進論文。'}
+    else{wb.hidden=true;wb.textContent=''}
+  }else{wb.hidden=true;wb.textContent=''}
   $('count').textContent=`第 ${Math.min(G.i+1,q.length)} / ${q.length} 頁`;
   $('progbar').style.width=(G.i/q.length*100)+'%';
 }
@@ -766,10 +838,11 @@ function cover(){
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
   <div class="rule" aria-hidden="true"></div>
-  <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 5～10 分鐘</dd></dl>
+  <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 5 分鐘</dd></dl>
   <div class="seal-big">命運<br>核可</div>
-  <div class="how">每一頁選一個選項，你的選擇會影響<b>考研準備／研究進度、精神值、存款</b>，進研究所後<b>教授信任</b>與<b>同學人脈</b>也會影響關鍵時刻。<br>看到紅色的<b>「命運」</b>印章，代表有些事不管你怎麼選，都會發生。</div>
+  <div class="how">每一頁選一個選項，會影響 <b>考研準備／研究進度</b>（決定錄取學校與能否畢業）、<b>精神值</b>（過低會效率打折、歸零會病倒）、<b>存款</b>（見底會被迫接家教）；進研究所後還會出現 <b>教授信任</b> 與 <b>同學人脈</b>。<br>看到紅色<b>「命運」</b>印章，代表有些事不管你怎麼選都會發生。</div>
   <div class="act"><button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}</div>
+  <div class="btn-sub">（會先從命運抽籤與推甄／考研開始）</div>
   <p class="disc">從大四一路到口試。本作取材自真實經驗，人物、對白與部分情節為虛構。</p></div>`;
   $('start').onclick=()=>{track('start');G=fresh();G.phase='lot';save();render()};
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
@@ -797,15 +870,30 @@ function committeeNote(ek){
   return'過程坎坷、黑眼圈深重，但終究撐到這裡了。准予通過。';
 }
 
+const SYNC_IDS=new Set(['P0','P4','G7','X2']);
 function scene(){
   const q=seq(),id=q[G.i],s=S[id],g=ctx();
+  // 首次進研究所 G1 時套用所屬學校的初始差異
+  if(id==='G1'&&!G.g.uniApplied){
+    G.g.uniApplied=1;
+    const u=UNIS[G.g.uni||'mid'];
+    if(u&&u.init){
+      if(u.init.prog)G.st.prog=clamp(G.st.prog+u.init.prog);
+      if(u.init.mind)G.st.mind=clamp(G.st.mind+u.init.mind);
+      if(u.init.money)G.st.money=clamp(G.st.money+u.init.money);
+      if(u.init.prof)G.tr.prof=clamp(G.tr.prof+u.init.prof);
+    }
+    save();
+  }
   if(G.pick===null&&G.tapN===0)track('page-'+id);
   $('chap').textContent=s.ch;bars();
   const chMain=s.ch.split('・')[0],prevCh=G.i>0?S[q[G.i-1]].ch.split('・')[0]:'';
   const chBanner=(chMain!==prevCh&&CH_ART[chMain])?`<div class="ch-head"><div class="ch-k">${CH_ART[chMain][0]}</div>${CH_ART[chMain][1]}<div class="ch-name">${chMain}</div></div>`:'';
-  const uniPill=(id==='G1'&&UNIS[G.g.uni||'mid'])?`<div class="uni-pill">入學學校：${UNIS[G.g.uni||'mid'].n}</div>`:'';
+  const uObj=UNIS[G.g.uni||'mid'];
+  const uniPill=(id==='G1'&&uObj)?`<div class="uni-pill">入學：${uObj.n}（${uObj.trait}）</div>`:'';
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
-  let h=`${chBanner}<div class="world">${s.w}</div>${uniPill}<div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
+  const wCls=SYNC_IDS.has(id)?'world sync':'world aside';
+  let h=`${chBanner}<div class="${wCls}">${s.w}</div>${uniPill}<div class="no">${s.ch}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
   // 推甄放榜（R3）：模擬教務系統刷備取榜單互動
   if(id==='R3'&&G.tapN<4){
     const steps=[
@@ -821,8 +909,8 @@ function scene(){
     return;
   }
   if(s.tap&&G.tapN<s.tap.length){
-    const pct=G.tapN?Math.round(G.tapN/36*100):0;
-    const pgNote=G.tapN?`第 ${G.tapN} / 36 頁`:'共 36 頁（全英文）';
+    const pMap=[0,1,5,12],pgNo=pMap[G.tapN]||12,pct=G.tapN?Math.round(pgNo/36*100):0;
+    const pgNote=G.tapN?`第 ${pgNo} / 36 頁`:'共 36 頁（全英文）';
     h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${pct}%"></i></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button class="go" id="tapb" style="margin-top:0">翻下一頁</button><span style="font-size:13px;color:var(--soft)">${pgNote}</span></div></div>`;
     paper.innerHTML=h;
     $('tapb').onclick=()=>{G.tapN++;save();scene()};
@@ -834,7 +922,7 @@ function scene(){
   }else{
     const c=s.c(g)[G.pick.k];
     const thBox=(id==='P0'&&G.g.thesis)?`<div class="thesis-bar"><div><small>系統先幫你擬了一個暫定論文題目</small><b>《${G.g.thesis}》</b></div><button class="reroll" id="reroll" type="button">🎲 換一個</button></div>`:'';
-    h+=`<div class="res"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button></div>`;
+    h+=`<div class="res tap-next" id="resbox"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
@@ -843,14 +931,19 @@ function scene(){
     G.g.glitchSeen=1;save();
     const fname=G.g.thesis?`${G.g.thesis.slice(0,12)}_final_v14.docx`:'碩士論文_final_v14.docx';
     const ov=document.createElement('div');ov.className='glitch-ov';ov.setAttribute('aria-hidden','true');
-    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… 失敗<br><br>錯誤代碼：UNSAVED_3_MONTHS_AGO<div class="skip">（點擊任意處繼續）</div></div>`;
+    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… ${G.g.hasBackup?'偵測到雲端備份！':'失敗'}<br><br>錯誤代碼：${G.g.hasBackup?'CLOUD_SYNC_SAVED_YOU':'UNSAVED_3_MONTHS_AGO'}<div class="skip">（點擊任意處繼續）</div></div>`;
     const close=()=>{ov.classList.add('bye');setTimeout(()=>ov.remove(),200)};
     ov.onclick=close;
     document.body.appendChild(ov);setTimeout(()=>ov.remove(),3300);
   }
-  const rr=$('reroll');if(rr)rr.onclick=()=>{G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
+  const rr=$('reroll');if(rr)rr.onclick=e=>{e.stopPropagation();G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
-  const n=$('next');if(n)n.onclick=advance;
+  const n=$('next');if(n)n.onclick=e=>{e.stopPropagation();advance()};
+  const rb=$('resbox');
+  if(rb)rb.onclick=e=>{
+    if(e.target.closest('button')||window.getSelection&&String(window.getSelection()).trim())return;
+    advance();
+  };
 }
 
 function choose(k){
@@ -859,15 +952,50 @@ function choose(k){
   const inGrad=S[id]&&!S[id].ch.startsWith('序章');
   const N={prog:inGrad?'研究進度':'考研準備',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學人脈'};
   const b0={prog:G.st.prog,mind:G.st.mind,money:G.st.money};
-  const bump=(o,a,v,n,w)=>{const b=o[a];o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d,w?1:0])};
-  for(const[a,v]of Object.entries(c.fx||{}))bump(G.st,a,v,N[a]);
+  let r=c.r.slice(),toastMsg='';
+  const lowMindStart=G.st.mind<10;
+  const uObj=inGrad?UNIS[G.g.uni||'mid']:null;
+  // 數值增減＋上限 100 溢出轉換（不默默吃掉）
+  const bump=(o,a,v,n,w)=>{
+    const b=o[a];
+    if(b>=100&&v>0&&!w){
+      if(o===G.tr&&a==='peer'){const mb=G.st.mind;G.st.mind=clamp(mb+3);if(G.st.mind>mb)dl.push(['人脈爆棚・心態穩',G.st.mind-mb,0]);return}
+      if(o===G.tr&&a==='prof'){const pb=G.st.prog;G.st.prog=clamp(pb+3);if(G.st.prog>pb)dl.push(['教授超罩・進度',G.st.prog-pb,0]);return}
+      if(o===G.st&&a==='money'){const mb=G.st.mind;G.st.mind=clamp(mb+3);if(G.st.mind>mb)dl.push(['存款充裕・心情',G.st.mind-mb,0]);return}
+      if(o===G.st&&a==='mind'){const pb=G.st.prog;G.st.prog=clamp(pb+3);if(G.st.prog>pb)dl.push(['神清氣爽・進度',G.st.prog-pb,0]);return}
+    }
+    o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d,w?1:0]);
+  };
+  let gotProgGain=false;
+  for(const[a,rawV]of Object.entries(c.fx||{})){
+    let v=rawV;
+    // 低精神值 (<10) 實質後果：研究進度收益打折
+    if(a==='prog'&&v>0&&lowMindStart){v=Math.max(1,Math.floor(v/2));r.push(A+'過度疲勞|你太累了，盯著螢幕發呆了半小時，這次的研究效率直接打折。')}
+    // 學校持續差異（頂大資源加成但壓力大、科大實作加成、保底校精神損耗減輕）
+    if(uObj){
+      if(a==='prog'&&v>=10&&uObj.progBonus)v+=uObj.progBonus;
+      if(a==='mind'&&v<0&&uObj.mindPenalty)v=Math.min(-1,v-uObj.mindPenalty);
+    }
+    if(a==='prog'&&v>0)gotProgGain=true;
+    bump(G.st,a,v,N[a]);
+  }
+  // 若有「休息加成」且本次推進研究進度，額外 +5
+  if(gotProgGain&&G.g.restBuff){G.g.restBuff=0;bump(G.st,'prog',5,'休息加成',0)}
+  // 若本次是休息／散步／睡覺選項，給予下次研究加成 buff
+  if(ov.rest||(c.set&&c.set.restBuff)){G.g.restBuff=1;toastMsg='✨ 好好休息：下次研究進度 +5'}
   for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
-  for(const a of[c.ax,c.ax2].filter(Boolean)){G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a}
+  for(const a of[c.ax,c.ax2].filter(Boolean)){
+    G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a;
+    if(!toastMsg&&(G.ax[a]===2||G.ax[a]===4))toastMsg=`${NAMES[a]}型傾向 +1`;
+  }
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(id==='P0'&&G.field&&!G.g.thesis)G.g.thesis=pickThesis(G.field,'');
   if(id==='R3'&&G.g.recIn&&!G.g.uni)G.g.uni=G.st.prog>=45?'top':G.st.prog>=28?'mid':'tech';
-  if(c.walk)G.walks++;
-  let r=c.r.slice();
+  if(id==='B1'&&G.g.hasBackup)toastMsg='☁ 已開啟論文備份';
+  if(c.walk){G.walks++;if(G.walks===3)toastMsg='🏅 校園中庭散步達 3 次'}
+  // 高數值的「能者多勞」副作用（每輪最多各觸發一次）
+  if(id==='M4'&&G.tr.peer>=85&&!G.g.peerTax){G.g.peerTax=1;bump(G.st,'mind',-5,'人脈太好・幫同學救火',1);r.push(A+'能者多勞|因為你人緣太好，同屆同學臨時拜託你幫忙修投影片，你又多熬了一晚。')}
+  if(id==='M2'&&G.tr.prof>=85&&!G.g.profTax){G.g.profTax=1;bump(G.st,'mind',-5,'教授器重・多接雜事',1);bump(G.st,'prog',5,'額外歷練',0);r.push(A+'教授太信任你|因為教授特別放心交給你，順手又多塞了一份文獻整理給你。')}
   if(G.st.money<=5&&!c.end){bump(G.st,'money',25-G.st.money,'接家教回補存款',1);bump(G.st,'prog',-5,'研究進度',1);r.push(A+'存款見底|存款見底了。你接了兩份家教，週末從此不見了。')}
   if(G.st.mind<=0&&!c.end){G.collapses=(G.collapses||0)+1;bump(G.st,'mind',30,'病倒休養回升精神',1);bump(G.st,'prog',-10,'研究進度',1);r.push(A+'精神歸零|'+(G.collapses>1?'你又病倒了。這次躺了兩週，醫生叫你一定要好好休息。':'你病倒了，在床上躺了一整週。論文進度停在原地。'))}
   let endK=c.end||'';
@@ -875,11 +1003,15 @@ function choose(k){
   G.pick={k,r,dl,end:endK};
   if(endK)G.end=endK;
   const chg={prog:G.st.prog-b0.prog,mind:G.st.mind-b0.mind,money:G.st.money-b0.money};
+  advLock=Date.now()+280;
   save();scene();bars(chg);
+  if(toastMsg)popToast(toastMsg);
   if(r.some(s=>s.startsWith(F))&&typeof BGM!=='undefined'&&BGM.stamp)setTimeout(()=>BGM.stamp(),120);
   requestAnimationFrame(()=>{const el=paper.querySelector('.res');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})});
 }
 function advance(){
+  if(Date.now()<advLock)return;
+  advLock=Date.now()+240;
   if(G.pick&&G.pick.end){G.phase='end';G.pick=null;save();render();return}
   const prevId=seq()[G.i];
   G.pick=null;G.tapN=0;G.i++;
@@ -890,6 +1022,53 @@ function advance(){
   if(seq()[G.i]==='P8'&&!G.g.p8Checked){G.g.p8Checked=1;if(Math.random()<({best:0,grind:.1,norm:.1,bad:.4}[G.lot]||.1))G.g.fail2=1}
   if(G.i>=seq().length){G.phase='end'}
   save();render();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// 結局透明化解析：列出影響最大的 2–3 個因素、與下一級結局差距與下輪建議
+function explainEnd(ek,cd){
+  const reasons=[];
+  if(ek==='late')reasons.push(`研究進度為 ${G.st.prog}，未達準時畢業門檻（65）。`);
+  else if(ek==='burn')reasons.push(G.collapses>=2?`本輪一共病倒了 ${G.collapses} 次，身心負荷過重。`:`口試時精神值只剩 ${G.st.mind}（低於 30），雖然過關但透支嚴重。`);
+  else if(ek==='quit')reasons.push(`碩二上選擇實習，且研究進度跌到 ${G.st.prog}（低於 40），被公司直接留任。`);
+  else if(ek==='phd')reasons.push(`教授信任高達 ${G.tr.prof}（≥85）、研究進度 ${G.st.prog} 穩健，且你屬於燃燒（B）型。`);
+  else if(ek==='rest')reasons.push(`精神值反覆見底、累積病倒 3 次，身體替你按下了暫停鍵。`);
+  else if(ek==='work')reasons.push(`在重考與職涯交叉口，你選擇了不等命運、提早踏入職場。`);
+  else reasons.push(`研究進度達 ${G.st.prog}（≥65）且精神值維持在 ${G.st.mind}，穩穩通過口試。`);
+
+  if(G.g.crash&&!G.g.hasBackup)reasons.push('電腦當機時沒有雲端備份，硬碟意外吃掉不少研究進度。');
+  else if(G.g.crash&&G.g.hasBackup)reasons.push('提早做了論文雲端備份，在凌晨兩點電腦當機時成功保住進度。');
+  if(G.g.intern&&ek!=='quit')reasons.push('碩二同時兼顧實習，分走了部分寫論文的時間。');
+  if(G.g.aiAll)reasons.push('第五章過度依賴 AI 產生幻覺文獻，增加了後段修改壓力。');
+  else if(G.g.aiPlan)reasons.push('推甄時請 AI 代寫研究計畫，面試時差點被教授問倒。');
+  if(G.g.work&&ek!=='work')reasons.push('空窗期打工存下的本錢，幫你在研究所撐過幾次花錢關卡。');
+  if(G.tr.prof>=70&&ek!=='phd')reasons.push(`教授信任累積到 ${G.tr.prof}，關鍵時刻幫你擋下不少麻煩。`);
+
+  let gap='',tip='';
+  if(ek==='late'){
+    const need=Math.max(1,65-G.st.prog);
+    gap=`距離【準時畢業】只差研究進度 <b>+${need}</b>。`;
+    tip='下一輪建議：提前做雲端備份、善用休息加成，並在碩二優先顧好研究進度。';
+  }else if(ek==='burn'){
+    gap=`研究進度已達標，只要把精神值維持在 <b>30 以上</b>且病倒少於 2 次，就能拿下【準時畢業】。`;
+    tip='下一輪建議：精神值掉到 20 以下時果斷散步或睡覺（不會扣進度，下次研究還有加成）。';
+  }else if(ek==='ontime'){
+    const pNeed=Math.max(0,85-G.tr.prof);
+    gap=pNeed>0?`距離隱藏結局【決定讀博】還差教授信任 <b>+${pNeed}</b>${cd.endsWith('B')?'':'，且需偏向燃燒（B）型'}。`:`你已達成高信任！只要選擇更偏燃燒（B）型就能觸發【決定讀博】。`;
+    tip='下一輪建議：試試不同學校或選新進教授，挑戰隱藏結局與不同人格卡！';
+  }else if(ek==='quit'){
+    gap='若想拿到碩士學位，實習期間需讓研究進度維持在 <b>40 以上</b>（或專心寫論文）。';
+    tip='下一輪建議：婉拒實習或提早報備控制進度，看看口試現場的另一種風景。';
+  }else if(ek==='rest'){
+    gap='距離順利走完研究所，關鍵在於別讓精神值連環歸零。';
+    tip='下一輪建議：在精神值 < 20 警示亮起時優先休息，善用休息加成拉高效率。';
+  }else if(ek==='work'){
+    gap='這條線提早離開了考研賽道；想看研究所劇情，下次再給自己一次機會。';
+    tip='下一輪建議：重考期間堅持下去，或直接接受保底學校體驗研究所兩年。';
+  }else{
+    gap='你已解鎖最高難度之一的隱藏結局！';
+    tip='下一輪建議：試試佛系（Z）或不同領域／學校，收集剩下的人格卡與結局。';
+  }
+  return`<div class="why"><h3>為什麼是這個結局？</h3><ul>${reasons.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul><div class="gap">${gap}<br>${tip}</div></div>`;
 }
 
 function code(){
@@ -954,17 +1133,33 @@ function ending(){
   const uniName=uniKey&&UNIS[uniKey]?UNIS[uniKey].n:'';
   const elapsed=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/60000));
   const recap=`<div class="recap">${uniName?`<span>學校 <b>${UNIS[uniKey].short}</b></span>`:''}<span>本輪歷時 <b>約 ${elapsed} 分鐘</b></span><span>散步 <b>${G.walks||0} 次</b></span><span>${G.collapses?`病倒 <b>${G.collapses} 次</b>`:'<b>全程沒病倒</b>'}</span>${G.lot&&LOTS[G.lot]?`<span>籤運 <b>${LOTS[G.lot].n.split('・')[1]||LOTS[G.lot].n}</b></span>`:''}</div>`;
-  const share=`我在《我的碩士不可能這麼順利》測出：${cd} ${nm}——「${qt}」\n最怕遇到：${nemesis}，你呢？\nhttps://steve120888.github.io/master-not-smooth/`;
+  const whyBox=explainEnd(ek,cd);
+  // 與上一輪比較（若有 localStorage 紀錄）
+  let prevRun=null;try{prevRun=JSON.parse(localStorage.getItem(RKEY))}catch(e){}
+  const cmpHtml=(prevRun&&prevRun.endName)?`<div class="cmp">與上一輪比較：上次拿到 <b>「${prevRun.endName}」</b>（進度 ${prevRun.prog}／精神 ${prevRun.mind}／存款 ${prevRun.money}）→ 本輪 <b>「${endName}」</b>（進度 ${G.st.prog}／精神 ${G.st.mind}／存款 ${G.st.money}）</div>`:'';
+  if(!G.g.runSaved){G.g.runSaved=1;try{localStorage.setItem(RKEY,JSON.stringify({endName,prog:G.st.prog,mind:G.st.mind,money:G.st.money,card:cd}))}catch(e){}save();}
+  // 未解鎖目標提示（給重玩動力）
+  const lockedEnd=Object.keys(ENDS).find(k=>!ends.includes(k));
+  const lockedUni=Object.keys(UNIS).find(k=>!unis.includes(k));
+  const goalTip=lockedEnd?`<div class="goal-tip"><b>下一輪推薦目標：</b>解鎖隱藏／未知結局（提示：${END_HINTS[lockedEnd]}）</div>`
+    :lockedUni?`<div class="goal-tip"><b>下一輪推薦目標：</b>挑戰錄取「${UNIS[lockedUni].short}」（提示：${UNIS[lockedUni].hint}）</div>`:'';
+  // 分享文案（結局＋人格卡＋最有梗數值＋挑戰句＋UTM 連結）
+  const funStat=G.st.mind<=25?`精神值只剩 ${G.st.mind}`:G.st.money>=75?`存款竟然還剩 ${G.st.money}`:G.tr.peer>=90?`同學人脈高達 ${G.tr.peer}`:`研究進度停在 ${G.st.prog}`;
+  const shareUrl='https://steve120888.github.io/master-not-smooth/?utm_source=share';
+  const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
+  ${whyBox}
   <p>${ek==='work'?(G.g.work?'那天晚上，你打開家人群組。往上滑，還留著你第一天上班穿著制服的照片。':'那天晚上，你打開家人群組。往上滑，還留著你第一天進公司報到時拍的照片。'):(G.g.safe?'那天晚上，你打開家人群組。往上滑，還留著當年那張保底學校的錄取通知。':'那天晚上，你打開家人群組。往上滑，還留著當年那張放榜截圖。')}</p>
   <div class="chat"><div class="hd"><span>家人群組</span><span class="hd-sub">今天 晚上</span></div><div class="chat-body"><div class="chat-date">晚上</div>${msgs.join('')}</div><div class="chat-foot" aria-hidden="true"><span>傳送訊息…</span></div></div>
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   ${recap}
+  ${cmpHtml}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="imgbox" id="imgbox"></div>
   <div class="row"><button class="go" id="copy">分享結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
+  ${goalTip}
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
   ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
@@ -974,9 +1169,10 @@ function ending(){
     else box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！');
   });
   $('copy').onclick=()=>{track('share');
-    const url='https://steve120888.github.io/master-not-smooth/';
-    if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'我的碩士不可能這麼順利',text:share.replace('\n'+url,''),url}).catch(()=>{})}
-    else copyText(share,()=>$('toast').textContent='已複製，可以貼到限動了。',()=>$('toast').textContent=share)};
+    const doCopy=()=>copyText(share,()=>$('toast').textContent='已複製到剪貼簿，可以貼到限動或 Threads 了。',()=>$('toast').textContent=share);
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+      navigator.share({title:'我的碩士不可能這麼順利',text:share.replace('\n'+shareUrl,''),url:shareUrl}).catch(err=>{if(!err||err.name!=='AbortError')doCopy()});
+    }else doCopy()};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
 }
