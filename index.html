@@ -315,6 +315,9 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 .ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:44px;color:var(--soft);font-size:14px;transition:border-color .14s,color .14s,background .14s}
 .ghost:hover{border-color:var(--ink);color:var(--ink);background:var(--chip)}
 .card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35)}
+.card.rare{border:2.5px solid #d4a038;outline:1.5px solid rgba(212,160,56,.55);outline-offset:-7px;background:linear-gradient(180deg,color-mix(in srgb,#f5d782 14%,var(--paper)) 0%,var(--paper) 42%);box-shadow:0 12px 30px -12px rgba(184,134,11,.55)}
+.rare-badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#f6d97e,#c88f22);color:#2b1500;margin-bottom:8px;box-shadow:0 2px 8px rgba(200,143,34,.35)}
+.ch .fx-hint{display:block;font-size:12px;color:var(--soft);margin-top:4px;opacity:.85;font-variant-numeric:tabular-nums}
 .card .code{font:900 clamp(40px,10vw,64px)/1.02 "Noto Serif TC","Songti TC",serif;letter-spacing:.05em;margin-top:4px}
 .card h3{font-size:clamp(23px,5vw,30px);margin:8px 0 6px}
 .card .quote{font-size:17px;line-height:1.65;margin:8px 0 18px;color:var(--ink)}
@@ -399,7 +402,8 @@ const END_HINTS={
   quit:'碩二上跑去實習，且研究進度嚴重落後（<40）時會被公司直接留下。',
   phd:'教授非常信任你（≥85）、研究進度高標（≥80），且人格屬於燃燒（B）型。',
   rest:'精神值連續歸零、在撐不住時還硬撐直到第三次病倒，身體會替你喊停。',
-  work:'落榜後先逛逛人力銀行，在重考期間打工或落榜時勇敢踏上另一條路。'
+  work:'落榜後先逛逛人力銀行，在重考期間打工或落榜時勇敢踏上另一條路。',
+  rare_prof:'極低機率（1%）隨機觸發的奇蹟結局，不看數值，全憑天選運氣。'
 };
 // 4 級寫實代稱學校（不點名真實校名，各校具備實質數值與事件差異）
 const UNIS={
@@ -810,7 +814,94 @@ V15:{ch:'碩一上',t:'研究室的小確幸',w:'窗外下著小雨，時鐘指�
  c:()=>[
  {t:'喝完繼續拚，順便幫他看一段論文',d:'互相拉一把，走得比較遠。',ax:'H',fx:{mind:15,prog:2},tr:{peer:10},set:{savedByTea:1},r:['那杯半糖溫奶茶暖到胃裡，你也順手幫他抓出了三個邏輯漏洞。','深夜的研究室，好像沒那麼冷了。']},
  {t:'今天就到這裡，回家睡覺',d:'明天再戰（獲得休息加成）。',ax:'Z',fx:{mind:15},set:{savedByTea:1,restBuff:1},r:['你跟同門道謝後關掉電腦，決定今晚好好睡一覺。','能被人記得的疲憊，就沒那麼難熬了。']},
- {t:'回請他一杯，兩個人聊到半夜',d:'存款 -5，但友情無價。',ax:'F',fx:{money:-5,mind:10},tr:{peer:15},set:{savedByTea:1},r:['你們叫了兩杯熱飲和鹽酥雞，從教授聊到畢業後的夢想。','那天晚上沒寫半個字，卻是你碩班最記得的夜晚之一。']}]}
+ {t:'回請他一杯，兩個人聊到半夜',d:'存款 -5，但友情無價。',ax:'F',fx:{money:-5,mind:10},tr:{peer:15},set:{savedByTea:1},r:['你們叫了兩杯熱飲和鹽酥雞，從教授聊到畢業後的夢想。','那天晚上沒寫半個字，卻是你碩班最記得的夜晚之一。']}]},
+/* ---- v3.3 擴充事件池（15 個原創事件，不改核心平衡、不出現真實校名人名） ---- */
+V16:{ch:'碩一上',t:'實驗室期末聚餐',w:'群組投票剛結束，熱炒店訂了今晚七點的大圓桌。',
+ x:()=>['期末聚餐，教授難得把筆電收進背包，端起茶杯說大家這學期辛苦了。','旁邊的博班學長正在點菜，問你要不要多叫兩盤。'],
+ c:()=>[
+ {t:'坐教授對面，順便聊下學期方向',d:'刷存在感，但吃得有點緊張。',ax:'B',fx:{mind:-5,prog:3},tr:{prof:10},r:['你邊夾菜邊聊研究構想，教授竟然真的聽進去還給了兩個點子。','整頓飯你只吃到半碗飯，但收穫不少。']},
+ {t:'跟同門坐一起大聊八卦',d:'放鬆吃飯，認識大家。',ax:'H',fx:{mind:10,money:-5},tr:{peer:10},r:['你們從實驗室冷氣太強聊到各自當初為什麼讀研究所。','笑到肚子痛，覺得這兩年應該撐得下去。']},
+ {t:'吃飽就先溜回去趕進度',d:'社恐發作，早點回家比較實在。',ax:'S',fx:{prog:4,mind:5},tr:{peer:-5},r:['你默默結完帳跟大家道別，九點就回到書桌前。','房間很安靜，效率竟然不錯。']}]},
+V17:{ch:'碩一上',t:'學長姐畢業離校',w:'實驗室空出兩個座位，桌上只剩一張手寫便利貼。',
+ x:()=>['帶你入門的直屬學姐今天辦完離校手續，正式畢業了。','她把書架上的原文書和一台舊螢幕留給研究室，笑著說：「接下來換你們撐場面囉。」'],
+ c:()=>[
+ {t:'幫忙搬東西送行，順便請教經驗',d:'好好道別，也收下最後一波忠告。',ax:'H',fx:{mind:5},tr:{peer:10},r:['你幫學姐把紙箱搬到校門口，她臨走前說：「卡關時記得跟教授講，不要自己硬撐。」','看著她的背影，你突然覺得兩年好像也沒有那麼遠。']},
+ {t:'把學姐留下的參考書全收進書櫃',d:'接手學術遺產，先讀再說。',ax:'P',fx:{prog:4,mind:-5},r:['你把書頁裡的螢光筆重點全部掃進筆記。','每一頁的眉批，都像上一屆留下的求生記號。']}]},
+V18:{ch:'碩二上',t:'國際研討會徵稿信',w:'信箱跳出一封全英文的 Call for Papers，截稿日就在三週後。',
+ x:()=>['教授把一封國際研討會的徵稿信轉寄給你，只回了一句：「你這章整理一下可以試試看。」','全英文八頁格式，而你的圖表目前還是中文版。'],
+ c:()=>[
+ {t:'熬夜翻成英文硬拚投稿',d:'拚一個發表經驗，履歷超加分。',ax:'B',fx:{prog:6,mind:-15},tr:{prof:10},r:['你連熬五個晚上把中文圖表和摘要重寫成英文，趕在截止前十分鐘按出送出。','不管有沒有上，你都覺得自己升級了一格。']},
+ {t:'先整理成短篇海報稿試水溫',d:'壓力小一點，兼顧學位論文。',ax:'P',fx:{prog:4,mind:-5},tr:{prof:5},r:['你跟教授商量先投四頁海報發表，既不拖垮主論文又有東西交差。','教授點頭說這樣安排很務實。']},
+ {t:'禮貌婉拒，專心寫畢業論文',d:'先把學位拿到手最重要。',ax:'Z',fx:{prog:3,mind:10},tr:{prof:-5},r:['你回信說明想優先完成學位論文，教授雖然有點可惜但也尊重你的決定。','少掉一場跨國截稿焦慮，晚上睡得特別香。']}]},
+V19:{ch:'碩一上',t:'深夜的助教信箱',w:'晚上十一點半，課程平台跳出七封主旨寫著「急！！」的學生來信。',
+ x:()=>['你這學期接了大學部課程助教。明天早上交作業，現在信箱塞滿了「助教我程式跑不動」的截圖。','而你自己明天早上也有課。'],
+ c:()=>[
+ {t:'整理一份常見問題公告統一回覆',d:'聰明省力，一次解決大多數人。',ax:'P',fx:{money:5,mind:-5},tr:{prof:5,peer:5},r:['你花了二十分鐘寫了一篇 FAQ 貼在課程版，信箱瞬間安靜下來。','學生在底下刷了一排「謝謝助教，助教一生平安」。']},
+ {t:'一個一個耐心回完所有信',d:'責任感拉滿，但黑眼圈加深。',ax:'S',fx:{money:10,mind:-15},tr:{prof:5},r:['回完最後一封已經凌晨一點半。','你突然理解當年大學助教為什麼總是眼神渙散。']},
+ {t:'明天早上再統一處理',d:'設好工作界線，先去睡覺。',ax:'Z',fx:{mind:10},tr:{prof:-5},r:['你把通知設成靜音，蓋上筆電直接睡覺。','隔天早上醒來發現，一半的學生半夜已經自己修好了。']}]},
+V20:{ch:'碩一上',t:'宿舍室友的半夜排位',w:'凌晨一點，隔壁床位的機械鍵盤聲敲得像在發電報。',
+ x:()=>['你明天早上九點要上台報告，室友戴著耳機跟隊友激動報位：「上啊上啊！」','你盯著天花板數了三百隻羊，完全睡不著。'],
+ c:()=>[
+ {t:'直接跟室友溝通，約定熄燈時間',d:'把話講開，長痛不如短痛。',ax:'B',fx:{mind:10},tr:{peer:5},r:['室友摘下耳機連聲道歉，隔天還買了杯飲料賠罪。','原來好好講，真的有用。']},
+ {t:'戴上耳塞去 24 小時自習室唸書',d:'惹不起我躲得起，順便多看兩篇。',ax:'S',fx:{prog:4,mind:-10},r:['你拎著筆電走進深夜自習室，發現裡面坐了三個眼神一樣絕望的同屆。','那一晚你們互相點頭致意，什麼都沒說。']},
+ {t:'乾脆起床加入戰局打兩場',d:'打不贏就加入（精神回血，進度小損）。',ax:'F',fx:{mind:15,prog:-5},tr:{peer:5},r:['你們雙排連勝兩場，室友直呼你是大腿。','隔天報告時你眼皮重得像掛了鉛塊，但心情莫名很好。']}]},
+V21:{ch:'碩二上',t:'家族聚餐的靈魂拷問',w:'阿姨夾了一塊雞肉給你，順口問起你的近況。',
+ x:()=>['家族聚餐上，親戚們輪流關心：「研究所快畢業了吧？」「念這個以後起薪多少？」','全桌六雙眼睛同時看著你，連阿公都把電視轉小聲了。'],
+ c:()=>[
+ {t:'用最白話的方式把題目講一遍',d:'當作口試前的民眾溝通練習。',ax:'P',fx:{prog:3,mind:-5},tr:{fam:10},r:['你用三分鐘把研究講成生活例子，阿姨聽完點頭：「聽起來很厲害耶！」','爸媽在旁邊笑得很驕傲。']},
+ {t:'笑笑打太極：「快了，都在進度上」',d:'微笑點頭，快速轉移話題。',ax:'F',fx:{mind:5},tr:{fam:5},r:['你順手把話題轉到表弟剛買的新車上，成功化解危機。','這招你已經練到爐火純青。']},
+ {t:'老實說最近壓力很大，還沒確定',d:'不硬撐，讓家人知道真實狀態。',ax:'H',fx:{mind:10},tr:{fam:10},r:['桌邊安靜了兩秒，爸媽立刻幫你圓場：「念書本來就辛苦，慢慢來。」','走出餐廳時，你覺得胸口鬆了一口氣。']}]},
+V22:{ch:'碩二上',t:'大學同期的紅色炸彈',w:'久違的大學群組突然跳出一張婚紗照。',
+ x:()=>['以前常一起吃宵夜的大學同學要結婚了，喜帖寄到你的租屋處。','你看了一眼紅包行情，再看了一眼自己的帳戶餘額。'],
+ c:()=>[
+ {t:'親自到場祝福，包一包體面的紅包',d:'老朋友的重要日子不能缺席。',ax:'H',fx:{money:-15,mind:10},tr:{peer:10},r:['婚禮上遇到好多大學老友，大家搶著聽你講研究所的荒謬日常。','荷包瘦了一圈，但心裡暖呼呼的。']},
+ {t:'禮到人不到，傳長訊息祝福',d:'省下交通與時間，心意照送到。',ax:'P',fx:{money:-5,prog:3},tr:{peer:5},r:['你請同學代包紅包並寫了段真心祝福，對方回了一堆愛心。','省下來的週末，你把論文圖表全部重跑了一遍。']}]},
+V23:{ch:'碩二上',t:'夢幻公司的實習面試',w:'信箱收到一封面試邀請，是你大四時就想進的那間公司。',
+ x:()=>['你隨手投的實習職缺竟然收到面試通知，時間排在下週三下午。','好巧不巧，下週四剛好是你的期中進度報告。'],
+ c:()=>[
+ {t:'兩邊都拚，熬夜準備面試跟簡報',d:'機會難得，咬牙全都要。',ax:'B',fx:{prog:3,mind:-15,money:10},r:['你連續四天只睡五小時，面試官對你的研究方法很感興趣，隔天報告也勉強撐過。','回到房間時，你連鞋子都還沒脫就睡著了。']},
+ {t:'跟教授商量延後一週報告，專心面試',d:'坦白溝通，換取喘息空間。',ax:'P',fx:{mind:5,money:5},tr:{prof:5},r:['教授意外很支持：「去看看業界需求對論文也有幫助。」','你從容應戰面試，表現得比想像中還穩。']},
+ {t:'婉拒面試，先把論文顧好',d:'一次只打一場仗。',ax:'S',fx:{prog:5,mind:5},r:['你禮貌回信表示畢業後再來應徵。','關掉信箱後，你把全部專注力拉回論文第四章。']}]},
+V24:{ch:'碩二下',t:'論文草稿被狠狠退回',w:'教授只回了一行字：「這章邏輯斷裂，請重寫。」',
+ x:()=>['你花了一個月寫完的核心章節，寄出去三天後被教授原封不動退回。','附件裡沒有任何誇獎，只有滿滿的紅字與刪節線。'],
+ c:()=>[
+ {t:'先出門吃頓好的，明天冷靜重拆架構',d:'先穩住心態再重寫（獲得休息加成）。',ax:'Z',fx:{mind:10,money:-5},set:{restBuff:1},r:['你點了雙倍加料的晚餐，睡飽一覺再重新看批註。','隔天突然看懂教授卡的點在哪，重寫比想像中順。']},
+ {t:'當晚立刻約教授對焦重寫方向',d:'痛一次就好，別再走錯路。',ax:'B',fx:{prog:5,mind:-10},tr:{prof:10},r:['二十分鐘的討論勝過你悶頭寫兩週。','教授把新的邏輯主軸畫在白板上，你趕緊拍了下來。']},
+ {t:'找同門一起讀批註，逐段重組',d:'集思廣益，順便互相打氣。',ax:'H',fx:{prog:4,mind:-5},tr:{peer:10},r:['同門幫你把原本繞遠路的段落砍掉重排，整個章節瞬間清爽許多。','有戰友真的差很多。']}]},
+V25:{ch:'碩二下',t:'口試委員名單出爐',w:'系辦寄來口試委員確認單，你在其中一個名字上停了十秒。',
+ x:()=>['口試委員名單確定了。除了指導教授，還有一位外校老師以「專抓統計與推論漏洞」聞名。','學長姐聽完名單，默默拍了拍你的肩膀。'],
+ c:()=>[
+ {t:'把那位委員近三年的論文都讀一遍',d:'知己知彼，提前預判會被問什麼。',ax:'P',fx:{prog:5,mind:-10},tr:{prof:5},r:['你整理出委員最常在意的五個方法細節，偷偷補進簡報附錄裡。','心理踏實多了。']},
+ {t:'請同門扮黑臉，先模擬拷問一輪',d:'先在自己人面前出糗，上台才不慌。',ax:'H',fx:{prog:4,mind:-5},tr:{peer:10},r:['同門問的問題比委員還狠，你被問到流汗，但也把最弱的那頁重做了一遍。','謝謝他們毫不留情。']},
+ {t:'深呼吸，相信自己兩年的累積',d:'不過度焦慮，保留體力迎戰。',ax:'Z',fx:{mind:10},r:['你把簡報順過兩遍就早早關燈睡覺。','口試比的是你最熟的研究，沒人比你更懂這份論文。']}]},
+V26:{ch:'碩二下',t:'畢業典禮團拍日',w:'操場上到處是拿著花束拍照的畢業生。',
+ x:()=>['今天是學校的畢業典禮，同屆在群組揪大家穿碩士服去大草坪拍團體照。','你的撥穗合照都還沒拍，但論文的第五章還差兩千字。'],
+ c:()=>[
+ {t:'換上碩士服去跟大家拍照留念',d:'這兩年的青春，值得留一張照片。',ax:'H',fx:{mind:15},tr:{peer:10,fam:5},r:['陽光很刺眼，大家拋帽子的時候笑成一團。','就算論文還在改，這一刻你真的覺得這兩年沒有白走。']},
+ {t:'拍完大合照就立刻回研究室衝刺',d:'儀式感跟進度都要顧到。',ax:'P',fx:{prog:4,mind:5},tr:{peer:5},r:['你花半小時拍完最關鍵的幾張合照，脫下袍子就奔回座位繼續寫。','照片設成桌布，提醒自己就差最後一哩路。']}]},
+V27:{ch:'碩一上',t:'系友職涯分享座談',w:'演講廳門口貼著海報：「畢業後我靠這本論文找到了什麼？」',
+ x:()=>['系上邀請兩位畢業學長姐回來分享，一位進了業界、一位出國讀博。','台下大家一邊吃免費餐盒，一邊猶豫自己兩年後會在哪裡。'],
+ c:()=>[
+ {t:'會後主動去換聯絡方式請教業界現況',d:'提早打聽求職需要的能力。',ax:'H',fx:{mind:5},tr:{peer:10},r:['學長很熱心分享了面試常問的專題切入點，還說畢業前可以幫忙看履歷。','你覺得未來的路清楚了一點。']},
+ {t:'認真記下論文轉化成作品集的方法',d:'讓研究不只是為了畢業。',ax:'P',fx:{prog:4,mind:-5},r:['你把演講重點整理進規劃表，決定下學期的題目要兼顧實務價值。','餐盒吃完，方向也定了一半。']}]},
+V28:{ch:'碩一上',t:'研究生獎學金公告',w:'系辦公告欄貼出一張紅紙：優秀研究生獎學金開放申請。',
+ x:()=>['獎學金金額夠付兩個月房租，但除了成績單，還要交一份兩千字的研究構想書。','截止日期就在五天後。'],
+ c:()=>[
+ {t:'熬夜把研究構想寫好送件',d:'賺生活費順便逼自己整理題目。',ax:'B',fx:{money:15,prog:3,mind:-10},r:['你熬了兩個晚上把構想書寫得頭頭是道，一個月後真的收到入帳通知！','存款數字瞬間好看起來。']},
+ {t:'請教授幫忙寫推薦信一起衝',d:'展現企圖心，順便讓教授更了解你。',ax:'H',fx:{money:10,mind:-5},tr:{prof:10},r:['教授看完你的草稿直誇有條理，二話不說幫你簽了推薦信。','這波一舉兩得。']},
+ {t:'時間太趕，先專心顧好修課與研究',d:'不分散精力，穩紮穩打。',ax:'Z',fx:{mind:10},r:['你決定把這個週末留給睡眠與原本的報告進度。','少一份截止日，頭頂的烏雲少一朵。']}]},
+V29:{ch:'碩一下',t:'海外交換學生名額',w:'國際處寄來全校信：下學期姐妹校交換甄選開跑。',
+ x:()=>['你一直夢想出國交換一學期，開拓眼界。','但算了一下學分和論文時程，出去半年很可能會多留一學期，生活費也要多準備一筆。'],
+ c:()=>[
+ {t:'投遞申請，趁學生身分去看世界',d:'存款減少，但視野與心境大開。',ax:'F',fx:{money:-15,mind:15,prog:-5},tr:{peer:10},r:['你準備好語文成績遞出申請，開始想像在異國圖書館寫論文的畫面。','人生不只一條標準答案。']},
+ {t:'改成申請兩週的短期海外工作坊',d:'折衷方案，不耽誤畢業也能交流。',ax:'P',fx:{money:-5,prog:4,mind:5},tr:{prof:5},r:['你找到一場兩週的暑期學術交流，教授很贊成還幫你寫了推薦信。','既顧了進度又看了世界。']},
+ {t:'放棄交換，目標準時畢業再出國玩',d:'先把碩士這關打完再說。',ax:'S',fx:{prog:4,mind:5},r:['你關掉簡章，默默把出國玩寫進「畢業後願望清單」第一行。','早點畢業，用自己的薪水去更爽。']}]},
+V30:{ch:'碩二上',t:'凌晨三點的休學申請頁',w:'螢幕亮著教務系統的「休學申請流程說明」，游標停在下載表單上。',
+ x:()=>['論文卡關的第三週，你在凌晨三點鬼使神差地點開了休學申請頁面。','你其實不是真的想放棄，只是突然很累，想知道「如果停下來會怎樣」。'],
+ c:()=>[
+ {t:'預約學校諮商中心聊聊，先照顧自己',d:'找專業的人說說話（獲得休息加成）。',ax:'Z',fx:{mind:15},set:{restBuff:1},r:['諮商師沒有催你寫論文，只是靜靜聽你講完這兩年的壓力。','走出諮商室那天，你第一次覺得自己不需要那麼完美也能繼續走。']},
+ {t:'打給最熟的朋友或家人吐苦水',d:'別把情緒全悶在心裡。',ax:'H',fx:{mind:10},tr:{fam:10,peer:5},r:['電話那頭靜靜聽你抱怨了四十分鐘，最後只說：「撐不住就回來吃飯。」','掛掉電話後，你把休學網頁關掉了。']},
+ {t:'關掉網頁去睡覺，明天只寫三百字',d:'把目標縮到最小，慢慢找回節奏。',ax:'P',fx:{prog:3,mind:10},r:['隔天你沒有逼自己寫完一章，只寫了三百字就獎勵自己去散步。','原來只要還有在前進，就已經很好了。']}]}
 });
 // 階段動態事件池加權抽取（同輪不重複，優先避開上輪抽過的 v3 事件）
 function pickV3(cands,count,used){
@@ -836,6 +927,7 @@ function rollV3(stage){
     if(G.g.adv==='new')c.push(['V3',3]);
     if(!(G.ev||[]).includes('L2'))c.push(['V5',G.tr.peer>=50?2.5:1]);
     c.push(['V7',1.5],['V8',2],['V15',G.st.mind<40?3.5:1.5]);
+    c.push(['V16',1.8],['V17',1.6],['V19',1.5],['V20',1.6],['V27',1.5],['V28',1.6],['V29',1.4]);
     G.v3y1=pickV3(c,2,used);
   }else if(stage==='y2'){
     const c=[['V4',2],['V6',2],['V10',2],['V14',2]];
@@ -844,9 +936,10 @@ function rollV3(stage){
     if(G.st.mind<40)c.push(['V15',3]);
     if(G.st.mind<50)c.push(['V1',2]);
     if(G.g.adv==='new')c.push(['V3',2]);
+    c.push(['V18',1.8],['V19',1.4],['V21',1.8],['V22',1.6],['V23',1.7],['V24',1.8],['V29',1.2],['V30',G.st.mind<45?2.8:1.4]);
     G.v3y2=pickV3(c,2,used);
   }else if(stage==='pre'){
-    const c=[['V9',2],['V13',2]];
+    const c=[['V9',2],['V13',2],['V24',1.5],['V25',2],['V26',1.8]];
     G.v3pre=pickV3(c,1,used);
     try{localStorage.setItem('msThesis.lastV3',JSON.stringify([...(G.v3y1||[]),...(G.v3y2||[]),...(G.v3pre||[])]))}catch(e){}
   }
@@ -903,6 +996,7 @@ const ENDS={
  phd:{no:'隱藏結局：決定讀博',h:'教授問你要不要繼續讀。你說好。',x:['口試結束，教授把你叫進辦公室。','「今年博班的考試已經過了。要不要先當一年專任助理，明年再考？」','你說好。',F+'一年後，你又站在同一間辦公室門口。這次，門牌上多了你的名字。'],me:'我要讀博士了。',fam:'你開心就好。……博士要讀幾年？'},
  rest:{no:'結局：先好好休息',h:'你辦了休學，先回家好好休息。',x:['你終於承認，自己需要停下來。','辦手續那天，系辦助理對你說：「身體顧好，隨時歡迎回來。」','論文會等你。這次，換你先照顧自己。'],me:'我辦休學了，想回家休息一陣子。',fam:'身體最重要。房間幫你整理好了，回來吧。'},
  work:{no:'隱藏結局：另一條路',h:g=>g.work?'兩年後，你成了店長。':'兩年後，你已經是職場上的前輩了。',x:g=>g.work?['你的大學同學還在寫論文第四章。','他們有時候會來店裡買飲料，跟你抱怨教授。','你多送了他們一份珍珠。']:['你的大學同學還在寫論文第四章。','他們有時候約你吃飯，跟你抱怨教授。','你請客。這是你第一次覺得，沒讀研究所好像也不錯。'],me:g=>g.work?'［店裡新品上市的照片］':'［公司尾牙抽到的獎品照片］',fam:g=>g.work?'你沒讀研究所也很好。今天店裡忙嗎？':'你沒讀研究所也很好。工作別太累喔。'},
+ rare_prof:{no:'隱藏結局：教授說你可以直接畢業',h:'口試當天，教授把審定書推到你面前：「不用改了，你直接畢業吧。」',x:['你剛打開簡報第一頁，指導教授和委員互看了一眼，笑著點頭。','「這份研究我們昨天已經逐頁看完了，沒有任何問題。」','走出系館的時候，你低頭確認了三次手裡的審定書——這不是夢，你真的拿到了傳說中 1% 才會出現的奇蹟通關。'],me:'［審定書一字未改通過的照片］',fam:'真的假的？！快回家，今晚加菜慶祝！'}
 };
 
 const KEY='msThesis.v1',CKEY='msThesis.cards',EKEY='msThesis.ends',UKEY='msThesis.unis',RKEY='msThesis.lastRun';
@@ -1142,7 +1236,17 @@ function scene(){
   h+=`${extraAlert?para([extraAlert]):''}<div class="txt">${para(s.x(g))}</div>`;
   if(G.pick===null){
     paper.classList.remove('tap-next');paper.onclick=null;
-    h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
+    const inGrad=!curCh.startsWith('序章');
+    const bkey=id==='G6'?(g.ax.P>=g.ax.F?'G6e':'G6l'):(id==='R3'&&G.g.recOK)?'R3ok':(id==='P8'&&G.g.fail2)?'P8f':id;
+    const hN={prog:inGrad?'研究進度':'考研準備',mind:'精神',money:'存款',prof:'教授信任',peer:'人脈',fam:'家人信任'};
+    const fxHint=(c,k)=>{
+      const ov=BAL[bkey+'-'+k]||{},fx=ov.fx||c.fx||{},tr=ov.tr||c.tr||{},parts=[];
+      for(const[a,v]of Object.entries(fx))if(v)parts.push(`${hN[a]||a} ${v>0?'+':''}${v}`);
+      for(const[a,v]of Object.entries(tr))if(v)parts.push(`${hN[a]||a} ${v>0?'+':''}${v}`);
+      if(ov.rest||c.walk||(c.set&&c.set.restBuff))parts.push('休息加成');
+      return parts.length?`<span class="fx-hint">${parts.slice(0,3).join('・')}</span>`:'';
+    };
+    h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small>${fxHint(c,k)}</button>`).join('')}</div>`;
     if(id==='P0')h+=`<div class="skip-bar"><span>想直接體驗碩士班生活？</span><button class="ghost" id="p0-skip" type="button">跳過序章，直接入學</button></div><div id="p0-fast" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><button class="ghost" data-f="stem" type="button">理工直接入學</button><button class="ghost" data-f="biz" type="button">商管直接入學</button><button class="ghost" data-f="hum" type="button">人文社科直接入學</button></div>`;
   }else{
     paper.classList.add('tap-next');
@@ -1256,6 +1360,8 @@ function advance(){
   if(G.i>=seq().length){
     // 口試後行政未清（adminLater）觸發小扣分
     if(G.g.adminLater&&!G.g.adminRec){G.g.adminRec=1;G.st.mind=clamp(G.st.mind-10);}
+    // 1% 隨機機率觸發稀有結局「教授說你可以直接畢業」（不綁數值）
+    if(!G.g.rareChecked){G.g.rareChecked=1;if(Math.random()<0.01)G.g.rareProf=1;}
     G.phase='end';
   }
   save();render();window.scrollTo({top:0,behavior:'smooth'});
@@ -1264,7 +1370,8 @@ function advance(){
 // 結局透明化解析：列出影響最大的 2–3 個因素、與下一級結局差距與下輪建議
 function explainEnd(ek,cd){
   const reasons=[];
-  if(ek==='late')reasons.push(`研究進度為 ${G.st.prog}，未達準時畢業門檻（70）。`);
+  if(ek==='rare_prof')reasons.push('你觸發了 1% 機率的傳說級奇蹟結局：教授直接點頭讓你免修改畢業！');
+  else if(ek==='late')reasons.push(`研究進度為 ${G.st.prog}，未達準時畢業門檻（70）。`);
   else if(ek==='burn')reasons.push(G.collapses>=2?`本輪一共病倒了 ${G.collapses} 次，身心負荷過重。`:`口試時精神值只剩 ${G.st.mind}（低於 30），雖然過關但透支嚴重。`);
   else if(ek==='quit')reasons.push(`碩二上選擇實習，且研究進度跌到 ${G.st.prog}（低於 40），被公司直接留任。`);
   else if(ek==='phd')reasons.push(`教授信任高達 ${G.tr.prof}（≥85）、研究進度 ${G.st.prog} 穩健，且你屬於燃燒（B）型。`);
@@ -1317,6 +1424,7 @@ function code(){
   return[pick('P','F','P'),pick('S','H','S'),pick('B','Z','B')].join('-');
 }
 function whichEnd(){
+  if(G.g.rareProf)return'rare_prof';
   if(G.end)return G.end;
   if(G.tr.prof>=85&&code().endsWith('B')&&G.st.prog>=80)return'phd';
   if(G.g.intern&&G.st.prog<40)return'quit';
@@ -1330,7 +1438,7 @@ function ending(){
   const cd=code(),[nm,qt]=CARDS[cd],got=cards();
   if(!got.includes(cd)){got.push(cd);try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}}
   const ek=whichEnd(),E0=ENDS[ek],fv=v=>typeof v==='function'?v(G.g):v,E=Object.assign({},E0,{h:fv(E0.h),me:fv(E0.me),fam:fv(E0.fam)}),ex=fv(E0.x);
-  if(!G.endTracked){track('end-'+ek);track('card-'+cd);const mins=(Date.now()-(G.t0||Date.now()))/60000;track('time-'+(mins<5?'0-5':mins<10?'5-10':mins<15?'10-15':'15plus'));G.endTracked=1;save()}
+  if(!G.endTracked){track('end-'+ek);if(ek==='rare_prof')track('ending-rare-professor');track('card-'+cd);const mins=(Date.now()-(G.t0||Date.now()))/60000;track('time-'+(mins<5?'0-5':mins<10?'5-10':mins<15?'10-15':'15plus'));G.endTracked=1;save();if(typeof BGM!=='undefined'&&BGM.ending)BGM.ending(ek==='rare_prof')}
   let ends=[];try{ends=(JSON.parse(localStorage.getItem(EKEY))||[]).filter(k=>ENDS[k])}catch(e){}
   if(!ends.includes(ek)){ends.push(ek);try{localStorage.setItem(EKEY,JSON.stringify(ends))}catch(e){}}
   const uniKey=ek==='work'?'':(G.g.uni||(G.g.safe?'safe':'mid'));
@@ -1417,6 +1525,7 @@ function ending(){
   const shareUrl='https://steve120888.github.io/master-not-smooth/?utm_source=share';
   const challengeText=`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
+  const isRare=ek==='rare_prof';
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
@@ -1426,21 +1535,17 @@ function ending(){
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   ${recap}
   ${cmpHtml}
-  <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
+  <div class="card${isRare?' rare':''}"><div class="seal-big">${isRare?'稀有<br>奇蹟':'命運<br>鑑定'}</div>${isRare?'<div class="rare-badge">★ 稀有結局（1%）</div>':''}<div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="share-cta"><div class="cta-hd"><span>曬出你的研究生鑑定書</span> — 看看身邊的朋友會準時畢業還是延畢</div>
-  <div class="row"><button class="go" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="copy" type="button">分享</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div></div>
+  <div class="row"><button class="go" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div></div>
   <div class="imgbox" id="imgbox"></div>
   ${goalTip}
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
   ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
   bindDexHints(paper);
+  $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
-  $('copy').onclick=()=>{track('share');
-    const doCopy=()=>copyText(share,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=share);
-    if(navigator.share&&matchMedia('(pointer:coarse)').matches){
-      navigator.share({title:'我的碩士不可能這麼順利',text:share.replace('\n'+shareUrl,''),url:shareUrl}).catch(err=>{if(!err||err.name!=='AbortError')doCopy()});
-    }else doCopy()};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
 }
@@ -1719,14 +1824,19 @@ const BGM=(()=>{
     const t=ac.currentTime;
     [520,660,790].forEach((f,i)=>note(f,t+i*.065,.07,.045,'triangle'));
   }
+  function ending(isRare){ // 結局出現提示音（一般溫暖三和弦／稀有閃亮琶音，音量低）
+    if(!on)return;init();if(!ac)return;if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,notes=isRare?[60,64,67,72,76,79]:[60,64,67,72];
+    notes.forEach((m,i)=>note(hz(m),t+i*.09,.38,.032,'triangle'));
+  }
   const btn=document.createElement('button');btn.className='mus';btn.type='button';
-  const paint=()=>{btn.textContent='♪';btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'關閉背景音樂':'開啟背景音樂');btn.title=btn.getAttribute('aria-label')};
+  const paint=()=>{btn.textContent=on?'🔊':'🔇';btn.classList.toggle('off',!on);btn.setAttribute('aria-label',on?'靜音（關閉音效與音樂）':'開啟音效與音樂');btn.title=btn.getAttribute('aria-label')};
   paint();document.body.appendChild(btn);
   btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem(MK,on?'1':'0')}catch(_){}paint();on?play():stop();track(on?'music-on':'music-off')};
   // 瀏覽器規定要使用者先互動才能出聲：第一次點畫面任何地方（排除音樂鈕本身）就開始
   document.addEventListener('click',e=>{if(btn.contains(e.target))return;if(on&&!started)play();if(e.target.closest&&e.target.closest('.ch'))blip()},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(on&&started)play()});
-  return{play,stop,stamp,shake};
+  return{play,stop,stamp,shake,ending};
 })();
 }
 </script>
