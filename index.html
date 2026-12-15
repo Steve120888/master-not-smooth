@@ -286,6 +286,11 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 }
 .cover .go:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .cover .btn-sub{font-size:13px;color:rgba(244,225,186,.82);margin:6px 0 14px;letter-spacing:.04em}
+.cover .hook-pill{display:inline-block;margin:0 auto 12px;padding:4px 12px;border-radius:999px;background:rgba(217,35,26,.22);border:1px solid rgba(244,217,155,.45);color:#fbe7b8;font-size:12.5px;font-weight:700;letter-spacing:.03em}
+.share-cta{margin:18px 0 14px;padding:14px 16px;border-radius:8px;background:var(--chip);border:1.5px solid var(--ink);box-shadow:0 6px 18px -12px rgba(0,0,0,.35)}
+.share-cta .cta-hd{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:10px;line-height:1.5}
+.share-cta .cta-hd span{color:var(--seal)}
+.share-cta .row{margin-top:0}
 .cover .dex-wrap{text-align:left;margin-top:18px;padding:16px;border-radius:8px;background:var(--paper);color:var(--ink);border:1px solid rgba(232,202,140,.4)}
 .cover .dex-wrap .dex{margin-top:0;padding-top:0;border-top:0}
 .skip-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 0;padding:10px 12px;border-radius:6px;background:var(--chip);border:1px dashed var(--line);font-size:13.5px;color:var(--soft)}
@@ -997,7 +1002,8 @@ function bindDexHints(root){
   });
 }
 // 跳過序章、直接入學（給予與正常玩完序章中位數相當的數值，不懲罰跳過玩家）
-function startSkipPrologue(field){
+function startSkipPrologue(field,fromCover){
+  if(fromCover)track('start');
   track('skip-prologue');
   if(!G||G.phase==='cover')G=fresh();
   if(!G.lot)drawLot();
@@ -1035,6 +1041,7 @@ function cover(){
   <div class="rule" aria-hidden="true"></div>
   <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd></dl>
   <div class="seal-big">命運<br>核可</div>
+  <div class="hook-pill">實測 6 成玩家最後都延畢・你能準時畢業嗎？</div>
   <div class="act act-main"><button class="go" id="start">開始研究生人生（約 5 分鐘）</button></div>
   <div class="btn-sub">免下載・每個選擇都會被教授記住</div>
   <div class="act">${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume" type="button">繼續上次的進度</button>':''}<button class="ghost" id="cover-skip" type="button">跳過序章，直接入學</button><button class="ghost" id="cover-dex" type="button">我的圖鑑${totalGot?`（${dexData.got.length}/8）`:''}</button></div>
@@ -1045,8 +1052,8 @@ function cover(){
   $('start').onclick=()=>{track('start');G=fresh();G.phase='lot';save();render()};
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
   $('cover-skip').onclick=()=>{const box=$('cover-fast');box.hidden=!box.hidden;if(!box.hidden)$('cover-dex-box').hidden=true};
-  paper.querySelectorAll('#cover-fast [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
-  $('cover-dex').onclick=()=>{const box=$('cover-dex-box');box.hidden=!box.hidden;if(!box.hidden){$('cover-fast').hidden=true;bindDexHints(box);box.scrollIntoView({behavior:'smooth',block:'nearest'})}};
+  paper.querySelectorAll('#cover-fast [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f,true));
+  $('cover-dex').onclick=()=>{const box=$('cover-dex-box');box.hidden=!box.hidden;if(!box.hidden){track('open-dex');$('cover-fast').hidden=true;bindDexHints(box);box.scrollIntoView({behavior:'smooth',block:'nearest'})}};
 }
 
 // 依領域隨機抽選寫實又自嘲的論文題目（避免抽到同一個）
@@ -1420,8 +1427,9 @@ function ending(){
   ${recap}
   ${cmpHtml}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
+  <div class="share-cta"><div class="cta-hd"><span>曬出你的研究生鑑定書</span> — 看看身邊的朋友會準時畢業還是延畢</div>
+  <div class="row"><button class="go" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="copy" type="button">分享</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div></div>
   <div class="imgbox" id="imgbox"></div>
-  <div class="row"><button class="go" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="copy" type="button">分享</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div>
   ${goalTip}
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
   ${dex}
@@ -1584,9 +1592,23 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   try{
     const url=cv.toDataURL('image/png');
     const box=$('imgbox'),touch=matchMedia('(pointer:coarse)').matches;
-    box.innerHTML=`<img alt="你的研究生人格卡：${cd} ${nm}" src="${url}"><p>${touch?'長按圖片，就能存到相簿或分享到限動。':'圖片已產生，也可以在圖片上按右鍵另存。'}</p>`;
+    box.innerHTML=`<img alt="你的研究生人格卡：${cd} ${nm}" src="${url}"><p>${touch?'長按上方圖片，就能直接存到相簿或發到 IG 限動／Threads。':'圖片已產生，也可以在圖片上按右鍵另存。'}</p>`;
+    // 若手機瀏覽器支援原生分享圖片檔案，額外提供一鍵分享圖檔按鈕
+    if(touch&&navigator.canShare&&typeof cv.toBlob==='function'){
+      cv.toBlob(blob=>{
+        if(!blob)return;
+        try{
+          const file=new File([blob],`master-not-smooth-${cd}.png`,{type:'image/png'});
+          if(navigator.canShare({files:[file]})){
+            const sb=document.createElement('button');sb.type='button';sb.className='go';sb.style.marginTop='8px';sb.textContent='直接分享這張人格卡圖片';
+            sb.onclick=()=>navigator.share({files:[file],title:'我的碩士不可能這麼順利',text:`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？`}).catch(()=>{});
+            box.appendChild(sb);
+          }
+        }catch(_){}
+      },'image/png');
+    }
     if(!touch){const a=document.createElement('a');a.href=url;a.download=`master-not-smooth-${cd}.png`;document.body.appendChild(a);a.click();document.body.removeChild(a)}
-    $('toast').textContent=touch?'圖片在下面。':'已下載人格卡圖片。';
+    $('toast').textContent=touch?'圖片已產生在下方，長按即可儲存！':'已下載人格卡圖片。';
     box.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){
     $('toast').textContent='此瀏覽器無法產生圖片，請直接截圖保存。';
