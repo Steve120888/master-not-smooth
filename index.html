@@ -226,13 +226,13 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 /* 封面雙層燙金線框 */
 .cover-frame{position:absolute;inset:clamp(12px,2.8vw,22px) clamp(12px,2.8vw,22px) clamp(12px,2.8vw,22px) clamp(32px,6vw,54px);border:1.5px solid rgba(232,202,140,.42);border-radius:2px;pointer-events:none}
 .cover-frame::after{content:"";position:absolute;inset:5px;border:1px solid rgba(232,202,140,.18);pointer-events:none}
-.cover .uni{font:700 clamp(14px,3.6vw,17px)/1.75 "Noto Serif TC","Songti TC",serif;letter-spacing:.22em;color:#e6cb95;margin-bottom:4px}
-.cover .crest{width:34px;height:14px;margin:0 auto 14px;opacity:.75;display:block}
+.cover .uni{font:700 clamp(13px,3.4vw,16px)/1.6 "Noto Serif TC","Songti TC",serif;letter-spacing:.2em;color:#e6cb95;margin-bottom:2px}
+.cover .crest{width:34px;height:14px;margin:0 auto 10px;opacity:.75;display:block}
 .cover h1{
-  font-size:clamp(28px,7.5vw,50px);
-  line-height:1.22;
+  font-size:clamp(28px,7.5vw,48px);
+  line-height:1.2;
   letter-spacing:.04em;
-  margin:14px 0 8px;
+  margin:10px 0 6px;
   color:#f4d99b;
   background:linear-gradient(180deg,#fff5d6 0%,#ebd08e 48%,#c79c4c 100%);
   -webkit-background-clip:text;
@@ -240,41 +240,43 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
   -webkit-text-fill-color:transparent;
   filter:drop-shadow(0 2px 6px rgba(0,0,0,.38));
 }
-.cover .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,3vw,15px);letter-spacing:.05em;color:rgba(244,225,186,.72);margin-bottom:20px}
-.cover .rule{width:84px;height:1px;margin:0 auto 18px;background:linear-gradient(90deg,transparent,rgba(232,202,140,.7),transparent)}
-.cover dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:5px 16px;font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(14px,3.5vw,16px);font-weight:700;margin:0 0 20px;letter-spacing:.05em}
+.cover .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,3vw,14px);letter-spacing:.05em;color:rgba(244,225,186,.72);margin-bottom:14px}
+.cover .rule{width:84px;height:1px;margin:0 auto 12px;background:linear-gradient(90deg,transparent,rgba(232,202,140,.7),transparent)}
+.cover dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 14px;font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(13.5px,3.4vw,15.5px);font-weight:700;margin:0 0 14px;letter-spacing:.05em}
 .cover dt{text-align:right;color:rgba(232,202,140,.72)}.cover dd{margin:0;text-align:left;color:#fbf0d8}
 .cover .seal-big{
   display:inline-grid;place-items:center;
-  width:68px;height:68px;
+  width:58px;height:58px;
   background:#d9231a;
   color:#fff;
-  font:900 18px/1.12 "Noto Serif TC","Songti TC",serif;
+  font:900 16px/1.12 "Noto Serif TC","Songti TC",serif;
   border-radius:7px;
   rotate:-8deg;
-  margin-bottom:22px;
+  margin-bottom:16px;
   border:1.5px solid rgba(255,255,255,.22);
-  box-shadow:inset 0 0 0 4px #d9231a,inset 0 0 0 6px rgba(255,255,255,.78),0 8px 20px rgba(0,0,0,.42);
+  box-shadow:inset 0 0 0 3.5px #d9231a,inset 0 0 0 5px rgba(255,255,255,.78),0 8px 20px rgba(0,0,0,.42);
 }
 .cover .how{
   text-align:left;
   max-width:29em;
-  margin:0 auto 24px;
-  font-size:14.5px;
-  line-height:1.72;
+  margin:18px auto 0;
+  font-size:14px;
+  line-height:1.68;
   background:rgba(28,6,11,.42);
   border:1px solid rgba(232,202,140,.28);
   border-radius:6px;
-  padding:13px 16px;
+  padding:12px 15px;
   color:rgba(251,240,216,.9);
   backdrop-filter:blur(2px);
 }
 .cover .how b{color:#f5d589}
-.cover .disc{font-size:12.5px;color:rgba(244,225,186,.62);margin-top:20px;letter-spacing:.02em}
+.cover .disc{font-size:12.5px;color:rgba(244,225,186,.62);margin-top:16px;letter-spacing:.02em}
 .cover .act{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center}
+.cover .act-main{margin-bottom:8px}
 .cover .go{
-  font-size:17px;
-  padding:13px 32px;
+  font-size:18px;
+  padding:15px 28px;
+  width:min(100%,320px);
   margin-top:0;
   background:linear-gradient(180deg,#f5dca0 0%,#d9b263 100%);
   color:#2b070e;
@@ -283,6 +285,11 @@ main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
   transition:transform .15s,filter .15s;
 }
 .cover .go:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.cover .btn-sub{font-size:13px;color:rgba(244,225,186,.82);margin:6px 0 14px;letter-spacing:.04em}
+.cover .dex-wrap{text-align:left;margin-top:18px;padding:16px;border-radius:8px;background:var(--paper);color:var(--ink);border:1px solid rgba(232,202,140,.4)}
+.cover .dex-wrap .dex{margin-top:0;padding-top:0;border-top:0}
+.skip-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 0;padding:10px 12px;border-radius:6px;background:var(--chip);border:1px dashed var(--line);font-size:13.5px;color:var(--soft)}
+.skip-bar .ghost{min-height:36px;padding:6px 12px;font-size:13.5px}
 .cover .ghost{
   margin-left:0;
   border:1px solid rgba(232,202,140,.48);
@@ -914,9 +921,10 @@ function cards(){try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){
 // 讀取並保留進站 UTM 來源參數（不傳送任何個人資料）
 try{const u=new URLSearchParams(location.search).get('utm_source');if(u)sessionStorage.setItem('mns_utm',u.slice(0,32))}catch(e){}
 
+// v3.2 壓短序章（保留推甄備取焦慮與核心分流，約減少一半序章頁數）
 const seqOf=st=>{const ev=st.ev||[],y1=st.v3y1||[],y2=st.v3y2||[],pre=st.v3pre||[];
- const pro=st.g.recOK?[]:['P3','P4','P5',...(ev[0]?[ev[0]]:[]),'P6',...(st.g.skipExam?[]:['P7','P8'])];
- return['P0','P1','P2'].concat(st.route==='rec'?['R1','R2','R3']:[],pro,['G1','G2','G3',...(y1[0]?[y1[0]]:[]),'G4',...(y1[1]?[y1[1]]:(ev[1]?[ev[1]]:[])),'G5','G6','G7','M1','M2','B1','M3',...(y2[0]?[y2[0]]:[]),...(st.g.warn?['W1']:[]),'X1','M4',...(y2[1]?[y2[1]]:[]),'M5',...(pre[0]?[pre[0]]:[]),'M6','X2'])};
+ const pro=st.g.recOK?[]:['P4',...(st.g.skipExam?[]:['P7','P8'])];
+ return['P0','P2'].concat(st.route==='rec'?['R1','R3']:[],pro,['G1','G2','G3',...(y1[0]?[y1[0]]:[]),'G4',...(y1[1]?[y1[1]]:(ev[1]?[ev[1]]:[])),'G5','G6','G7','M1','M2','B1','M3',...(y2[0]?[y2[0]]:[]),...(st.g.warn?['W1']:[]),'X1','M4',...(y2[1]?[y2[1]]:[]),'M5',...(pre[0]?[pre[0]]:[]),'M6','X2'])};
 const seq=()=>seqOf(G);
 const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st},G.g);
 const clamp=v=>Math.max(0,Math.min(100,v));
@@ -973,12 +981,51 @@ const CH_ART={
   '碩二下':['CHAPTER IV','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 10L18 22l30 12 30-12L48 10z"/><path d="M29 27v11c0 4 9 7 19 7s19-3 19-7V27"/><path d="M74 24v15" stroke="var(--seal)" stroke-width="1.8"/><circle cx="74" cy="41" r="2.6" fill="var(--seal)" stroke="none"/></svg>']
 };
 
+// 共用圖鑑 HTML 產生器（沿用既有 localStorage 收藏，不清除任何玩家紀錄）
+function buildDex(curCd){
+  const got=cards();
+  let ends=[];try{ends=(JSON.parse(localStorage.getItem(EKEY))||[]).filter(k=>ENDS[k])}catch(e){}
+  let unis=[];try{unis=(JSON.parse(localStorage.getItem(UKEY))||[]).filter(k=>UNIS[k])}catch(e){}
+  const html=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===curCd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<button type="button" data-ek="${k}" class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</button>`).join('')}</div><div class="ends">${Object.keys(UNIS).map(k=>`<button type="button" data-uk="${k}" class="${unis.includes(k)?'on':''}">${unis.includes(k)?UNIS[k].short:'？？？大學'}</button>`).join('')}</div><div class="hint-box" id="ehint" hidden></div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}，學校 <b>${unis.length}</b> / 4${(ends.length<Object.keys(ENDS).length||unis.length<4)?'（點「？？？」可看解鎖線索）':''}</p></div>`;
+  return{html,got,ends,unis};
+}
+function bindDexHints(root){
+  root.querySelectorAll('.ends button:not(.on)').forEach(b=>b.onclick=()=>{
+    const box=root.querySelector('#ehint');if(!box)return;box.hidden=false;
+    if(b.dataset.uk)box.textContent='錄取線索：'+(UNIS[b.dataset.uk]?.hint||'試試看不同的序章準備方式！');
+    else box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！');
+  });
+}
+// 跳過序章、直接入學（給予與正常玩完序章中位數相當的數值，不懲罰跳過玩家）
+function startSkipPrologue(field){
+  track('skip-prologue');
+  if(!G||G.phase==='cover')G=fresh();
+  if(!G.lot)drawLot();
+  G.field=field||'stem';
+  G.g.thesis=pickThesis(G.field,'');
+  G.g.skipPre=1;
+  G.g.uni=G.lot==='best'?'top':G.lot==='bad'?'tech':'mid';
+  G.g.uniApplied=1;
+  // 與正常玩完序章入學中位數相當（研究 48、精神 65、存款 50）
+  G.st={prog:48,mind:65,money:50};
+  const u=UNIS[G.g.uni];
+  if(u&&u.init){
+    if(u.init.mind)G.st.mind=clamp(G.st.mind+u.init.mind);
+    if(u.init.money)G.st.money=clamp(G.st.money+u.init.money);
+    if(u.init.prof)G.tr.prof=clamp(G.tr.prof+u.init.prof);
+  }
+  const gi=seq().indexOf('G1');G.i=gi>=0?gi:0;G.pick=null;G.tapN=0;G.phase='scene';
+  save();render();window.scrollTo({top:0});
+}
+
 function cover(){
   $('top').hidden=true;
   paper.classList.remove('tap-next');paper.onclick=null;
   paper.classList.add('is-cover');
   document.body.classList.add('cover-mode');
   const had=load();
+  const dexData=buildDex('');
+  const totalGot=dexData.got.length+dexData.ends.length+dexData.unis.length;
   paper.innerHTML=`<div class="cover">
   <div class="cover-frame" aria-hidden="true"></div>
   <svg class="crest" viewBox="0 0 68 24" aria-hidden="true"><path d="M2 12h22M44 12h22M34 4l6 8-6 8-6-8z" fill="none" stroke="#e6cb95" stroke-width="1.5"/></svg>
@@ -986,14 +1033,20 @@ function cover(){
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
   <div class="rule" aria-hidden="true"></div>
-  <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd><dt>完成時間</dt><dd>大約 5 分鐘</dd></dl>
+  <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd></dl>
   <div class="seal-big">命運<br>核可</div>
+  <div class="act act-main"><button class="go" id="start">開始研究生人生（約 5 分鐘）</button></div>
+  <div class="btn-sub">免下載・每個選擇都會被教授記住</div>
+  <div class="act">${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume" type="button">繼續上次的進度</button>':''}<button class="ghost" id="cover-skip" type="button">跳過序章，直接入學</button><button class="ghost" id="cover-dex" type="button">我的圖鑑${totalGot?`（${dexData.got.length}/8）`:''}</button></div>
+  <div id="cover-fast" hidden style="margin-top:14px"><p class="sub" style="margin-bottom:10px">選擇領域，直接從碩一上開學：</p><div class="act"><button class="ghost" data-f="stem" type="button">理工</button><button class="ghost" data-f="biz" type="button">商管</button><button class="ghost" data-f="hum" type="button">人文社科</button></div></div>
+  <div class="dex-wrap" id="cover-dex-box" hidden>${dexData.html}</div>
   <div class="how">每一頁選一個選項，會影響 <b>考研準備／研究進度</b>（決定錄取學校與能否畢業）、<b>精神值</b>（過低會效率打折、歸零會病倒）、<b>存款</b>（見底會被迫接家教）；進研究所後還會出現 <b>教授信任</b> 與 <b>同學人脈</b>。<br>看到紅色<b>「命運」</b>印章，代表有些事不管你怎麼選都會發生。</div>
-  <div class="act"><button class="go" id="start">開始寫論文</button>${had&&had.phase!=='cover'&&had.phase!=='end'?'<button class="ghost" id="resume">繼續上次的進度</button>':''}</div>
-  <div class="btn-sub">（會先從命運抽籤與推甄／考研開始）</div>
   <p class="disc">從大四一路到口試。本作取材自真實經驗，人物、對白與部分情節為虛構。</p></div>`;
   $('start').onclick=()=>{track('start');G=fresh();G.phase='lot';save();render()};
   const r=$('resume');if(r)r.onclick=()=>{G=had;render()};
+  $('cover-skip').onclick=()=>{const box=$('cover-fast');box.hidden=!box.hidden;if(!box.hidden)$('cover-dex-box').hidden=true};
+  paper.querySelectorAll('#cover-fast [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
+  $('cover-dex').onclick=()=>{const box=$('cover-dex-box');box.hidden=!box.hidden;if(!box.hidden){$('cover-fast').hidden=true;bindDexHints(box);box.scrollIntoView({behavior:'smooth',block:'nearest'})}};
 }
 
 // 依領域隨機抽選寫實又自嘲的論文題目（避免抽到同一個）
@@ -1045,16 +1098,14 @@ function scene(){
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
   const wCls=SYNC_IDS.has(id)?'world sync':'world aside';
   let h=`${chBanner}<div class="${wCls}">${s.w}</div>${uniPill}<div class="no">${curCh}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
-  // 推甄放榜（R3）：模擬教務系統刷備取榜單互動
-  if(id==='R3'&&G.tapN<4){
+  // 推甄放榜（R3）：模擬教務系統刷備取榜單互動（v3.2 精簡為 2 步保留焦慮感）
+  if(id==='R3'&&G.tapN<2){
     const steps=[
-      ['目前備取遞補進度：備取 8（你的號碼：備取 12）','重新整理榜單'],
-      ['目前備取遞補進度：備取 9……（心臟開始加速）','再重新整理一次'],
-      ['目前備取遞補進度：備取 10……（只差兩個名額了）','重新整理！'],
+      ['目前備取遞補進度：備取 10（你的號碼：備取 12，只差兩個名額）','重新整理榜單'],
       ['目前備取遞補進度：備取 11……（下一個就是你了）','最後一次重新整理']
     ];
     const[pg,lbl]=steps[G.tapN];
-    h+=`<div class="txt"><p>推甄放榜了，你是備取 12。你打開教務系統，盯著遞補名單。</p></div><div class="tap"><div class="pg">${pg}</div><div class="ln"><i style="width:${(G.tapN+1)/4*100}%"></i></div><button class="go" id="tapb">${lbl}</button></div>`;
+    h+=`<div class="txt"><p>推甄放榜了，你是備取 12。你打開教務系統，盯著遞補名單。</p></div><div class="tap"><div class="pg">${pg}</div><div class="ln"><i style="width:${(G.tapN+1)/2*100}%"></i></div><button class="go" id="tapb">${lbl}</button></div>`;
     paper.innerHTML=G.tapN===0?`<div class="page-in">${h}</div>`:h;
     $('tapb').onclick=()=>{G.tapN++;save();scene()};
     return;
@@ -1085,6 +1136,7 @@ function scene(){
   if(G.pick===null){
     paper.classList.remove('tap-next');paper.onclick=null;
     h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small></button>`).join('')}</div>`;
+    if(id==='P0')h+=`<div class="skip-bar"><span>想直接體驗碩士班生活？</span><button class="ghost" id="p0-skip" type="button">跳過序章，直接入學</button></div><div id="p0-fast" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><button class="ghost" data-f="stem" type="button">理工直接入學</button><button class="ghost" data-f="biz" type="button">商管直接入學</button><button class="ghost" data-f="hum" type="button">人文社科直接入學</button></div>`;
   }else{
     paper.classList.add('tap-next');
     const c=s.c(g)[G.pick.k];
@@ -1104,6 +1156,8 @@ function scene(){
     document.body.appendChild(ov);setTimeout(()=>ov.remove(),3300);
   }
   const rr=$('reroll');if(rr)rr.onclick=e=>{e.stopPropagation();G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
+  const p0s=$('p0-skip');if(p0s)p0s.onclick=()=>{const pf=$('p0-fast');pf.hidden=!pf.hidden};
+  paper.querySelectorAll('#p0-fast [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
   const n=$('next');if(n)n.onclick=e=>{e.stopPropagation();advance()};
   if(G.pick!==null){
@@ -1275,7 +1329,7 @@ function ending(){
   const uniKey=ek==='work'?'':(G.g.uni||(G.g.safe?'safe':'mid'));
   let unis=[];try{unis=(JSON.parse(localStorage.getItem(UKEY))||[]).filter(k=>UNIS[k])}catch(e){}
   if(uniKey&&!unis.includes(uniKey)){unis.push(uniKey);try{localStorage.setItem(UKEY,JSON.stringify(unis))}catch(e){}}
-  const dex=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===cd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<button type="button" data-ek="${k}" class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</button>`).join('')}</div><div class="ends">${Object.keys(UNIS).map(k=>`<button type="button" data-uk="${k}" class="${unis.includes(k)?'on':''}">${unis.includes(k)?UNIS[k].short:'？？？大學'}</button>`).join('')}</div><div class="hint-box" id="ehint" hidden></div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}，學校 <b>${unis.length}</b> / 4${(ends.length<Object.keys(ENDS).length||unis.length<4)?'（點「？？？」可看解鎖線索）':''}</p></div>`;
+  const dexObj=buildDex(cd),dex=dexObj.html;
   $('chap').textContent=E.no.split('：')[0];
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
@@ -1351,9 +1405,10 @@ function ending(){
   const lockedUni=Object.keys(UNIS).find(k=>!unis.includes(k));
   const goalTip=lockedEnd?`<div class="goal-tip"><b>下一輪推薦目標：</b>解鎖隱藏／未知結局（提示：${END_HINTS[lockedEnd]}）</div>`
     :lockedUni?`<div class="goal-tip"><b>下一輪推薦目標：</b>挑戰錄取「${UNIS[lockedUni].short}」（提示：${UNIS[lockedUni].hint}）</div>`:'';
-  // 分享文案（結局＋人格卡＋最有梗數值＋挑戰句＋UTM 連結）
+  // 分享文案與 v3.2 複製挑戰文（人格型名＋結局名＋utm_source=share）
   const funStat=G.st.mind<=25?`精神值只剩 ${G.st.mind}`:G.st.money>=75?`存款竟然還剩 ${G.st.money}`:G.tr.peer>=90?`同學人脈高達 ${G.tr.peer}`:`研究進度停在 ${G.st.prog}`;
   const shareUrl='https://steve120888.github.io/master-not-smooth/?utm_source=share';
+  const challengeText=`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
@@ -1366,18 +1421,15 @@ function ending(){
   ${cmpHtml}
   <div class="card"><div class="seal-big">命運<br>鑑定</div><div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="imgbox" id="imgbox"></div>
-  <div class="row"><button class="go" id="copy">分享結果</button><button class="ghost" id="savecard">存成人格卡圖片</button><button class="ghost" id="again">再玩一次</button><span class="toast" id="toast"></span></div>
+  <div class="row"><button class="go" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="copy" type="button">分享</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div>
   ${goalTip}
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
   ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
-  paper.querySelectorAll('.ends button:not(.on)').forEach(b=>b.onclick=()=>{
-    const box=$('ehint');box.hidden=false;
-    if(b.dataset.uk)box.textContent='錄取線索：'+(UNIS[b.dataset.uk]?.hint||'試試看不同的序章準備方式！');
-    else box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！');
-  });
+  bindDexHints(paper);
+  $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
   $('copy').onclick=()=>{track('share');
-    const doCopy=()=>copyText(share,()=>$('toast').textContent='已複製到剪貼簿，可以貼到限動或 Threads 了。',()=>$('toast').textContent=share);
+    const doCopy=()=>copyText(share,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=share);
     if(navigator.share&&matchMedia('(pointer:coarse)').matches){
       navigator.share({title:'我的碩士不可能這麼順利',text:share.replace('\n'+shareUrl,''),url:shareUrl}).catch(err=>{if(!err||err.name!=='AbortError')doCopy()});
     }else doCopy()};
@@ -1553,23 +1605,15 @@ function lotPage(){
     <div class="act"><button class="go" id="draw">抽籤</button></div></div>`;
     $('draw').onclick=()=>{if(typeof BGM!=='undefined'&&BGM.shake)BGM.shake();drawLot();save();lotPage()};return;
   }
-  const L=LOTS[G.lot],canSkip=cards().length>0;
+  const L=LOTS[G.lot];
   paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
-  <p class="sub">「${L.poem}」</p><div class="how">${L.d}</div>
-  <div class="act"><button class="go" id="go1">收下這支籤，開始</button>${canSkip?'<button class="ghost" id="skippre" type="button">直接入學（跳過序章）</button>':''}</div>
-  <div id="fastfield" hidden style="margin-top:16px"><p class="sub" style="margin-bottom:10px">二周目快速入學：選一個領域直接從碩一上開始</p><div class="act"><button class="ghost" data-f="stem" type="button">理工</button><button class="ghost" data-f="biz" type="button">商管</button><button class="ghost" data-f="hum" type="button">人文社科</button></div></div></div>`;
+  <p class="sub">「${L.poem}」</p><div class="how" style="margin:0 auto 18px">${L.d}</div>
+  <div class="act"><button class="go" id="go1">收下這支籤，開始</button><button class="ghost" id="skippre" type="button">跳過序章，直接入學</button></div>
+  <div id="fastfield" hidden style="margin-top:16px"><p class="sub" style="margin-bottom:10px">選擇領域，直接從碩一上開學：</p><div class="act"><button class="ghost" data-f="stem" type="button">理工</button><button class="ghost" data-f="biz" type="button">商管</button><button class="ghost" data-f="hum" type="button">人文社科</button></div></div></div>`;
   $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0})};
   const sk=$('skippre');
   if(sk)sk.onclick=()=>{$('fastfield').hidden=false;sk.hidden=true};
-  paper.querySelectorAll('#fastfield [data-f]').forEach(b=>b.onclick=()=>{
-    track('skip-prologue');
-    G.field=b.dataset.f;G.g.thesis=pickThesis(G.field,'');G.g.skipPre=1;
-    G.g.uni=G.lot==='best'?'top':G.lot==='bad'?'tech':'mid';
-    G.g.uniApplied=1;
-    G.st.prog=G.g.uni==='top'?42:G.g.uni==='mid'?36:34;
-    const gi=seq().indexOf('G1');G.i=gi>=0?gi:0;G.phase='scene';
-    save();render();window.scrollTo({top:0});
-  });
+  paper.querySelectorAll('#fastfield [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
 }
 function render(){
   if(G.phase==='lot')return lotPage();
