@@ -1355,24 +1355,24 @@ function drawPixelScene(cv,key,mind){
   const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
   // 背景牆與地板
   if(key==='lib'){
+    // 圖書館：主角在左側桌旁(px=11)，書架移至右側避開主角頭部，中央書桌與檯燈完整露出
     r(0,0,64,26,'#241d2e');r(0,19,64,7,'#3d2b24');
-    // 書架與彩色書脊
-    r(3,3,18,16,'#4f3526');r(4,4,16,14,'#2b1d17');
+    // 窗外夜空（左中上方）
+    r(22,2,16,9,'#162238');r(23,3,14,7,'#1e3050');r(25,5,1,1,'#f6e59c');r(31,4,1,1,'#f6e59c');r(34,6,2,2,'#fbe8a6');
+    // 右側書架與彩色書脊（不穿過主角頭）
+    r(44,3,17,16,'#4f3526');r(45,4,15,14,'#2b1d17');
     const cols=['#c94c4c','#e6b85c','#588da8','#6fa373','#c77d58'];
-    for(let row=0;row<3;row++)for(let b=0;b<7;b++)r(5+b*2,5+row*4,1,3,cols[(b+row)%cols.length]);
-    // 窗外夜空與星點
-    r(45,3,15,10,'#162238');r(46,4,13,8,'#1e3050');r(48,6,1,1,'#f6e59c');r(54,5,1,1,'#f6e59c');r(56,8,2,2,'#fbe8a6');
-    // 書桌與暖黃檯燈
-    r(22,16,28,3,'#6b4832');r(24,19,2,5,'#4f3526');r(46,19,2,5,'#4f3526');
-    r(42,11,2,5,'#b89b6a');r(40,10,6,2,'#f2c96b');r(39,12,8,4,'rgba(242,201,107,0.18)');
+    for(let row=0;row<3;row++)for(let b=0;b<7;b++)r(46+b*2,5+row*4,1,3,cols[(b+row)%cols.length]);
+    // 中央書桌與暖黃檯燈
+    r(20,16,22,3,'#6b4832');r(22,19,2,5,'#4f3526');r(38,19,2,5,'#4f3526');
+    r(35,11,2,5,'#b89b6a');r(33,10,6,2,'#f2c96b');r(33,12,6,3,'rgba(242,201,107,0.16)');
   }else if(key==='class'){
+    // 教室：主角在左側(px=10)，黑板與粉筆線在 x=20..50，絕不穿過主角頭髮
     r(0,0,64,26,'#2b3336');r(0,19,64,7,'#473c33');
-    // 墨綠黑板與粉筆字
-    r(8,3,40,12,'#5e432c');r(9,4,38,10,'#1f4d3a');
-    r(12,7,14,1,'#e8efe9');r(12,9,22,1,'#cfe3d5');r(12,11,9,1,'#f2d16b');
-    // 窗戶與講桌
-    r(51,4,10,11,'#6ba3be');r(55,4,1,11,'#d9d2c5');r(51,9,10,1,'#d9d2c5');
-    r(22,16,20,3,'#7a573a');r(24,19,2,5,'#5c402a');r(38,19,2,5,'#5c402a');
+    r(19,3,32,11,'#5e432c');r(20,4,30,9,'#1f4d3a');
+    r(23,6,12,1,'#e8efe9');r(23,8,18,1,'#cfe3d5');r(23,10,9,1,'#f2d16b');
+    r(53,4,9,10,'#6ba3be');r(57,4,1,10,'#d9d2c5');r(53,9,9,1,'#d9d2c5');
+    r(22,16,24,3,'#7a573a');r(24,19,2,5,'#5c402a');r(42,19,2,5,'#5c402a');
   }else if(key==='dorm'){
     r(0,0,64,26,'#1f2033');r(0,19,64,7,'#332c3d');
     // 上下舖床架
@@ -1385,73 +1385,72 @@ function drawPixelScene(cv,key,mind){
     r(26,16,24,3,'#5c4338');r(28,19,2,5,'#423028');r(46,19,2,5,'#423028');
     r(39,13,6,3,'#90caf9');r(38,16,8,1,'#cfd8dc');
   }else if(key==='lab'){
+    // 研究室：冷氣高懸左上，白板在 x=22..44 避開主角(px=11)，雙螢幕書桌完整露出
     r(0,0,64,26,'#1c222b');r(0,19,64,7,'#2c303a');
-    // 冷氣機與白板
-    r(4,2,16,4,'#dce2e8');r(6,5,12,1,'#8f9aa6');
-    r(24,3,20,10,'#e8e6df');r(26,5,12,1,'#c94c4c');r(26,7,15,1,'#3b7dd8');r(26,9,10,1,'#333');
-    // 雙螢幕電腦、咖啡與論文堆
-    r(20,16,32,3,'#594a42');r(22,19,2,5,'#3d332d');r(48,19,2,5,'#3d332d');
-    r(36,11,7,4,'#263238');r(37,12,5,2,'#64ffda');r(44,11,7,4,'#263238');r(45,12,5,2,'#ffd54f');
-    r(22,13,4,3,'#f5f0e6');r(22,14,4,1,'#d9231a');r(49,14,2,2,'#d7ccc8');
+    r(4,2,14,3,'#dce2e8');r(6,4,10,1,'#8f9aa6');
+    r(22,3,22,9,'#e8e6df');r(24,5,11,1,'#c94c4c');r(24,7,14,1,'#3b7dd8');r(24,9,9,1,'#333');
+    r(21,16,35,3,'#594a42');r(23,19,2,5,'#3d332d');r(52,19,2,5,'#3d332d');
+    r(35,11,7,4,'#263238');r(36,12,5,2,'#64ffda');r(44,11,7,4,'#263238');r(45,12,5,2,'#ffd54f');
+    r(23,13,4,3,'#f5f0e6');r(23,14,4,1,'#d9231a');r(52,14,2,2,'#d7ccc8');
   }else if(key==='oral'){
+    // 口試現場：主角在左側講台(px=8)，投影布幕與紅柱圖表在 x=18..38 遠離主角頭頂
     r(0,0,64,26,'#231f29');r(0,19,64,7,'#3d2e2a');
-    // 投影布幕＋柱狀圖
-    r(10,2,30,12,'#f4f1ea');r(14,11,3,2,'#588da8');r(19,9,3,4,'#588da8');r(24,6,3,7,'#d9231a');r(29,8,3,5,'#e6b85c');
-    // 三位口試委員（補齊頭髮、五官與西裝領口，與主角風格一致）
+    r(18,2,20,11,'#f4f1ea');r(20,10,3,2,'#588da8');r(24,8,3,4,'#588da8');r(28,5,3,7,'#d9231a');r(32,7,3,5,'#e6b85c');
+    // 三位口試委員（完整五官與西裝白領）
     r(39,17,23,3,'#5c3a2e');
     const hairs=['#2f2928','#6d6a68','#3d2f24'];
     [41,48,55].forEach((wx,idx)=>{
-      r(wx,8,4,2,hairs[idx]); // 頭髮
-      r(wx,10,4,4,'#e8c5a5'); // 臉
-      r(wx+1,11,1,1,'#1b1817');r(wx+3,11,1,1,'#1b1817'); // 雙眼
-      if(idx===1)r(wx+2,11,1,1,'#555'); // 中間委員眼鏡橋
-      r(wx+1,13,2,1,'#8c5555'); // 嚴肅嘴線
-      r(wx-1,14,6,3,'#263238');r(wx+1,14,2,1,'#f2eee6'); // 西裝與白領
+      r(wx,8,4,2,hairs[idx]);
+      r(wx,10,4,4,'#e8c5a5');
+      r(wx+1,11,1,1,'#1b1817');r(wx+3,11,1,1,'#1b1817');
+      if(idx===1)r(wx+2,11,1,1,'#555');
+      r(wx+1,13,2,1,'#8c5555');
+      r(wx-1,14,6,3,'#263238');r(wx+1,14,2,1,'#f2eee6');
     });
-    // 講台
-    r(18,16,12,3,'#6b4832');r(20,19,8,5,'#4f3526');
+    // 講台置於主角身前右側
+    r(14,16,9,3,'#6b4832');r(15,19,7,5,'#4f3526');
   }else if(key==='stirfry'){
     // 熱炒店包廂：吊燈上移縮小光暈避開人物頭部，主角移至桌左側，圓桌中央菜盤與啤酒杯完整露出
     r(0,0,64,26,'#3a1919');r(0,19,64,7,'#4e2a20');
-    // 吊燈（光暈收斂於 y=4..5，不疊到人物頭頂）與左右紅燈籠
     r(33,0,2,2,'#222');r(30,2,8,2,'#f5c96b');r(31,4,6,2,'rgba(245,201,107,0.22)');
     r(4,3,4,5,'#d9231a');r(5,4,2,3,'#ff6b57');r(56,3,4,5,'#d9231a');r(57,4,2,3,'#ff6b57');
-    // 桌後教授與桌右同門（圍坐圓桌，留出桌中央視線）
     [[32,'#4d4946','#588da8'],[50,'#261c19','#6fa373']].forEach(([gx,hc,sc])=>{
       r(gx,9,4,2,hc);r(gx,11,4,3,'#f2c9a0');r(gx+1,12,1,1,'#1b1817');r(gx+3,12,1,1,'#1b1817');r(gx-1,14,6,3,sc);
+      r(gx-1,19,6,4,'#3b221a'); // 椅座與下半身遮擋
     });
-    // 大圓桌置於中央偏右（x=21..48），菜盤與啤酒杯完整露出不被遮擋
     r(21,16,27,4,'#9e2a2b');r(22,17,25,2,'#c43b3b');r(32,20,5,4,'#4a2318');
-    r(24,15,5,2,'#f5f0e6');r(25,15,3,1,'#6ab04c'); // 青菜盤
-    r(31,15,6,2,'#f5f0e6');r(32,15,4,1,'#e67e22'); // 主菜熱炒盤
-    r(39,15,5,2,'#f5f0e6');r(40,15,3,1,'#e74c3c'); // 辣炒盤
-    r(22,13,2,3,'#f6d365');r(22,13,2,1,'#fff'); // 啤酒杯＋泡沫
+    r(24,15,5,2,'#f5f0e6');r(25,15,3,1,'#6ab04c');
+    r(31,15,6,2,'#f5f0e6');r(32,15,4,1,'#e67e22');
+    r(39,15,5,2,'#f5f0e6');r(40,15,3,1,'#e74c3c');
+    r(22,13,2,3,'#f6d365');r(22,13,2,1,'#fff');
     r(45,13,2,3,'#f6d365');r(45,13,2,1,'#fff');
   }else if(key==='family'){
-    // 家中餐桌（寒假圍爐）：主角移至桌左側，中央餐桌紅色火鍋與正上方熱氣完整露出
+    // 家中餐桌（寒假圍爐）：家人補木椅背與落地椅腳不漂浮，主角入座桌左木椅，火鍋與熱氣完整露出
     r(0,0,64,26,'#3b2b26');r(0,19,64,7,'#593f32');
-    // 窗外夜色與月亮
-    r(49,3,12,9,'#162238');r(50,4,10,7,'#1d2f4d');r(56,5,2,2,'#fae28a');r(52,6,1,1,'#fff');
-    // 暖黃吊燈（高懸於火鍋上方，不疊人物）
+    r(50,3,11,8,'#162238');r(51,4,9,6,'#1d2f4d');r(56,5,2,2,'#fae28a');r(53,6,1,1,'#fff');
     r(32,0,2,2,'#444');r(29,2,8,2,'#f5d589');r(30,4,6,1,'rgba(245,213,137,0.22)');
-    // 圍坐桌右與桌後的家人
-    [[22,'#332926','#c96b59'],[44,'#4a4440','#547aa5']].forEach(([fx,hc,sc])=>{
-      r(fx,9,4,2,hc);r(fx,11,4,3,'#f2c9a0');r(fx+1,12,1,1,'#1b1817');r(fx+3,12,1,1,'#1b1817');r(fx-1,14,6,3,sc);
+    // 左側主角木椅背與椅腳（主角入座）
+    r(10,12,2,11,'#5c3d28');r(10,18,7,2,'#6e4a31');r(15,20,2,3,'#5c3d28');
+    // 桌後媽媽與桌右爸爸（附椅背、下半身與落地椅腳，不漂浮）
+    r(21,11,6,12,'#5c3d28'); // 桌後椅背
+    r(48,12,2,11,'#5c3d28');r(43,18,7,2,'#6e4a31');r(43,20,2,3,'#5c3d28'); // 桌右木椅
+    [[22,'#332926','#c96b59'],[43,'#4a4440','#547aa5']].forEach(([fx,hc,sc])=>{
+      r(fx,9,4,2,hc);r(fx,11,4,3,'#f2c9a0');r(fx+1,12,1,1,'#1b1817');r(fx+3,12,1,1,'#1b1817');r(fx-1,14,6,4,sc);
+      r(fx,18,4,3,'#2b303a');r(fx,21,1,2,'#1e222a');r(fx+3,21,1,2,'#1e222a'); // 坐姿下半身落地
     });
-    // 餐桌、中央大紅火鍋與鍋正上方置中熱氣
-    r(20,16,25,3,'#7a5438');r(22,19,2,5,'#593b25');r(41,19,2,5,'#593b25');
-    r(28,13,9,3,'#c0392b');r(29,13,7,1,'#f39c12');r(27,14,1,1,'#7f1d1d');r(37,14,1,1,'#7f1d1d'); // 火鍋＋雙耳
-    r(30,10,1,2,'rgba(255,255,255,0.78)');r(32,9,1,3,'rgba(255,255,255,0.82)');r(34,10,1,2,'rgba(255,255,255,0.75)'); // 鍋正上方置中冒煙
+    // 餐桌（前景遮住桌後人物下半身）、中央大紅火鍋與鍋正上方置中熱氣
+    r(18,16,26,3,'#7a5438');r(20,19,2,5,'#593b25');r(40,19,2,5,'#593b25');
+    r(27,13,9,3,'#c0392b');r(28,13,7,1,'#f39c12');r(26,14,1,1,'#7f1d1d');r(36,14,1,1,'#7f1d1d');
+    r(29,10,1,2,'rgba(255,255,255,0.78)');r(31,9,1,3,'rgba(255,255,255,0.82)');r(33,10,1,2,'rgba(255,255,255,0.75)');
   }else{
-    // 畢業典禮場景
+    // 畢業典禮場景：紅磚拱門橫樑上移至 y=2..4，與學士帽(y=8)留出清楚藍天縫隙不黏連
     r(0,0,64,17,mind>=30?'#5ea4d8':'#9c6b78');r(0,17,64,9,'#5a8a5e');
-    // 紅磚校門拱門與彩帶
-    r(10,6,8,13,'#8f3834');r(46,6,8,13,'#8f3834');r(10,5,44,3,'#a8443f');r(18,8,28,2,'#e8ca8c');
+    r(8,4,7,15,'#8f3834');r(49,4,7,15,'#8f3834');r(8,2,48,3,'#a8443f');r(15,5,34,1,'#e8ca8c');
     const cf=['#ffe14d','#ff7675','#74b9ff','#55efc4','#fdcb6e'];
-    for(let i=0;i<14;i++)r((i*5+3)%62,(i*3+2)%14,1,1,cf[i%cf.length]);
+    for(let i=0;i<14;i++)r((i*5+3)%62,(i*3+1)%12,1,1,cf[i%cf.length]);
   }
-  // 繪製主角像素小人（依精神值變化姿勢與表情：>=55 站直、20–54 微疲憊、<20 趴桌；熱炒店與家中餐桌主角移至桌左側避免擋住菜盤與火鍋）
-  const px=key==='grad'?30:key==='oral'?22:(key==='stirfry'||key==='family')?12:28;
+  // 繪製主角像素小人（lib/class/lab/stirfry/family/oral 皆置於桌側或講台側，不擋桌面與板書）
+  const px=key==='grad'?30:key==='oral'?8:key==='dorm'?28:key==='family'?13:key==='class'?10:11;
   if(mind<20&&key!=='grad'){
     // 趴在桌上＋暈眩符號
     r(px-1,13,5,3,'#f2c9a0');r(px-1,12,5,2,'#261c19'); // 頭趴桌
@@ -1460,16 +1459,17 @@ function drawPixelScene(cv,key,mind){
     r(px,9,2,1,'#ff8a84');r(px+3,8,2,1,'#ffd54f'); // 暈眩 zZ
   }else{
     const sl=mind<55&&key!=='grad'?1:0; // 中低精神微駝背
-    // 學位帽（畢業場景）或頭髮
-    if(key==='grad'){r(px-1,7,7,1,'#1c1c24');r(px,8,5,1,'#1c1c24');r(px+5,8,1,3,'#f5d589')}
-    else r(px,8+sl,5,2,'#261c19');
+    const pyOff=key==='family'?1:0; // 家中餐桌入座微降 1px
+    // 學位帽（畢業場景 y=8，與拱門橫樑 y=2..5 留出清楚間隙）或頭髮
+    if(key==='grad'){r(px-1,8,7,1,'#1c1c24');r(px,9,5,1,'#1c1c24');r(px+5,9,1,3,'#f5d589')}
+    else r(px,8+sl+pyOff,5,2,'#261c19');
     // 臉與眼睛表情（嘴巴畫在 y=12，與下巴 y=13 及領口分開，不連成吐舌頭）
-    r(px,10+sl,5,4,'#f2c9a0');
-    r(px+1,11+sl,1,1,'#1b1817');r(px+3,11+sl,1,1,'#1b1817');
-    if(sl){r(px+1,12+sl,1,1,'#8c7a96');r(px+3,12+sl,1,1,'#8c7a96');r(px+6,10,1,2,'#74b9ff')} // 黑眼圈＋汗珠
-    else r(px+2,12,1,1,'#8f3b3b'); // 清楚微笑，與下巴隔開一格
-    // 身體與腿（站直；畢業袍加白色襯衫領口再接金色領巾，與臉部完全分色）
-    r(px,14+sl,5,5-sl,key==='grad'?'#1f2430':'#4a6fa5');
+    r(px,10+sl+pyOff,5,4,'#f2c9a0');
+    r(px+1,11+sl+pyOff,1,1,'#1b1817');r(px+3,11+sl+pyOff,1,1,'#1b1817');
+    if(sl){r(px+1,12+sl+pyOff,1,1,'#8c7a96');r(px+3,12+sl+pyOff,1,1,'#8c7a96');r(px+6,10+pyOff,1,2,'#74b9ff')}
+    else r(px+2,12+pyOff,1,1,'#8f3b3b');
+    // 身體與腿（畢業袍加白色襯衫領口再接金色領巾，與臉部完全分色）
+    r(px,14+sl+pyOff,5,5-sl-pyOff,key==='grad'?'#1f2430':'#4a6fa5');
     if(key==='grad'){r(px+1,14,3,1,'#f5f0e6');r(px+2,15,1,3,'#e8b838')}
     r(px,19,2,4,'#2b303a');r(px+3,19,2,4,'#2b303a');
   }
@@ -1538,7 +1538,13 @@ function scene(){
   const uniPill=(id==='G1'&&uObj)?`<div class="uni-pill">入學：${uObj.n}（${uObj.trait}${G.g.uniDeltaText?`｜${G.g.uniDeltaText}`:''}）</div>`:'';
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
   const wCls=SYNC_IDS.has(id)?'world sync':'world aside';
-  const pxKey=sceneKeyFor(curCh,id),moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
+  // 若選中吃飯／聚餐類選項，結果畫面切換至熱炒店場景呼應情境
+  let pxKey=sceneKeyFor(curCh,id);
+  if(G.pick!==null){
+    const pickedOpt=s.c(g)[G.pick.k];
+    if(pickedOpt&&/吃飯|吃頓好的|聚餐|吃大餐|宵夜/.test(pickedOpt.t))pxKey='stirfry';
+  }
+  const moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
   const isShortPage=curCh.startsWith('序章');
   const pxStage=`<div class="px-stage${isShortPage?' px-tall':''}"><canvas class="px-cv" id="px-cv" width="64" height="26" aria-label="像素場景：${PX_META[pxKey]}"></canvas><span class="px-cap">${PX_META[pxKey]}・${moodLabel}</span></div>`;
   const evArt=eventIllust(id);
@@ -1589,9 +1595,9 @@ function scene(){
     const hN={prog:inGrad?'研究進度':'考研準備',mind:'精神',money:'存款',prof:'教授信任',peer:'人脈',fam:'家人信任'};
     const fxHint=(c,k)=>{
       const ov=BAL[bkey+'-'+k]||{},fx=ov.fx||c.fx||{},tr=ov.tr||c.tr||{},parts=[];
-      // 只顯示影響方向（↑／↓），不揭露精確數字，保留劇本代入感與探索空間
-      for(const[a,v]of Object.entries(fx))if(v)parts.push(`${hN[a]||a} ${v>0?'↑':'↓'}`);
-      for(const[a,v]of Object.entries(tr))if(v)parts.push(`${hN[a]||a} ${v>0?'↑':'↓'}`);
+      // 只顯示影響方向（↑／↓），已達 100 滿格者標示已滿而非繼續上漲
+      for(const[a,v]of Object.entries(fx))if(v)parts.push(v>0&&G.st[a]>=100?`${hN[a]||a} 已滿`:`${hN[a]||a} ${v>0?'↑':'↓'}`);
+      for(const[a,v]of Object.entries(tr))if(v)parts.push(v>0&&G.tr[a]>=100?`${hN[a]||a} 已滿`:`${hN[a]||a} ${v>0?'↑':'↓'}`);
       if(ov.rest||c.walk||(c.set&&c.set.restBuff))parts.push('休息加成');
       return parts.length?`<span class="fx-hint">${parts.join('・')}</span>`:'';
     };
@@ -1601,7 +1607,7 @@ function scene(){
     paper.classList.add('tap-next');
     const c=s.c(g)[G.pick.k];
     const thBox=(id==='P0'&&G.g.thesis)?`<div class="thesis-bar"><div><small>系統先幫你擬了一個暫定論文題目</small><b>《${G.g.thesis}》</b></div><button class="reroll" id="reroll" type="button">🎲 換一個</button></div>`:'';
-    h+=`<div class="res" id="resbox"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[0]} ${d[1]>0?'+':''}${d[1]}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
+    h+=`<div class="res" id="resbox"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[1]===0?`${d[0]} 已滿`:`${d[0]} ${d[1]>0?'+':''}${d[1]}`}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
@@ -1611,7 +1617,7 @@ function scene(){
     G.g.glitchSeen=1;save();
     const fname=G.g.thesis?`${G.g.thesis.slice(0,12)}_final_v14.docx`:'碩士論文_final_v14.docx';
     const ov=document.createElement('div');ov.className='glitch-ov';ov.setAttribute('aria-hidden','true');
-    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… ${G.g.hasBackup==='cloud'?'偵測到雲端自動備份！':G.g.hasBackup==='manual'?'偵測到外接硬碟備份（上週）':'失敗'}<br><br>錯誤代碼：${G.g.hasBackup==='cloud'?'CLOUD_SYNC_SAVED_YOU':G.g.hasBackup==='manual'?'PARTIAL_BACKUP_FOUND':'UNSAVED_3_MONTHS_AGO'}<div class="skip">（點擊任意處繼續）</div></div>`;
+    ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… ${G.g.hasBackup==='cloud'?'偵測到雲端自動備份！':G.g.hasBackup==='manual'?'偵測到外接硬碟備份（上週）':'失敗'}<br><br>錯誤代碼：${G.g.hasBackup==='cloud'?'CLOUD_SYNC_SAVED_YOU':G.g.hasBackup==='manual'?'PARTIAL_BACKUP_FOUND':'UNSAVED_3_MONTHS_AGO'}<div class="skip">（3 秒後自動重新啟動，或點擊任意處立即跳過）</div></div>`;
     const close=()=>{if(ov.classList.contains('bye'))return;advLock=Date.now()+380;ov.classList.add('bye');setTimeout(()=>ov.remove(),200)};
     ov.onclick=e=>{e.stopPropagation();e.preventDefault();close()};
     document.body.appendChild(ov);setTimeout(close,3300);
@@ -1645,10 +1651,11 @@ function choose(k){
   const bump=(o,a,v,n,w)=>{
     const b=o[a];
     if(b>=100&&v>0&&!w){
-      if(o===G.tr&&a==='peer'){const mb=G.st.mind;G.st.mind=clamp(mb+3);if(G.st.mind>mb)dl.push(['人脈爆棚・心態穩',G.st.mind-mb,0]);return}
-      if(o===G.tr&&a==='prof'){const pb=G.st.prog;G.st.prog=clamp(pb+2);if(G.st.prog>pb)dl.push(['教授超罩・進度',G.st.prog-pb,0]);return}
-      if(o===G.st&&a==='money'){const mb=G.st.mind;G.st.mind=clamp(mb+3);if(G.st.mind>mb)dl.push(['存款充裕・心情',G.st.mind-mb,0]);return}
-      if(o===G.st&&a==='mind'){const pb=G.st.prog;G.st.prog=clamp(pb+2);if(G.st.prog>pb)dl.push(['神清氣爽・進度',G.st.prog-pb,0]);return}
+      if(o===G.tr&&a==='peer'){const mb=G.st.mind;G.st.mind=clamp(mb+3);dl.push(G.st.mind>mb?['人脈爆棚・心態穩',G.st.mind-mb,0]:[n,0,0]);return}
+      if(o===G.tr&&a==='prof'){const pb=G.st.prog;G.st.prog=clamp(pb+2);dl.push(G.st.prog>pb?['教授超罩・進度',G.st.prog-pb,0]:[n,0,0]);return}
+      if(o===G.st&&a==='money'){const mb=G.st.mind;G.st.mind=clamp(mb+3);dl.push(G.st.mind>mb?['存款充裕・心情',G.st.mind-mb,0]:[n,0,0]);return}
+      if(o===G.st&&a==='mind'){const pb=G.st.prog;G.st.prog=clamp(pb+2);dl.push(G.st.prog>pb?['神清氣爽・進度',G.st.prog-pb,0]:[n,0,0]);return}
+      dl.push([n,0,0]);return;
     }
     o[a]=clamp(b+v);const d=o[a]-b;if(d)dl.push([n,d,w?1:0]);
   };
@@ -1762,8 +1769,9 @@ function explainEnd(ek,cd){
   else reasons.push(`研究進度達 ${G.st.prog}（≥70）且精神值維持在 ${G.st.mind}，穩穩通過口試。`);
 
   if(G.g.adminLater&&G.g.adminRec)reasons.push('口試後才補跑畢業行政門檻，差點因為一張證明延畢（精神 -10）。');
-  if(G.g.crash&&!G.g.hasBackup)reasons.push('電腦當機時沒有雲端備份，硬碟意外吃掉不少研究進度。');
-  else if(G.g.crash&&G.g.hasBackup)reasons.push('提早做了論文雲端備份，在凌晨兩點電腦當機時成功保住進度。');
+  if(G.g.crash&&!G.g.hasBackup)reasons.push('電腦當機時沒有備份，硬碟意外吃掉不少研究進度。');
+  else if(G.g.crash&&G.g.hasBackup==='cloud')reasons.push('提早買了雲端自動備份，在凌晨兩點電腦當機時保住絕大部分進度。');
+  else if(G.g.crash&&G.g.hasBackup==='manual')reasons.push('提早手動備份到外接硬碟，在凌晨兩點電腦當機時至少沒回到三個月前。');
   if(G.g.intern&&ek!=='quit')reasons.push('碩二同時兼顧實習，分走了部分寫論文的時間。');
   if(G.g.aiAll)reasons.push('第五章過度依賴 AI 產生幻覺文獻，增加了後段修改壓力。');
   else if(G.g.aiHonest||G.g.aiGrammarOnly)reasons.push('你誠實面對 AI 使用界線，口試時從容過關。');
