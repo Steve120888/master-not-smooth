@@ -1385,12 +1385,12 @@ function drawPixelScene(cv,key,mind){
     r(26,16,24,3,'#5c4338');r(28,19,2,5,'#423028');r(46,19,2,5,'#423028');
     r(39,13,6,3,'#90caf9');r(38,16,8,1,'#cfd8dc');
   }else if(key==='lab'){
-    // 研究室：冷氣高懸左上，白板在 x=22..44 避開主角(px=11)，雙螢幕書桌完整露出
-    r(0,0,64,26,'#1c222b');r(0,19,64,7,'#2c303a');
+    // 研究室：地板改偏暖深灰讓主角褲子清楚可見；白板上移至 y=2..9，螢幕下移至 y=12..15，絕不壓白板
+    r(0,0,64,26,'#1c222b');r(0,19,64,7,'#3c3634');
     r(4,2,14,3,'#dce2e8');r(6,4,10,1,'#8f9aa6');
-    r(22,3,22,9,'#e8e6df');r(24,5,11,1,'#c94c4c');r(24,7,14,1,'#3b7dd8');r(24,9,9,1,'#333');
+    r(22,2,22,8,'#e8e6df');r(24,4,11,1,'#c94c4c');r(24,6,14,1,'#3b7dd8');r(24,8,9,1,'#333');
     r(21,16,35,3,'#594a42');r(23,19,2,5,'#3d332d');r(52,19,2,5,'#3d332d');
-    r(35,11,7,4,'#263238');r(36,12,5,2,'#64ffda');r(44,11,7,4,'#263238');r(45,12,5,2,'#ffd54f');
+    r(35,12,7,4,'#263238');r(36,13,5,2,'#64ffda');r(44,12,7,4,'#263238');r(45,13,5,2,'#ffd54f');
     r(23,13,4,3,'#f5f0e6');r(23,14,4,1,'#d9231a');r(52,14,2,2,'#d7ccc8');
   }else if(key==='oral'){
     // 口試現場：主角在左側講台(px=8)，投影布幕與紅柱圖表在 x=18..38 遠離主角頭頂
@@ -1463,15 +1463,19 @@ function drawPixelScene(cv,key,mind){
     // 學位帽（畢業場景 y=8，與拱門橫樑 y=2..5 留出清楚間隙）或頭髮
     if(key==='grad'){r(px-1,8,7,1,'#1c1c24');r(px,9,5,1,'#1c1c24');r(px+5,9,1,3,'#f5d589')}
     else r(px,8+sl+pyOff,5,2,'#261c19');
-    // 臉與眼睛表情（嘴巴畫在 y=12，與下巴 y=13 及領口分開，不連成吐舌頭）
+    // 臉與眼睛表情（移除懸空頭側藍塊，保留黑眼圈表現疲憊）
     r(px,10+sl+pyOff,5,4,'#f2c9a0');
     r(px+1,11+sl+pyOff,1,1,'#1b1817');r(px+3,11+sl+pyOff,1,1,'#1b1817');
-    if(sl){r(px+1,12+sl+pyOff,1,1,'#8c7a96');r(px+3,12+sl+pyOff,1,1,'#8c7a96');r(px+6,10+pyOff,1,2,'#74b9ff')}
+    if(sl){r(px+1,12+sl+pyOff,1,1,'#8c7a96');r(px+3,12+sl+pyOff,1,1,'#8c7a96')}
     else r(px+2,12+pyOff,1,1,'#8f3b3b');
-    // 身體與腿（畢業袍加白色襯衫領口再接金色領巾，與臉部完全分色）
-    r(px,14+sl+pyOff,5,5-sl-pyOff,key==='grad'?'#1f2430':'#4a6fa5');
+    // 身體、雙臂與腿＋鞋（讓研究室與各場景站姿自然完整、不浮空）
+    const bodyCol=key==='grad'?'#1f2430':'#4a6fa5';
+    r(px,14+sl+pyOff,5,5-sl-pyOff,bodyCol);
+    r(px-1,14+sl+pyOff,1,4-sl,bodyCol);r(px+5,14+sl+pyOff,1,4-sl,bodyCol); // 雙臂
+    r(px-1,18+pyOff,1,1,'#f2c9a0');r(px+5,18+pyOff,1,1,'#f2c9a0'); // 雙手
     if(key==='grad'){r(px+1,14,3,1,'#f5f0e6');r(px+2,15,1,3,'#e8b838')}
-    r(px,19,2,4,'#2b303a');r(px+3,19,2,4,'#2b303a');
+    r(px,19,2,3,'#232833');r(px+3,19,2,3,'#232833'); // 褲管
+    r(px,22,2,1,'#141214');r(px+3,22,2,1,'#141214'); // 鞋子落地
   }
 }
 function eventIllust(id){
@@ -1529,7 +1533,19 @@ function scene(){
     save();
   }
   if(G.pick===null&&G.tapN===0)track('page-'+id);
-  const chOf=idx=>{const cid=q[idx];if(!cid||!S[cid])return'';if(/^V\d+$/.test(cid)){const m5=q.indexOf('M5'),m1=q.indexOf('M1'),g5=q.indexOf('G5');if(m5>=0&&idx>=m5)return'碩二下';if(m1>=0&&idx>=m1)return'碩二上';if(g5>=0&&idx>=g5)return'碩一下';return'碩一上';}return S[cid].ch;};
+  const chOf=idx=>{
+    const cid=q[idx];if(!cid||!S[cid])return'';
+    // 所有動態事件（V1–V30、L1–L12）一律依在序列中的實際位置對齊當下學期，確保頂欄、橫幅與節次標籤一致
+    if(/^[VL]\d+$/.test(cid)){
+      const g1=q.indexOf('G1'),g5=q.indexOf('G5'),m1=q.indexOf('M1'),m5=q.indexOf('M5');
+      if(m5>=0&&idx>=m5)return'碩二下';
+      if(m1>=0&&idx>=m1)return'碩二上';
+      if(g5>=0&&idx>=g5)return'碩一下';
+      if(g1>=0&&idx>=g1)return'碩一上';
+      return'序章';
+    }
+    return S[cid].ch;
+  };
   const curCh=chOf(G.i);
   $('chap').dataset.base=curCh;$('chap').textContent=curCh;bars(initChg);
   const chMain=curCh.split('・')[0],prevCh=G.i>0?chOf(G.i-1).split('・')[0]:'';
@@ -1544,7 +1560,7 @@ function scene(){
     const pickedOpt=s.c(g)[G.pick.k];
     if(pickedOpt&&/吃飯|吃頓好的|聚餐|吃大餐|宵夜/.test(pickedOpt.t))pxKey='stirfry';
   }
-  const moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
+  const moodLabel=G.st.mind>=75?'精神飽滿':G.st.mind>=45?'還撐得住':G.st.mind>=20?'有點疲憊':'快趴下了';
   const isShortPage=curCh.startsWith('序章');
   const pxStage=`<div class="px-stage${isShortPage?' px-tall':''}"><canvas class="px-cv" id="px-cv" width="64" height="26" aria-label="像素場景：${PX_META[pxKey]}"></canvas><span class="px-cap">${PX_META[pxKey]}・${moodLabel}</span></div>`;
   const evArt=eventIllust(id);
@@ -1559,7 +1575,7 @@ function scene(){
     h+=`<div class="txt"><p>推甄放榜了，你是備取 12。你打開教務系統，盯著遞補名單。</p></div><div class="tap"><div class="pg">${pg}</div><div class="ln"><i style="width:${(G.tapN+1)/2*100}%"></i></div><button class="go" id="tapb">${lbl}</button></div>`;
     paper.innerHTML=G.tapN===0?`<div class="page-in">${h}</div>`:h;
     drawPixelScene($('px-cv'),pxKey,G.st.mind);
-    $('tapb').onclick=()=>{G.tapN++;save();scene()};
+    $('tapb').onclick=()=>{G.tapN++;save();scene();window.scrollTo({top:0,behavior:'auto'})};
     return;
   }
   if(s.tap&&G.tapN<s.tap.length){
@@ -1568,7 +1584,7 @@ function scene(){
     h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${pct}%"></i></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button class="go" id="tapb" style="margin-top:0">翻下一頁</button><span style="font-size:13px;color:var(--soft)">${pgNote}</span></div></div>`;
     paper.innerHTML=h;
     drawPixelScene($('px-cv'),pxKey,G.st.mind);
-    $('tapb').onclick=()=>{G.tapN++;save();scene()};
+    $('tapb').onclick=()=>{G.tapN++;save();scene();window.scrollTo({top:0,behavior:'auto'})};
     return;
   }
   // 進頁延遲回收：上次裝病請假 / 拼湊進度 / 同門模擬口試
@@ -1624,7 +1640,7 @@ function scene(){
   }
   const tb=$('typing-b');
   if(tb)setTimeout(()=>{if(tb.isConnected)tb.innerHTML='<span>已讀（沒有回覆）</span>'},2200);
-  const rr=$('reroll');if(rr)rr.onclick=e=>{e.stopPropagation();G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene()};
+  const rr=$('reroll');if(rr)rr.onclick=e=>{e.stopPropagation();G.g.thesis=pickThesis(G.field,G.g.thesis);save();scene();window.scrollTo({top:0,behavior:'auto'})};
   const p0s=$('p0-skip');if(p0s)p0s.onclick=()=>{const pf=$('p0-fast');pf.hidden=!pf.hidden};
   paper.querySelectorAll('#p0-fast [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
   paper.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
@@ -1690,7 +1706,7 @@ function choose(k){
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(id==='P0'&&G.field&&!G.g.thesis)G.g.thesis=pickThesis(G.field,'');
   if(id==='R3'&&G.g.recIn&&!G.g.uni)G.g.uni=G.st.prog>=45?'top':G.st.prog>=28?'mid':'tech';
-  if(id==='B1'&&G.g.hasBackup)toastMsg='☁ 已開啟論文備份';
+  if(id==='B1'&&G.g.hasBackup)toastMsg=G.g.hasBackup==='cloud'?'☁ 已開啟雲端自動備份':'💾 已完成外接硬碟手動備份';
   if(c.walk){G.walks++;if(G.walks===3)toastMsg='🏅 校園中庭散步達 3 次'}
   // 高數值的「能者多勞」副作用（每輪最多各觸發一次）
   if(id==='M4'&&G.tr.peer>=85&&!G.g.peerTax){G.g.peerTax=1;bump(G.st,'mind',-5,'人脈太好・幫同學救火',1);r.push(A+'能者多勞|因為你人緣太好，同屆同學臨時拜託你幫忙修投影片，你又多熬了一晚。')}
@@ -1768,7 +1784,7 @@ function explainEnd(ek,cd){
   else if(ek==='work')reasons.push(`在重考與職涯交叉口，你選擇了不等命運、提早踏入職場。`);
   else reasons.push(`研究進度達 ${G.st.prog}（≥70）且精神值維持在 ${G.st.mind}，穩穩通過口試。`);
 
-  if(G.g.adminLater&&G.g.adminRec)reasons.push('口試後才補跑畢業行政門檻，差點因為一張證明延畢（精神 -10）。');
+  if(G.g.adminLater&&G.g.adminRec)reasons.push(ek==='late'?'口試後才補跑畢業行政門檻，又多耗掉不少心力（精神 -10）。':'口試後才補跑畢業行政門檻，差點因為一張證明延畢（精神 -10）。');
   if(G.g.crash&&!G.g.hasBackup)reasons.push('電腦當機時沒有備份，硬碟意外吃掉不少研究進度。');
   else if(G.g.crash&&G.g.hasBackup==='cloud')reasons.push('提早買了雲端自動備份，在凌晨兩點電腦當機時保住絕大部分進度。');
   else if(G.g.crash&&G.g.hasBackup==='manual')reasons.push('提早手動備份到外接硬碟，在凌晨兩點電腦當機時至少沒回到三個月前。');
@@ -1785,7 +1801,7 @@ function explainEnd(ek,cd){
   if(ek==='late'){
     const need=Math.max(1,70-G.st.prog);
     gap=`距離【準時畢業】只差研究進度 <b>+${need}</b>。`;
-    tip='下一輪建議：提前做雲端備份、善用休息加成，並在碩二優先顧好研究進度。';
+    tip=G.g.hasBackup==='cloud'?'下一輪建議：善用休息加成並優先顧好碩二研究進度，就能穩穩跨過 70 分門檻。':'下一輪建議：提前做好論文備份、善用休息加成，並在碩二優先顧好研究進度。';
   }else if(ek==='burn'){
     gap=`研究進度已達標，只要把精神值維持在 <b>30 以上</b>且病倒少於 2 次，就能拿下【準時畢業】。`;
     tip='下一輪建議：精神值掉到 20 以下時果斷散步或睡覺（不會扣進度，下次研究還有加成）。';
@@ -1878,7 +1894,7 @@ function ending(){
   if(G.g.confRejected)ps.push('那封寫著「缺乏新穎性」的研討會退稿信，你截圖存進了「勵志資料夾」。');
   if(G.g.jobPromise&&ek==='late')ps.push('看著延畢申請單，你忍不住私訊問實習主管：「那個位子……還留著嗎？」');
   if(G.walks>=3)ps.push(`這段時間你一共散步了 ${G.walks} 次。每一次，你都有好好回來。`);
-  if(G.g.adminLater&&G.g.adminRec&&!isPause)ps.unshift('口試剛過關隔天，系辦就來信催繳英文門檻與論文比對報告，你差點因為一張證明延畢，最後壓線補齊（精神 -10）。');
+  if(G.g.adminLater&&G.g.adminRec&&!isPause)ps.unshift(ek==='late'?'口試後才補跑英文門檻與論文比對報告，在延畢邊緣又多折騰了一輪（精神 -10）。':'口試剛過關隔天，系辦就來信催繳英文門檻與論文比對報告，你差點因為一張證明延畢，最後壓線補齊（精神 -10）。');
   if(ek==='rest'){ps.length=0;ps.push('休學那天，你把研究室的鑰匙交給系辦。助理說：「先放我這裡，等你回來。」')}
   if(!ps.length)ps.push('回頭看這一段路，每一個選擇都把你帶到了這裡。');
   ps.splice(3);
@@ -2194,6 +2210,7 @@ function lotPage(){
   paper.querySelectorAll('#fastfield [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
 }
 function render(){
+  if(G.phase!=='cover'){const go=document.querySelector('.guide-ov');if(go)go.remove()}
   if(G.phase==='lot')return lotPage();
   if(G.phase==='cover')return cover();
   paper.classList.remove('is-cover');
@@ -2208,10 +2225,11 @@ G=fresh();render();
   clearTimeout(armT);rb.classList.remove('arm');rb.textContent='重來';track('restart');G=fresh();save();render();window.scrollTo({top:0})};}
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.querySelector('.guide-ov,.glitch-ov'))return;
   const tag=(e.target&&e.target.tagName)||'';
   if(G.phase==='lot'&&(e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const b=$('draw')||$('go1');if(b){e.preventDefault();b.click()}return}
   if(G.phase!=='scene')return;
-  if(/^[1-4]$/.test(e.key)){const b=paper.querySelectorAll('.ch')[+e.key-1];if(b){e.preventDefault();b.click()}return}
+  if(G.pick===null&&/^[1-5]$/.test(e.key)){const b=paper.querySelector(`.ch[data-k="${+e.key-1}"]`);if(b){e.preventDefault();b.click()}return}
   if((e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const n=$('next')||$('tapb');if(n){e.preventDefault();n.click()}}
 });
 
