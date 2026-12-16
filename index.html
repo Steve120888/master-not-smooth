@@ -81,10 +81,11 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 </header>
 
 <style>
-main{padding:20px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,0px)))}
+main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,0px)))}
 .page-in{animation:page-in .22s ease-out}
 @keyframes page-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px 8px 8px 4px;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 0 rgba(0,0,0,.22),3px 3px 0 rgba(0,0,0,.12),0 20px 44px -18px rgba(0,0,0,.55);padding:clamp(22px,5vw,46px) clamp(20px,5vw,46px) clamp(24px,5vw,46px) clamp(26px,5.5vw,52px);position:relative}
+.paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px 8px 8px 4px;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 0 rgba(0,0,0,.22),3px 3px 0 rgba(0,0,0,.12),0 20px 44px -18px rgba(0,0,0,.55);padding:clamp(22px,5vw,46px) clamp(20px,5vw,46px) clamp(24px,5vw,46px) clamp(26px,5.5vw,52px);position:relative;scroll-margin-top:160px}
+.res,.card,.dex{scroll-margin-top:160px}
 .paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 24px);border-right:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
 /* 章節扉頁與鋼筆線稿插圖 */
 .ch-head{text-align:center;padding:4px 0 18px;margin-bottom:18px;border-bottom:1.5px double var(--line);position:relative}
@@ -1182,8 +1183,14 @@ function bars(chg){
     else if(inGrad&&G.st.prog<35){wb.hidden=false;wb.textContent='⚠ 研究進度落後（<35）：小心延畢或被教授約談，建議優先推進論文。'}
     else{wb.hidden=true;wb.textContent=''}
   }else{wb.hidden=true;wb.textContent=''}
-  $('count').textContent=`第 ${Math.min(G.i+1,q.length)} / ${q.length} 頁`;
-  $('progbar').style.width=(G.i/q.length*100)+'%';
+  // 預估總頁數（將尚未抽取的 y1/y2/pre 階段池先納入分母，避免分母中途變大導致進度條倒退）
+  const pend=(!G.v3y1||!G.v3y1.length?(G.ev&&G.ev[1]?1:2):0)+(!G.v3y2||!G.v3y2.length?2:0)+(!G.v3pre||!G.v3pre.length?1:0);
+  const estTotal=Math.max(q.length,q.length+pend);
+  const curStep=Math.min(G.i+1,estTotal);
+  const pct=Math.min(99,Math.max(G.g.maxPct||0,Math.round(G.i/estTotal*100)));
+  G.g.maxPct=pct;
+  $('count').textContent=`第 ${curStep} / ${estTotal} 頁`;
+  $('progbar').style.width=pct+'%';
 }
 const A='突發：';
 const para=a=>a.map(s=>{
@@ -1200,11 +1207,24 @@ const CH_ART={
   '碩二下':['CHAPTER IV','<svg class="ch-art" viewBox="0 0 96 54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 10L18 22l30 12 30-12L48 10z"/><path d="M29 27v11c0 4 9 7 19 7s19-3 19-7V27"/><path d="M74 24v15" stroke="var(--seal)" stroke-width="1.8"/><circle cx="74" cy="41" r="2.6" fill="var(--seal)" stroke="none"/></svg>']
 };
 
+// 依既有圖鑑紀錄靜默回溯補齊對應成就（避免圖鑑已解鎖但成就未亮起的不一致）
+function syncAchsFromDex(got,ends){
+  const list=achs();let changed=false;
+  const add=id=>{if(ACHS[id]&&!list.includes(id)){list.push(id);changed=true}};
+  if(ends.includes('late'))add('first_late');
+  if(ends.includes('ontime'))add('ontime_grad');
+  if(ends.includes('rare_prof'))add('rare_end');
+  if(ends.includes('quit')||ends.includes('rest'))add('dropout');
+  if(got.length>=Object.keys(CARDS).length&&ends.length>=Object.keys(ENDS).length)add('all_dex');
+  if(changed){try{localStorage.setItem(AKEY,JSON.stringify(list))}catch(e){}}
+  return list;
+}
 // 共用圖鑑 HTML 產生器（沿用既有 localStorage 收藏，並納入 12 個成就展示）
 function buildDex(curCd){
-  const got=cards(),gotAchs=achs();
+  const got=cards();
   let ends=[];try{ends=(JSON.parse(localStorage.getItem(EKEY))||[]).filter(k=>ENDS[k])}catch(e){}
   let unis=[];try{unis=(JSON.parse(localStorage.getItem(UKEY))||[]).filter(k=>UNIS[k])}catch(e){}
+  const gotAchs=syncAchsFromDex(got,ends);
   const achHtml=`<div class="ach-grid">${Object.entries(ACHS).map(([k,[nm]])=>`<button type="button" data-ak="${k}" class="${gotAchs.includes(k)?'on':''}">${gotAchs.includes(k)?'🏆 '+nm:'🔒 未解鎖'}</button>`).join('')}</div>`;
   const html=`<div class="dex"><h3>研究生圖鑑</h3><div class="dex-grid">${Object.keys(CARDS).map(k=>got.includes(k)?`<div class="dx on${k===curCd?' now':''}"><b>${k}</b>${CARDS[k][0]}</div>`:`<div class="dx"><b>？-？-？</b>尚未解鎖</div>`).join('')}</div><div class="ends">${Object.keys(ENDS).map(k=>`<button type="button" data-ek="${k}" class="${ends.includes(k)?'on':''}">${ends.includes(k)?ENDS[k].no.replace(/^.*：/,''):'？？？'}</button>`).join('')}</div><div class="ends">${Object.keys(UNIS).map(k=>`<button type="button" data-uk="${k}" class="${unis.includes(k)?'on':''}">${unis.includes(k)?UNIS[k].short:'？？？大學'}</button>`).join('')}</div>${achHtml}<div class="hint-box" id="ehint" hidden></div><p class="got">人格卡 <b>${got.length}</b> / 8，結局 <b>${ends.length}</b> / ${Object.keys(ENDS).length}，學校 <b>${unis.length}</b> / 4，成就 <b>${gotAchs.length}</b> / ${Object.keys(ACHS).length}${(ends.length<Object.keys(ENDS).length||unis.length<4||gotAchs.length<Object.keys(ACHS).length)?'（點「？？？」或「🔒」可看解鎖條件）':''}</p></div>`;
   return{html,got,ends,unis,gotAchs};
@@ -1376,7 +1396,7 @@ function scene(){
       for(const[a,v]of Object.entries(fx))if(v)parts.push(`${hN[a]||a} ${v>0?'↑':'↓'}`);
       for(const[a,v]of Object.entries(tr))if(v)parts.push(`${hN[a]||a} ${v>0?'↑':'↓'}`);
       if(ov.rest||c.walk||(c.set&&c.set.restBuff))parts.push('休息加成');
-      return parts.length?`<span class="fx-hint">${parts.slice(0,3).join('・')}</span>`:'';
+      return parts.length?`<span class="fx-hint">${parts.join('・')}</span>`:'';
     };
     h+=`<div class="choices">${s.c(g).map((c,k)=>`<button class="ch" data-k="${k}"><b><span class="k">${k+1}</span>${c.t}</b><small>${c.d}</small>${fxHint(c,k)}</button>`).join('')}</div>`;
     if(id==='P0')h+=`<div class="skip-bar"><span>想直接體驗碩士班生活？</span><button class="ghost btn-skip-hi" id="p0-skip" type="button">⚡ 跳過序章，直接入學</button></div><div id="p0-fast" hidden style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><button class="ghost" data-f="stem" type="button">理工直接入學</button><button class="ghost" data-f="biz" type="button">商管直接入學</button><button class="ghost" data-f="hum" type="button">人文社科直接入學</button></div>`;
@@ -1394,9 +1414,9 @@ function scene(){
     const fname=G.g.thesis?`${G.g.thesis.slice(0,12)}_final_v14.docx`:'碩士論文_final_v14.docx';
     const ov=document.createElement('div');ov.className='glitch-ov';ov.setAttribute('aria-hidden','true');
     ov.innerHTML=`<div style="max-width:460px"><div class="sad">:(</div>你的電腦發生問題，需要重新啟動。<br>正在嘗試自動還原「${fname}」…… ${G.g.hasBackup==='cloud'?'偵測到雲端自動備份！':G.g.hasBackup==='manual'?'偵測到外接硬碟備份（上週）':'失敗'}<br><br>錯誤代碼：${G.g.hasBackup==='cloud'?'CLOUD_SYNC_SAVED_YOU':G.g.hasBackup==='manual'?'PARTIAL_BACKUP_FOUND':'UNSAVED_3_MONTHS_AGO'}<div class="skip">（點擊任意處繼續）</div></div>`;
-    const close=()=>{ov.classList.add('bye');setTimeout(()=>ov.remove(),200)};
-    ov.onclick=close;
-    document.body.appendChild(ov);setTimeout(()=>ov.remove(),3300);
+    const close=()=>{if(ov.classList.contains('bye'))return;advLock=Date.now()+380;ov.classList.add('bye');setTimeout(()=>ov.remove(),200)};
+    ov.onclick=e=>{e.stopPropagation();e.preventDefault();close()};
+    document.body.appendChild(ov);setTimeout(close,3300);
   }
   const tb=$('typing-b');
   if(tb)setTimeout(()=>{if(tb.isConnected)tb.innerHTML='<span>已讀（沒有回覆）</span>'},2200);
@@ -1414,6 +1434,7 @@ function scene(){
 }
 
 function choose(k){
+  if(Date.now()<advLock)return;
   const id=seq()[G.i],g0=ctx(),bkey=id==='G6'?(g0.ax.P>=g0.ax.F?'G6e':'G6l'):(id==='R3'&&G.g.recOK)?'R3ok':(id==='P8'&&G.g.fail2)?'P8f':id,ov=BAL[bkey+'-'+k]||{},dl=[];
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const inGrad=S[id]&&!S[id].ch.startsWith('序章');
@@ -1546,7 +1567,7 @@ function explainEnd(ek,cd){
   }else if(ek==='ontime'){
     const pNeed=Math.max(0,85-G.tr.prof);
     gap=pNeed>0?`距離隱藏結局【決定讀博】還差教授信任 <b>+${pNeed}</b>${cd.endsWith('B')?'':'，且需偏向燃燒（B）型'}。`:`你已達成高信任！只要選擇更偏燃燒（B）型就能觸發【決定讀博】。`;
-    tip='下一輪建議：試試不同學校或選新進教授，挑戰隱藏結局與不同人格卡！';
+    tip=G.g.adv==='new'?'下一輪建議：試試不同學校或改選放養型／大牌教授，體驗完全不同的研究所節奏！':'下一輪建議：試試不同學校或選新進教授，挑戰隱藏結局與不同人格卡！';
   }else if(ek==='quit'){
     gap='若想拿到碩士學位，實習期間需讓研究進度維持在 <b>40 以上</b>（或專心寫論文）。';
     tip='下一輪建議：婉拒實習或提早報備控制進度，看看口試現場的另一種風景。';
@@ -1687,8 +1708,8 @@ function ending(){
     const isNewBest=dailyScore>prevBest;
     if(isNewBest){db[G.g.daily]=dailyScore;try{localStorage.setItem(DKEY,JSON.stringify(db))}catch(e){}}
     const bestScore=Math.max(dailyScore,prevBest);
-    const rankTxt=dailyScore>=360?'今日表現位居前 5%（天選研究生）':dailyScore>=300?'今日表現超越 80% 研究生':dailyScore>=230?'今日表現超越 55% 研究生':'今日表現屬於穩健求生組';
-    dailyHtml=`<div class="daily-box"><b>📅 今日挑戰（${G.g.daily}）</b><br>本輪綜合評分：<b>${dailyScore} 分</b>${isNewBest?'（刷新今日本地最佳！）':`（今日本地最佳：${bestScore} 分）`}・${rankTxt}</div>`;
+    const grade=dailyScore>=360?'S 級（天選研究生）':dailyScore>=300?'A 級（穩健研究生）':dailyScore>=230?'B 級（求生研究生）':'C 級（苦撐研究生）';
+    dailyHtml=`<div class="daily-box"><b>📅 今日挑戰（${G.g.daily}・本地紀錄）</b><br>本輪綜合評分：<b>${dailyScore} 分</b>・評級：<b>${grade}</b>${isNewBest?'（刷新今日本地最佳！）':`（今日本地最佳：${bestScore} 分）`}</div>`;
   }
   const challengeText=G.g.daily
     ?`【${G.g.daily} 今日挑戰】我拿到 ${dailyScore} 分，玩到 ${nm}，結局${endName}。你能打敗今天的同一局嗎？ ${shareUrl}`
