@@ -419,9 +419,9 @@ const PAIRS={
   'F-H-Z':['F-S-Z 散步哲學家型','P-S-B 一人研究室型']
 };
 const END_HINTS={
-  ontime:'研究進度達標（≥65）且精神值撐得住，穩穩走完口試。',
+  ontime:'研究進度達標（≥70）且精神值撐得住，穩穩走完口試。',
   burn:'研究進度達標、順利口試通過，但把精神值榨乾（<30）或病倒兩次以上。',
-  late:'撐到了口試，但研究進度還未達畢業門檻（<65）。',
+  late:'撐到了口試，但研究進度還未達畢業門檻（<70）。',
   quit:'碩二上跑去實習，且研究進度嚴重落後（<40）時會被公司直接留下。',
   phd:'教授非常信任你（≥85）、研究進度高標（≥80），且人格屬於燃燒（B）型。',
   rest:'精神值連續歸零、在撐不住時還硬撐直到第三次病倒，身體會替你喊停。',
@@ -1096,6 +1096,7 @@ function showGuide(){
   let idx=0;
   const ov=document.createElement('div');ov.className='guide-ov';
   const done=()=>{try{localStorage.setItem(GKEY,'1')}catch(e){}ov.remove()};
+  ov.onclick=e=>{if(e.target===ov)done()};
   const draw=()=>{
     const[k,t,p]=steps[idx];
     ov.innerHTML=`<div class="guide-card"><div class="guide-step">${k}</div><h3>${t}</h3><p>${p}</p><div class="guide-act"><button class="ghost" id="g-skip" type="button">跳過引導</button><button class="go" id="g-next" type="button" style="margin-top:0">${idx<2?'下一步':'開始體驗'}</button></div></div>`;
@@ -1652,27 +1653,29 @@ function ending(){
   const lockedUni=Object.keys(UNIS).find(k=>!unis.includes(k));
   const goalTip=lockedEnd?`<div class="goal-tip"><b>下一輪推薦目標：</b>解鎖隱藏／未知結局（提示：${END_HINTS[lockedEnd]}）</div>`
     :lockedUni?`<div class="goal-tip"><b>下一輪推薦目標：</b>挑戰錄取「${UNIS[lockedUni].short}」（提示：${UNIS[lockedUni].hint}）</div>`:'';
-  // 分享文案與 v3.2 複製挑戰文（人格型名＋結局名＋utm_source=share）
+  // 分享文案與 v3.2 複製挑戰文（人格型名＋結局名＋utm_source=share；今日挑戰帶上日期與分數）
   const funStat=G.st.mind<=25?`精神值只剩 ${G.st.mind}`:G.st.money>=75?`存款竟然還剩 ${G.st.money}`:G.tr.peer>=90?`同學人脈高達 ${G.tr.peer}`:`研究進度停在 ${G.st.prog}`;
   const shareUrl='https://steve120888.github.io/master-not-smooth/?utm_source=share';
-  const challengeText=`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
-  const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   const isRare=ek==='rare_prof';
   // 依人格類型隨機挑一句毒舌評語（同輪固定）
   const rPool=ROASTS[cd]||['你靠著咖啡與求生本能走完了這趟研究所。'];
   const roast=rPool[(G.seed||0)%rPool.length];
   // 每日挑戰成績與本地最佳紀錄排名文案
-  let dailyHtml='';
+  let dailyHtml='',dailyScore=0;
   if(G.g.daily){
-    const score=G.st.prog*2+G.st.mind+G.tr.prof+(ek==='ontime'||ek==='phd'||ek==='rare_prof'?50:0);
+    dailyScore=G.st.prog*2+G.st.mind+G.tr.prof+(ek==='ontime'||ek==='phd'||ek==='rare_prof'?50:0);
     let db={};try{db=JSON.parse(localStorage.getItem(DKEY)||'{}')}catch(e){}
     const prevBest=db[G.g.daily]||0;
-    const isNewBest=score>prevBest;
-    if(isNewBest){db[G.g.daily]=score;try{localStorage.setItem(DKEY,JSON.stringify(db))}catch(e){}}
-    const bestScore=Math.max(score,prevBest);
-    const rankTxt=score>=360?'今日表現位居前 5%（天選研究生）':score>=300?'今日表現超越 80% 研究生':score>=230?'今日表現超越 55% 研究生':'今日表現屬於穩健求生組';
-    dailyHtml=`<div class="daily-box"><b>📅 今日挑戰（${G.g.daily}）</b><br>本輪綜合評分：<b>${score} 分</b>${isNewBest?'（刷新今日本地最佳！）':`（今日本地最佳：${bestScore} 分）`}・${rankTxt}</div>`;
+    const isNewBest=dailyScore>prevBest;
+    if(isNewBest){db[G.g.daily]=dailyScore;try{localStorage.setItem(DKEY,JSON.stringify(db))}catch(e){}}
+    const bestScore=Math.max(dailyScore,prevBest);
+    const rankTxt=dailyScore>=360?'今日表現位居前 5%（天選研究生）':dailyScore>=300?'今日表現超越 80% 研究生':dailyScore>=230?'今日表現超越 55% 研究生':'今日表現屬於穩健求生組';
+    dailyHtml=`<div class="daily-box"><b>📅 今日挑戰（${G.g.daily}）</b><br>本輪綜合評分：<b>${dailyScore} 分</b>${isNewBest?'（刷新今日本地最佳！）':`（今日本地最佳：${bestScore} 分）`}・${rankTxt}</div>`;
   }
+  const challengeText=G.g.daily
+    ?`【${G.g.daily} 今日挑戰】我拿到 ${dailyScore} 分，玩到 ${nm}，結局${endName}。你能打敗今天的同一局嗎？ ${shareUrl}`
+    :`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
+  const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
@@ -1694,7 +1697,7 @@ function ending(){
   bindDexHints(paper);
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
-  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName)};
+  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
 }
 
@@ -1715,8 +1718,8 @@ function fallbackCopy(text,ok,fail){
   }catch(e){fail()}
 }
 
-// 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載
-async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName){
+// 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載（同步支援稀有金框與毒舌評語）
+async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare){
   $('toast').textContent='產生圖片中……';
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
@@ -1751,22 +1754,22 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   c.restore();
   c.strokeStyle='#e4ddd3';c.lineWidth=2;
   for(let dy=py+36;dy<py+ph-36;dy+=26){c.beginPath();c.moveTo(px+6,dy);c.lineTo(px+16,dy);c.stroke();}
-  c.strokeStyle='#1b1817';c.lineWidth=3.5;
+  c.strokeStyle=isRare?'#d4a038':'#1b1817';c.lineWidth=isRare?5:3.5;
   c.beginPath();c.roundRect(px+26,py+26,pw-52,ph-52,10);c.stroke();
-  c.strokeStyle='#e4ddd3';c.lineWidth=1.5;
+  c.strokeStyle=isRare?'rgba(212,160,56,0.55)':'#e4ddd3';c.lineWidth=isRare?2:1.5;
   c.beginPath();c.roundRect(px+36,py+36,pw-72,ph-72,6);c.stroke();
-  // 右上角雙框朱紅「命運鑑定」印章
+  // 右上角雙框朱紅「命運鑑定」或「稀有奇蹟」印章
   c.save();
   c.translate(px+pw-116,py+116);c.rotate(7*Math.PI/180);
   c.shadowColor='rgba(217,35,26,0.3)';c.shadowBlur=16;c.shadowOffsetY=6;
-  c.fillStyle='#d9231a';
+  c.fillStyle=isRare?'#c88f22':'#d9231a';
   c.beginPath();c.roundRect(-56,-56,112,112,12);c.fill();
   c.shadowColor='transparent';
   c.strokeStyle='rgba(255,255,255,0.85)';c.lineWidth=3;
   c.beginPath();c.roundRect(-46,-46,92,92,7);c.stroke();
   c.fillStyle='#ffffff';c.font='900 28px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';c.textBaseline='middle';
-  c.fillText('命運',0,-17);c.fillText('鑑定',0,19);
+  c.fillText(isRare?'稀有':'命運',0,-17);c.fillText(isRare?'奇蹟':'鑑定',0,19);
   c.restore();
   // 卡片主文
   const lx=px+74,maxW=pw-148;
@@ -1782,10 +1785,14 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
     c.fillStyle='#6a625c';c.font='700 24px "Noto Serif TC","Songti TC",serif';
     y=wrap(`論文：《${thesis}》`,lx,y,maxW,36)+8;
   }
-  c.fillStyle='#2c2623';c.font='500 30px "Noto Sans TC","PingFang TC",sans-serif';
-  y=wrap(`「${qt}」`,lx,y+4,maxW,46);
+  c.fillStyle='#2c2623';c.font='500 28px "Noto Sans TC","PingFang TC",sans-serif';
+  y=wrap(`「${qt}」`,lx,y+2,maxW,42);
+  if(roast){
+    c.fillStyle='#8c2232';c.font='700 23px "Noto Sans TC","PingFang TC",sans-serif';
+    y=wrap(`毒舌鑑定：${roast}`,lx,y+2,maxW,34);
+  }
   // 雙細分隔線
-  const sepY=Math.max(y+14,py+450);
+  const sepY=Math.max(y+10,py+454);
   c.strokeStyle='#e4ddd3';c.lineWidth=2;
   c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-74,sepY);c.stroke();
   c.beginPath();c.moveTo(lx,sepY+6);c.lineTo(px+pw-74,sepY+6);c.stroke();
@@ -1835,9 +1842,9 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   c.beginPath();c.roundRect(lx,py+ph-132,maxW,68,10);c.fill();
   c.strokeStyle='rgba(232,202,140,0.55)';c.lineWidth=2;
   c.beginPath();c.roundRect(lx+5,py+ph-127,maxW-10,58,7);c.stroke();
-  c.fillStyle='#f5e2b5';c.font='700 27px "Noto Serif TC","Songti TC",serif';
+  c.fillStyle=isRare?'#f8e4a0':'#f5e2b5';c.font='700 27px "Noto Serif TC","Songti TC",serif';
   c.textAlign='center';c.textBaseline='middle';
-  c.fillText(`本次結局：${endName}`,W/2,py+ph-98);
+  c.fillText(isRare?`★ 稀有結局（1%）：${endName}`:`本次結局：${endName}`,W/2,py+ph-98);
   // 底部網址
   c.fillStyle='rgba(244,225,186,0.78)';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
   c.textAlign='center';c.textBaseline='alphabetic';
