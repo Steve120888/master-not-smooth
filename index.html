@@ -85,8 +85,8 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,0px)))}
 .page-in{animation:page-in .22s ease-out}
 @keyframes page-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px 8px 8px 4px;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 0 rgba(0,0,0,.22),3px 3px 0 rgba(0,0,0,.12),0 20px 44px -18px rgba(0,0,0,.55);padding:clamp(22px,5vw,46px) clamp(20px,5vw,46px) clamp(24px,5vw,46px) clamp(26px,5.5vw,52px);position:relative;scroll-margin-top:160px}
-.res,.card,.dex{scroll-margin-top:160px}
+.paper{max-width:720px;margin:0 auto;background:var(--paper);border-radius:4px 8px 8px 4px;border:1px solid rgba(0,0,0,.06);box-shadow:0 1px 0 rgba(0,0,0,.22),3px 3px 0 rgba(0,0,0,.12),0 20px 44px -18px rgba(0,0,0,.55);padding:clamp(22px,5vw,46px) clamp(20px,5vw,46px) clamp(24px,5vw,46px) clamp(26px,5.5vw,52px);position:relative;scroll-margin-top:185px}
+.res,.card,.dex{scroll-margin-top:185px}
 .paper::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 24px);border-right:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
 /* 章節扉頁與鋼筆線稿插圖 */
 .ch-head{text-align:center;padding:4px 0 18px;margin-bottom:18px;border-bottom:1.5px double var(--line);position:relative}
@@ -185,7 +185,8 @@ main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .paper.tap-next{cursor:pointer;transition:transform .08s ease,box-shadow .12s ease}
 .paper.tap-next:active{transform:scale(.995)}
 .res .tap-hint{font-size:12px;color:var(--soft);margin-left:10px}
-.pop-toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,20px));transform:translateX(-50%);z-index:30;background:rgba(30,22,20,.92);color:#fbf0d8;border:1px solid rgba(232,202,140,.45);padding:7px 14px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:.03em;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:pop-fade 1.9s ease-out forwards}
+.pop-toast{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,12px));transform:translateX(-50%);z-index:30;max-width:calc(100vw - 120px);text-align:center;background:rgba(30,22,20,.92);color:#fbf0d8;border:1px solid rgba(232,202,140,.45);padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:700;letter-spacing:.03em;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:toast-pop 1.65s ease-out forwards}
+@keyframes toast-pop{0%{opacity:0;transform:translate(-50%,8px)}14%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,4px)}}
 @keyframes pop-fade{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
 .cover .btn-sub{font-size:12.5px;color:rgba(244,225,186,.72);margin-top:8px}
 </style>
@@ -309,9 +310,12 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 }
 .ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:44px;color:var(--soft);font-size:14px;transition:border-color .14s,color .14s,background .14s}
 .ghost:hover{border-color:var(--ink);color:var(--ink);background:var(--chip)}
-.card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35);animation:card-flip .72s cubic-bezier(.22,1,.36,1) both;transform-origin:center center}
-@keyframes card-flip{0%{opacity:0;transform:perspective(900px) rotateY(82deg) scale(.92)}65%{opacity:1;transform:perspective(900px) rotateY(-6deg) scale(1.01)}100%{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
-.card.rare{border:2.5px solid #d4a038;outline:1.5px solid rgba(212,160,56,.55);outline-offset:-7px;background:linear-gradient(180deg,color-mix(in srgb,#f5d782 14%,var(--paper)) 0%,var(--paper) 42%);box-shadow:0 12px 30px -12px rgba(184,134,11,.55);animation:card-flip .78s cubic-bezier(.22,1,.36,1) both,rare-glow 2.4s ease-in-out .8s infinite}
+.card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35);transform-origin:center center}
+.card.pre-flip{opacity:0;transform:perspective(900px) rotateY(76deg) scale(.93)}
+.card.do-flip{animation:card-flip .85s cubic-bezier(.22,1,.36,1) both}
+@keyframes card-flip{0%{opacity:0;transform:perspective(900px) rotateY(76deg) scale(.93)}65%{opacity:1;transform:perspective(900px) rotateY(-5deg) scale(1.01)}100%{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
+.card.rare{border:2.5px solid #d4a038;outline:1.5px solid rgba(212,160,56,.55);outline-offset:-7px;background:linear-gradient(180deg,color-mix(in srgb,#f5d782 14%,var(--paper)) 0%,var(--paper) 42%);box-shadow:0 12px 30px -12px rgba(184,134,11,.55)}
+.card.rare.do-flip{animation:card-flip .88s cubic-bezier(.22,1,.36,1) both,rare-glow 2.4s ease-in-out .9s infinite}
 @keyframes rare-glow{0%,100%{box-shadow:0 12px 30px -10px rgba(212,160,56,.48),0 0 0 0 rgba(246,217,126,.35)}50%{box-shadow:0 14px 36px -6px rgba(212,160,56,.85),0 0 18px 2px rgba(246,217,126,.55)}}
 /* v4 像素風場景舞台、低精神泛紅呼吸邊緣、重要事件小插圖 */
 .px-stage{position:relative;margin:0 0 14px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);background:#1b1a26;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -1655,7 +1659,7 @@ function advance(){
     if(!G.g.rareChecked){G.g.rareChecked=1;if(rng()<0.01)G.g.rareProf=1;}
     G.phase='end';
   }
-  save();render();window.scrollTo({top:0,behavior:'smooth'});
+  save();render();window.scrollTo({top:0,behavior:'auto'});
 }
 
 // 結局透明化解析：列出影響最大的 2–3 個因素、與下一級結局差距與下輪建議
@@ -1783,8 +1787,15 @@ function ending(){
   if(ek==='rest'){ps.length=0;ps.push('休學那天，你把研究室的鑰匙交給系辦。助理說：「先放我這裡，等你回來。」')}
   if(!ps.length)ps.push('回頭看這一段路，每一個選擇都把你帶到了這裡。');
   ps.splice(3);
-  const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b])=>{const t=G.ax[a]+G.ax[b]||1;return[NAMES[a],NAMES[b],G.ax[b]/t]});
-  const ax=axData.map(([la,lb,r])=>`<div class="axis"><span>${la}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${lb}</span></div>`).join('');
+  const cdParts=cd.split('-');
+  const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b],idx)=>{
+    const sum=G.ax[a]+G.ax[b];
+    let ratio=sum?G.ax[b]/sum:0.5;
+    // 平手時依最終判定字母微調滑桿方向，確保滑桿與人格代碼 100% 視覺一致
+    if(G.ax[a]===G.ax[b])ratio=cdParts[idx]===b?0.58:0.42;
+    return[NAMES[a],NAMES[b],ratio,cdParts[idx]===b];
+  });
+  const ax=axData.map(([la,lb,r,rightWin])=>`<div class="axis"><span>${rightWin?la:`<b>${la}</b>`}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${rightWin?`<b>${lb}</b>`:lb}</span></div>`).join('');
   const endName=E.no.replace(/^.*：/,'');
   const note=committeeNote(ek);
   const [bestMate,nemesis]=PAIRS[cd]||['P-H-Z 資源整合型','F-H-Z 隨緣抱大腿型'];
@@ -1852,7 +1863,7 @@ function ending(){
   ${ps.length?`<div class="ps">${ps.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
   ${recap}
   ${cmpHtml}
-  <div class="card${isRare?' rare':''}"><div class="seal-big">${isRare?'稀有<br>奇蹟':'命運<br>鑑定'}</div>${isRare?'<div class="rare-badge">★ 稀有結局（1%）</div>':''}<div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p><div class="roast"><b>毒舌評語</b>${roast}</div>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
+  <div class="card pre-flip${isRare?' rare':''}" id="end-card"><div class="seal-big">${isRare?'稀有<br>奇蹟':'命運<br>鑑定'}</div>${isRare?'<div class="rare-badge">★ 稀有結局（1%）</div>':''}<div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p><div class="roast"><b>毒舌評語</b>${roast}</div>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="share-cta"><div class="cta-hd"><span>曬出你的研究生鑑定書</span> — 看看身邊的朋友會準時畢業還是延畢</div>
   <div class="row"><button class="go" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div></div>
   <div class="imgbox" id="imgbox"></div>
@@ -1862,6 +1873,15 @@ function ending(){
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
   bindDexHints(paper);
   drawPixelScene($('px-cv-end'),'grad',G.st.mind);
+  // 結局人格卡進入視窗時才觸發 3D 翻牌進場（避免玩家還在看上方結局時就播完）
+  const endCard=$('end-card');
+  if(endCard){
+    const triggerFlip=()=>{endCard.classList.remove('pre-flip');endCard.classList.add('do-flip')};
+    if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){triggerFlip();io.disconnect()}},{threshold:.2});
+      io.observe(endCard);
+    }else triggerFlip();
+  }
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare)};
