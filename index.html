@@ -69,13 +69,6 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .rels .hi b{color:var(--hl)}
 .warnbar{font-size:12px;line-height:1.45;color:#fff4d6;background:rgba(217,35,26,.34);border:1px solid rgba(255,215,100,.45);border-radius:5px;padding:5px 9px}
 .top[hidden]{display:none}
-@media (max-width:390px){
-  .top{padding:8px 12px 10px}
-  .stats{gap:7px}
-  .st{font-size:12px}
-  .rels{gap:8px;font-size:11.5px}
-  .card .pair{grid-template-columns:1fr}
-}
 </style>
 <header class="top" id="top" hidden>
   <div class="top-in">
@@ -317,7 +310,7 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 .card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35)}
 .card.rare{border:2.5px solid #d4a038;outline:1.5px solid rgba(212,160,56,.55);outline-offset:-7px;background:linear-gradient(180deg,color-mix(in srgb,#f5d782 14%,var(--paper)) 0%,var(--paper) 42%);box-shadow:0 12px 30px -12px rgba(184,134,11,.55)}
 .rare-badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#f6d97e,#c88f22);color:#2b1500;margin-bottom:8px;box-shadow:0 2px 8px rgba(200,143,34,.35)}
-.ch .fx-hint{display:block;font-size:12px;color:var(--soft);margin-top:4px;opacity:.85;font-variant-numeric:tabular-nums}
+.ch .fx-hint{display:block;font-size:11.5px;color:var(--soft);margin-top:4px;opacity:.72;letter-spacing:.03em}
 .card .roast{margin-top:12px;padding:9px 12px;border-radius:6px;background:color-mix(in srgb,var(--seal) 7%,var(--paper));border:1px dashed color-mix(in srgb,var(--seal) 45%,var(--line));font-size:13.5px;line-height:1.6;color:var(--ink)}
 .card .roast b{color:var(--seal);margin-right:6px;font-size:12px;letter-spacing:.06em}
 .daily-box{margin:14px 0;padding:12px 15px;border-radius:8px;background:color-mix(in srgb,#d4a038 12%,var(--paper));border:1.5px solid #d4a038;font-size:14px;line-height:1.65;color:var(--ink)}
@@ -388,6 +381,30 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 .imgbox p{font-size:14px;color:var(--soft);margin:8px 0 0}
 .ch .k{display:inline-block;min-width:1.4em;font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:4px;text-align:center;margin-right:6px;vertical-align:2px}
 @media (pointer:coarse){.ch .k{display:none}}
+@media (max-width:520px){
+  .top{padding:7px 12px 8px}
+  .top-in{gap:5px}
+  .meta{font-size:13px}.meta b{font-size:15px}
+  .stats{gap:8px}
+  .st{font-size:12px}
+  .bar{height:5px;margin-top:3px}
+  .rels{gap:8px;font-size:11.5px;padding-top:0}
+  .warnbar{font-size:11.5px;padding:4px 8px}
+  main{padding:12px 10px max(74px,calc(56px + env(safe-area-inset-bottom,0px)))}
+  .paper{padding:18px 16px 20px 22px}
+  .ch-head{padding:2px 0 12px;margin-bottom:12px}
+  .ch-head .ch-art{width:78px;height:44px;margin:4px auto}
+  .world{font-size:12.5px;padding-bottom:9px;margin-bottom:12px}
+  .paper h2{font-size:23px;margin-bottom:12px}
+  .txt p{margin:0 0 10px;font-size:15.5px;line-height:1.72}
+  .choices{gap:9px;margin-top:16px}
+  .ch{padding:11px 14px;min-height:52px;-webkit-tap-highlight-color:transparent}
+  .ch b{font-size:15.5px}
+  .ch small{font-size:13.5px}
+  .card .pair{grid-template-columns:1fr}
+  .share-cta .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .share-cta .row .toast{grid-column:1 / -1}
+}
 </style>
 
 <script>
@@ -1355,8 +1372,9 @@ function scene(){
     const hN={prog:inGrad?'研究進度':'考研準備',mind:'精神',money:'存款',prof:'教授信任',peer:'人脈',fam:'家人信任'};
     const fxHint=(c,k)=>{
       const ov=BAL[bkey+'-'+k]||{},fx=ov.fx||c.fx||{},tr=ov.tr||c.tr||{},parts=[];
-      for(const[a,v]of Object.entries(fx))if(v)parts.push(`${hN[a]||a} ${v>0?'+':''}${v}`);
-      for(const[a,v]of Object.entries(tr))if(v)parts.push(`${hN[a]||a} ${v>0?'+':''}${v}`);
+      // 只顯示影響方向（↑／↓），不揭露精確數字，保留劇本代入感與探索空間
+      for(const[a,v]of Object.entries(fx))if(v)parts.push(`${hN[a]||a} ${v>0?'↑':'↓'}`);
+      for(const[a,v]of Object.entries(tr))if(v)parts.push(`${hN[a]||a} ${v>0?'↑':'↓'}`);
       if(ov.rest||c.walk||(c.set&&c.set.restBuff))parts.push('休息加成');
       return parts.length?`<span class="fx-hint">${parts.slice(0,3).join('・')}</span>`:'';
     };
