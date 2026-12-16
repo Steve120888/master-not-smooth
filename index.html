@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 </style>
 </head>
 <body>
+<div class="low-vig" id="low-vig" aria-hidden="true"></div>
 
 <style>
 .mus{position:fixed;right:max(14px,3vw);bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,202,140,.42);background:rgba(48,12,20,.82);color:#f3dca6;font-size:19px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .14s,opacity .14s,border-color .14s}
@@ -57,9 +58,9 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .st{color:rgba(255,250,242,.92);font-size:13px}
 .st span{display:flex;justify-content:space-between;align-items:baseline;position:relative}
 .st b{font-variant-numeric:tabular-nums;font-weight:700}
-.st .chg{font-size:11.5px;font-weight:700;margin-left:4px;animation:chg-fade 1.2s ease-out forwards}
-.st .chg.up{color:var(--hl)}.st .chg.dn{color:#ff9b95}
-@keyframes chg-fade{0%{opacity:1;transform:translateY(0)}70%{opacity:.95;transform:translateY(-2px)}100%{opacity:0;transform:translateY(-6px)}}
+.st .chg{font-size:12px;font-weight:900;margin-left:4px;display:inline-block;animation:chg-fade 1.35s cubic-bezier(.22,1,.36,1) forwards}
+.st .chg.up{color:var(--hl)}.st .chg.dn{color:#ff8a84}
+@keyframes chg-fade{0%{opacity:0;transform:translateY(4px) scale(.85)}18%{opacity:1;transform:translateY(-3px) scale(1.12)}75%{opacity:1;transform:translateY(-6px) scale(1)}100%{opacity:0;transform:translateY(-12px) scale(.95)}}
 .bar{height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}
 .bar i{display:block;height:100%;background:rgba(255,252,246,.92);border-radius:4px;transition:width .45s cubic-bezier(.22,1,.36,1)}
 .st.low span b{color:var(--hl)}
@@ -308,8 +309,23 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 }
 .ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:44px;color:var(--soft);font-size:14px;transition:border-color .14s,color .14s,background .14s}
 .ghost:hover{border-color:var(--ink);color:var(--ink);background:var(--chip)}
-.card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35)}
-.card.rare{border:2.5px solid #d4a038;outline:1.5px solid rgba(212,160,56,.55);outline-offset:-7px;background:linear-gradient(180deg,color-mix(in srgb,#f5d782 14%,var(--paper)) 0%,var(--paper) 42%);box-shadow:0 12px 30px -12px rgba(184,134,11,.55)}
+.card{border:1.5px solid var(--ink);outline:1px solid var(--line);outline-offset:-6px;border-radius:8px;padding:clamp(22px,4.5vw,32px);margin:24px 0;position:relative;background:var(--paper);box-shadow:0 10px 26px -16px rgba(0,0,0,.35);animation:card-flip .72s cubic-bezier(.22,1,.36,1) both;transform-origin:center center}
+@keyframes card-flip{0%{opacity:0;transform:perspective(900px) rotateY(82deg) scale(.92)}65%{opacity:1;transform:perspective(900px) rotateY(-6deg) scale(1.01)}100%{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
+.card.rare{border:2.5px solid #d4a038;outline:1.5px solid rgba(212,160,56,.55);outline-offset:-7px;background:linear-gradient(180deg,color-mix(in srgb,#f5d782 14%,var(--paper)) 0%,var(--paper) 42%);box-shadow:0 12px 30px -12px rgba(184,134,11,.55);animation:card-flip .78s cubic-bezier(.22,1,.36,1) both,rare-glow 2.4s ease-in-out .8s infinite}
+@keyframes rare-glow{0%,100%{box-shadow:0 12px 30px -10px rgba(212,160,56,.48),0 0 0 0 rgba(246,217,126,.35)}50%{box-shadow:0 14px 36px -6px rgba(212,160,56,.85),0 0 18px 2px rgba(246,217,126,.55)}}
+/* v4 像素風場景舞台、低精神泛紅呼吸邊緣、重要事件小插圖 */
+.px-stage{position:relative;margin:0 0 14px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);background:#1b1a26;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.px-cv{display:block;width:100%;height:auto;aspect-ratio:64 / 26;image-rendering:pixelated;image-rendering:crisp-edges}
+.px-cap{position:absolute;right:8px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#f5ebd6;background:rgba(18,14,22,.72);padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(2px)}
+.low-vig{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;box-shadow:inset 0 0 58px 14px rgba(217,35,26,.48);transition:opacity .35s ease}
+body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infinite}
+@keyframes red-breathe{0%,100%{opacity:.42}50%{opacity:.92}}
+.ev-art{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:7px;border:1px solid var(--line);background:var(--chip)}
+.ev-art .ev-ico{font-size:28px;line-height:1;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+.ev-art.bsod{background:#0d2b5c;border-color:#2c5aa0;color:#e8f2ff}
+.ev-art.bsod .ev-ico{background:#091f44;border-color:#3a6db8;color:#fff;font-family:ui-monospace,monospace;font-size:22px;font-weight:700}
+.ev-art b{display:block;font-size:13.5px;margin-bottom:2px}
+.ev-art small{display:block;font-size:12px;opacity:.82}
 .rare-badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#f6d97e,#c88f22);color:#2b1500;margin-bottom:8px;box-shadow:0 2px 8px rgba(200,143,34,.35)}
 .ch .fx-hint{display:block;font-size:11.5px;color:var(--soft);margin-top:4px;opacity:.72;letter-spacing:.03em}
 .card .roast{margin-top:12px;padding:9px 12px;border-radius:6px;background:color-mix(in srgb,var(--seal) 7%,var(--paper));border:1px dashed color-mix(in srgb,var(--seal) 45%,var(--line));font-size:13.5px;line-height:1.6;color:var(--ink)}
@@ -1183,6 +1199,8 @@ function bars(chg){
     else if(inGrad&&G.st.prog<35){wb.hidden=false;wb.textContent='⚠ 研究進度落後（<35）：小心延畢或被教授約談，建議優先推進論文。'}
     else{wb.hidden=true;wb.textContent=''}
   }else{wb.hidden=true;wb.textContent=''}
+  // 精神值低於 20 時觸發畫面邊緣泛紅呼吸警示
+  document.body.classList.toggle('mind-danger',G.phase==='scene'&&G.st.mind<20);
   // 預估總頁數（將尚未抽取的 y1/y2/pre 階段池先納入分母，避免分母中途變大導致進度條倒退）
   const pend=(!G.v3y1||!G.v3y1.length?(G.ev&&G.ev[1]?1:2):0)+(!G.v3y2||!G.v3y2.length?2:0)+(!G.v3pre||!G.v3pre.length?1:0);
   const estTotal=Math.max(q.length,q.length+pend);
@@ -1262,6 +1280,7 @@ function startSkipPrologue(field,fromCover){
 
 function cover(){
   $('top').hidden=true;
+  document.body.classList.remove('mind-danger');
   paper.classList.remove('tap-next');paper.onclick=null;
   paper.classList.add('is-cover');
   document.body.classList.add('cover-mode');
@@ -1299,6 +1318,107 @@ function cover(){
   showGuide();
 }
 
+// v4 純 Canvas 64x26 像素場景引擎（不用任何外部圖片，支援 5 章節場景＋畢業典禮＋角色精神值表情）
+const PX_META={lib:'圖書館',class:'教室',dorm:'宿舍',lab:'研究室',oral:'口試現場',grad:'畢業典禮'};
+function sceneKeyFor(ch){
+  if(ch.startsWith('序章'))return'lib';
+  if(ch.startsWith('碩一上'))return'class';
+  if(ch.startsWith('碩一下'))return'dorm';
+  if(ch.startsWith('碩二上'))return'lab';
+  return'oral';
+}
+function drawPixelScene(cv,key,mind){
+  if(!cv||!cv.getContext)return;
+  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  // 背景牆與地板
+  if(key==='lib'){
+    r(0,0,64,26,'#241d2e');r(0,19,64,7,'#3d2b24');
+    // 書架與彩色書脊
+    r(3,3,18,16,'#4f3526');r(4,4,16,14,'#2b1d17');
+    const cols=['#c94c4c','#e6b85c','#588da8','#6fa373','#c77d58'];
+    for(let row=0;row<3;row++)for(let b=0;b<7;b++)r(5+b*2,5+row*4,1,3,cols[(b+row)%cols.length]);
+    // 窗外夜空與星點
+    r(45,3,15,10,'#162238');r(46,4,13,8,'#1e3050');r(48,6,1,1,'#f6e59c');r(54,5,1,1,'#f6e59c');r(56,8,2,2,'#fbe8a6');
+    // 書桌與暖黃檯燈
+    r(22,16,28,3,'#6b4832');r(24,19,2,5,'#4f3526');r(46,19,2,5,'#4f3526');
+    r(42,11,2,5,'#b89b6a');r(40,10,6,2,'#f2c96b');r(39,12,8,4,'rgba(242,201,107,0.18)');
+  }else if(key==='class'){
+    r(0,0,64,26,'#2b3336');r(0,19,64,7,'#473c33');
+    // 墨綠黑板與粉筆字
+    r(8,3,40,12,'#5e432c');r(9,4,38,10,'#1f4d3a');
+    r(12,7,14,1,'#e8efe9');r(12,9,22,1,'#cfe3d5');r(12,11,9,1,'#f2d16b');
+    // 窗戶與講桌
+    r(51,4,10,11,'#6ba3be');r(55,4,1,11,'#d9d2c5');r(51,9,10,1,'#d9d2c5');
+    r(22,16,20,3,'#7a573a');r(24,19,2,5,'#5c402a');r(38,19,2,5,'#5c402a');
+  }else if(key==='dorm'){
+    r(0,0,64,26,'#1f2033');r(0,19,64,7,'#332c3d');
+    // 上下舖床架
+    r(3,5,20,17,'#596075');r(4,6,18,16,'#1f2033');
+    r(4,10,18,2,'#7c86a1');r(5,8,15,2,'#d9cbb8');r(5,7,4,1,'#f5efe6');
+    r(4,17,18,2,'#7c86a1');r(5,15,15,2,'#8da9c4');
+    // 夜窗與月亮
+    r(47,3,13,9,'#141c30');r(55,5,3,3,'#fae28a');r(50,6,1,1,'#fff');
+    // 書桌與筆電微光
+    r(26,16,24,3,'#5c4338');r(28,19,2,5,'#423028');r(46,19,2,5,'#423028');
+    r(39,13,6,3,'#90caf9');r(38,16,8,1,'#cfd8dc');
+  }else if(key==='lab'){
+    r(0,0,64,26,'#1c222b');r(0,19,64,7,'#2c303a');
+    // 冷氣機與白板
+    r(4,2,16,4,'#dce2e8');r(6,5,12,1,'#8f9aa6');
+    r(24,3,20,10,'#e8e6df');r(26,5,12,1,'#c94c4c');r(26,7,15,1,'#3b7dd8');r(26,9,10,1,'#333');
+    // 雙螢幕電腦、咖啡與論文堆
+    r(20,16,32,3,'#594a42');r(22,19,2,5,'#3d332d');r(48,19,2,5,'#3d332d');
+    r(36,11,7,4,'#263238');r(37,12,5,2,'#64ffda');r(44,11,7,4,'#263238');r(45,12,5,2,'#ffd54f');
+    r(22,13,4,3,'#f5f0e6');r(22,14,4,1,'#d9231a');r(49,14,2,2,'#d7ccc8');
+  }else if(key==='oral'){
+    r(0,0,64,26,'#231f29');r(0,19,64,7,'#3d2e2a');
+    // 投影布幕＋柱狀圖
+    r(12,2,36,12,'#f4f1ea');r(17,11,3,2,'#588da8');r(22,9,3,4,'#588da8');r(27,6,3,7,'#d9231a');r(32,8,3,5,'#e6b85c');
+    // 三位口試委員剪影
+    r(40,16,21,3,'#5c3a2e');
+    [43,49,55].forEach(wx=>{r(wx,11,3,3,'#e6c3a5');r(wx-1,14,5,2,'#263238')});
+    // 講台
+    r(18,16,12,3,'#6b4832');r(20,19,8,5,'#4f3526');
+  }else{
+    // 畢業典禮場景
+    r(0,0,64,17,mind>=30?'#5ea4d8':'#9c6b78');r(0,17,64,9,'#5a8a5e');
+    // 紅磚校門拱門與彩帶
+    r(10,6,8,13,'#8f3834');r(46,6,8,13,'#8f3834');r(10,5,44,3,'#a8443f');r(18,8,28,2,'#e8ca8c');
+    const cf=['#ffe14d','#ff7675','#74b9ff','#55efc4','#fdcb6e'];
+    for(let i=0;i<14;i++)r((i*5+3)%62,(i*3+2)%14,1,1,cf[i%cf.length]);
+  }
+  // 繪製主角像素小人（依精神值變化姿勢與表情：>=55 站直、20–54 微疲憊、<20 趴桌）
+  const px=key==='grad'?30:key==='oral'?22:28;
+  if(mind<20&&key!=='grad'){
+    // 趴在桌上＋暈眩符號
+    r(px-1,13,5,3,'#f2c9a0');r(px-1,12,5,2,'#261c19'); // 頭趴桌
+    r(px+4,14,5,2,'#4a6fa5'); // 身體趴著
+    r(px-3,15,2,1,'#f2c9a0'); // 手臂
+    r(px,9,2,1,'#ff8a84');r(px+3,8,2,1,'#ffd54f'); // 暈眩 zZ
+  }else{
+    const sl=mind<55&&key!=='grad'?1:0; // 中低精神微駝背
+    // 學位帽（畢業場景）或頭髮
+    if(key==='grad'){r(px-1,7,7,1,'#1c1c24');r(px,8,5,1,'#1c1c24');r(px+5,8,1,3,'#f5d589')}
+    else r(px,8+sl,5,2,'#261c19');
+    // 臉與眼睛表情
+    r(px,10+sl,5,4,'#f2c9a0');
+    r(px+1,11+sl,1,1,'#1b1817');r(px+3,11+sl,1,1,'#1b1817');
+    if(sl){r(px+1,12+sl,1,1,'#8c7a96');r(px+3,12+sl,1,1,'#8c7a96');r(px+6,10,1,2,'#74b9ff')} // 黑眼圈＋汗珠
+    else r(px+2,13,1,1,'#c95b5b'); // 微笑
+    // 身體與腿（站直）
+    r(px,14+sl,5,5-sl,key==='grad'?'#1f2430':'#4a6fa5');
+    if(key==='grad')r(px+2,14,1,4,'#d4a038'); // 學位袍領巾
+    r(px,19,2,4,'#2b303a');r(px+3,19,2,4,'#2b303a');
+  }
+}
+function eventIllust(id){
+  if(id==='X1')return`<div class="ev-art bsod"><div class="ev-ico">:(</div><div><b>系統藍屏・論文危機</b><small>你的筆電在凌晨兩點發出最後一聲風扇悲鳴</small></div></div>`;
+  if(id==='R3')return`<div class="ev-art"><div class="ev-ico">🔄</div><div><b>教務系統・備取遞補查詢</b><small>每一次按重新整理，心跳都漏半拍</small></div></div>`;
+  if(id==='X2')return`<div class="ev-art"><div class="ev-ico">🎓</div><div><b>碩士論文口試現場</b><small>簡報就緒，三位口試委員正翻開你的第四章</small></div></div>`;
+  if(id==='G5'||id==='M1'||id==='V3')return`<div class="ev-art"><div class="ev-ico">💬</div><div><b>訊息通知・已讀未回</b><small>對方看過了你的訊息，但聊天室一片安靜</small></div></div>`;
+  return'';
+}
 // 依領域隨機抽選寫實又自嘲的論文題目（避免抽到同一個）
 function pickThesis(field,prev){
   const list=THESES[field||'biz']||THESES.biz;
@@ -1347,7 +1467,10 @@ function scene(){
   const uniPill=(id==='G1'&&uObj)?`<div class="uni-pill">入學：${uObj.n}（${uObj.trait}）</div>`:'';
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
   const wCls=SYNC_IDS.has(id)?'world sync':'world aside';
-  let h=`${chBanner}<div class="${wCls}">${s.w}</div>${uniPill}<div class="no">${curCh}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}`;
+  const pxKey=sceneKeyFor(curCh),moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
+  const pxStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv" width="64" height="26" aria-label="像素場景：${PX_META[pxKey]}"></canvas><span class="px-cap">${PX_META[pxKey]}・${moodLabel}</span></div>`;
+  const evArt=eventIllust(id);
+  let h=`${chBanner}${pxStage}<div class="${wCls}">${s.w}</div>${uniPill}<div class="no">${curCh}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}${evArt}`;
   // 推甄放榜（R3）：模擬教務系統刷備取榜單互動（v3.2 精簡為 2 步保留焦慮感）
   if(id==='R3'&&G.tapN<2){
     const steps=[
@@ -1357,6 +1480,7 @@ function scene(){
     const[pg,lbl]=steps[G.tapN];
     h+=`<div class="txt"><p>推甄放榜了，你是備取 12。你打開教務系統，盯著遞補名單。</p></div><div class="tap"><div class="pg">${pg}</div><div class="ln"><i style="width:${(G.tapN+1)/2*100}%"></i></div><button class="go" id="tapb">${lbl}</button></div>`;
     paper.innerHTML=G.tapN===0?`<div class="page-in">${h}</div>`:h;
+    drawPixelScene($('px-cv'),pxKey,G.st.mind);
     $('tapb').onclick=()=>{G.tapN++;save();scene()};
     return;
   }
@@ -1365,6 +1489,7 @@ function scene(){
     const pgNote=G.tapN?`第 ${pgNo} / 36 頁`:'共 36 頁（全英文）';
     h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${pct}%"></i></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button class="go" id="tapb" style="margin-top:0">翻下一頁</button><span style="font-size:13px;color:var(--soft)">${pgNote}</span></div></div>`;
     paper.innerHTML=h;
+    drawPixelScene($('px-cv'),pxKey,G.st.mind);
     $('tapb').onclick=()=>{G.tapN++;save();scene()};
     return;
   }
@@ -1408,6 +1533,7 @@ function scene(){
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
+  drawPixelScene($('px-cv'),pxKey,G.st.mind);
   // 電腦當機（X1）進頁瞬間的 3.2 秒藍畫面特效（可點擊提早跳過、尊重 prefers-reduced-motion）
   if(id==='X1'&&G.pick===null&&G.tapN===0&&!G.g.glitchSeen){
     G.g.glitchSeen=1;save();
@@ -1715,7 +1841,8 @@ function ending(){
     ?`【${G.g.daily} 今日挑戰】我拿到 ${dailyScore} 分，玩到 ${nm}，結局${endName}。你能打敗今天的同一局嗎？ ${shareUrl}`
     :`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
-  paper.innerHTML=`<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
+  const gradStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv-end" width="64" height="26" aria-label="像素場景：畢業典禮"></canvas><span class="px-cap">畢業典禮・${endName}</span></div>`;
+  paper.innerHTML=`${gradStage}<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
   ${dailyHtml}
@@ -1734,6 +1861,7 @@ function ending(){
   ${dex}
   <p class="disc fn">真的很累的時候，學校諮商中心可以找，也可以撥安心專線 1925。</p>`;
   bindDexHints(paper);
+  drawPixelScene($('px-cv-end'),'grad',G.st.mind);
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare)};
