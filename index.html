@@ -239,7 +239,8 @@ main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
   -webkit-text-fill-color:transparent;
   filter:drop-shadow(0 2px 6px rgba(0,0,0,.38));
 }
-.cover .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,3vw,14px);letter-spacing:.05em;color:rgba(244,225,186,.72);margin-bottom:14px}
+.cover .sub{font-family:Georgia,"Times New Roman",serif;font-size:clamp(12px,3vw,14px);letter-spacing:.05em;color:rgba(244,225,186,.72);margin-bottom:8px}
+.cover .cover-hook{font-size:clamp(13.5px,3.6vw,15.5px);font-weight:700;line-height:1.55;color:#fff2cf;max-width:24em;margin:0 auto 12px;letter-spacing:.03em}
 .cover .rule{width:84px;height:1px;margin:0 auto 12px;background:linear-gradient(90deg,transparent,rgba(232,202,140,.7),transparent)}
 .cover dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 14px;font-family:"Noto Serif TC","Songti TC",serif;font-size:clamp(13.5px,3.4vw,15.5px);font-weight:700;margin:0 0 14px;letter-spacing:.05em}
 .cover dt{text-align:right;color:rgba(232,202,140,.72)}.cover dd{margin:0;text-align:left;color:#fbf0d8}
@@ -997,16 +998,24 @@ V30:{ch:'碩二上',t:'凌晨三點的休學申請頁',w:'螢幕亮著教務系�
 // 階段動態事件池加權抽取（同輪不重複，優先避開上輪抽過的 v3 事件）
 function pickV3(cands,count,used){
   const isDaily=!!(G&&G.g&&G.g.daily);
-  let last=[];if(!isDaily){try{last=JSON.parse(localStorage.getItem('msThesis.lastV3')||'[]')}catch(e){}}
+  // 跨輪優先抽未見事件（seenV3 累積滿 30 個自動清空開始下一輪大循環），同一輪由 used 嚴格去重
+  let seen=[];if(!isDaily){try{seen=JSON.parse(localStorage.getItem('msThesis.seenV3')||'[]')}catch(e){}}
   const out=[],pool=cands.filter(([id])=>!used.has(id));
   for(let k=0;k<count&&pool.length;k++){
-    const freshPool=pool.filter(([id])=>!last.includes(id));
-    const cur=freshPool.length?freshPool:pool;
+    const unseenPool=pool.filter(([id])=>!seen.includes(id));
+    const cur=unseenPool.length?unseenPool:pool;
     const tot=cur.reduce((a,[,w])=>a+w,0);
     let r=rng()*tot,picked=cur[0][0];
     for(const[id,w]of cur){if(r<w){picked=id;break}r-=w}
     out.push(picked);used.add(picked);
+    if(!isDaily&&!seen.includes(picked))seen.push(picked);
     const idx=pool.findIndex(([id])=>id===picked);if(idx>=0)pool.splice(idx,1);
+  }
+  if(!isDaily&&out.length){
+    try{
+      if(seen.length>=30)seen=out.slice();
+      localStorage.setItem('msThesis.seenV3',JSON.stringify(seen));
+    }catch(e){}
   }
   return out;
 }
@@ -1305,6 +1314,7 @@ function cover(){
   <div class="uni">國立中字輩大學　某某研究所<br>碩士論文</div>
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
+  <p class="cover-hook">meeting 沒進度、教授已讀不回、論文藍屏，你能準時畢業嗎？</p>
   <div class="rule" aria-hidden="true"></div>
   <dl><dt>研究生</dt><dd>你</dd><dt>指導教授</dt><dd>命運</dd></dl>
   <div class="seal-big">命運<br>核可</div>
@@ -1963,6 +1973,7 @@ function ending(){
   const challengeText=G.g.daily
     ?`【${G.g.daily} 今日挑戰】我拿到 ${dailyScore} 分，玩到 ${nm}，結局${endName}。你能打敗今天的同一局嗎？ ${shareUrl}`
     :`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
+  const endingCopyText=`我在《我的碩士不可能這麼順利》測出「${cd} ${nm}」，結局：${endName}！\n${roast}\n你能準時畢業嗎？ ${shareUrl}`;
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   const gradStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv-end" width="64" height="26" aria-label="像素場景：畢業典禮"></canvas><span class="px-cap">畢業典禮・${endName}</span></div>`;
   paper.innerHTML=`${gradStage}<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
@@ -1977,7 +1988,7 @@ function ending(){
   ${cmpHtml}
   <div class="card pre-flip${isRare?' rare':''}" id="end-card"><div class="seal-big">${isRare?'稀有<br>奇蹟':'命運<br>鑑定'}</div>${isRare?'<div class="rare-badge">★ 稀有結局（1%）</div>':''}<div class="no">${uniName?`${uniName}　｜　`:''}你是哪一型研究生</div><div class="code">${cd}</div><h3>${nm}</h3>${thesis?`<div class="thesis-in">論文：《${thesis}》</div>`:''}<p class="quote">「${qt}」</p><div class="roast"><b>毒舌評語</b>${roast}</div>${ax}<div class="note"><b>口試委員評語</b>${note}</div><div class="pair"><div>最佳研究室戰友<b>${bestMate}</b></div><div>分組最怕遇到<b>${nemesis}</b></div></div></div>
   <div class="share-cta"><div class="cta-hd"><span>曬出你的研究生鑑定書</span> — 看看身邊的朋友會準時畢業還是延畢</div>
-  <div class="row"><button class="go" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div></div>
+  <div class="row"><button class="go" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="again" type="button">再玩一次</button><span class="toast" id="toast"></span></div></div>
   <div class="imgbox" id="imgbox"></div>
   ${goalTip}
   <p class="got">這次的結局是「${endName}」。換個選法，看看另一個自己。</p>
@@ -1995,6 +2006,7 @@ function ending(){
     }else triggerFlip();
   }
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
+  $('copyend').onclick=()=>{track('copy-ending');copyText(endingCopyText,()=>$('toast').textContent='已複製結局文案，直接貼到 Dcard 留言吧！',()=>$('toast').textContent=endingCopyText)};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
   $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare)};
   $('again').onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
