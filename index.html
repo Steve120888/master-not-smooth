@@ -69,6 +69,8 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .rels{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:rgba(255,244,224,.78);padding-top:2px;font-variant-numeric:tabular-nums}
 .rels b{color:#fbf0d8;margin-left:3px}
 .rels .hi b{color:var(--hl)}
+.rels .chg{font-size:11.5px;font-weight:900;margin-left:4px;display:inline-block;animation:chg-fade 1.35s cubic-bezier(.22,1,.36,1) forwards}
+.rels .chg.up{color:var(--hl)}.rels .chg.dn{color:#ff8a84}
 .warnbar{font-size:12px;line-height:1.45;color:#fff4d6;background:rgba(217,35,26,.34);border:1px solid rgba(255,215,100,.45);border-radius:5px;padding:5px 9px}
 .top[hidden]{display:none}
 </style>
@@ -340,7 +342,7 @@ body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infin
 .daily-box b{color:var(--seal)}
 .btn-skip-hi{border:1.5px solid #e6cb95!important;background:rgba(245,220,160,.16)!important;color:#fff4d6!important;font-weight:700}
 .skip-bar .btn-skip-hi{border:1.5px solid var(--seal)!important;background:color-mix(in srgb,var(--seal) 10%,var(--paper))!important;color:var(--seal)!important}
-.prof-react{position:fixed;top:64px;right:16px;z-index:45;padding:7px 13px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:13.5px;font-weight:700;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);animation:pop-fade 2.1s ease forwards;pointer-events:none}
+.prof-react{position:fixed;left:14px;bottom:max(66px,calc(66px + env(safe-area-inset-bottom,0px)));z-index:45;padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:700;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);animation:toast-pop 1.8s ease forwards;pointer-events:none}
 @keyframes pop-fade{0%{opacity:0;transform:translateY(-8px) scale(.94)}12%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 .typing-bubble{display:inline-flex;align-items:center;gap:6px;margin:8px 0 12px;padding:7px 12px;border-radius:14px;background:var(--chip);border:1px solid var(--line);font-size:13px;color:var(--soft)}
 .typing-dots{display:inline-flex;gap:3px;align-items:center}
@@ -633,7 +635,7 @@ G3:{ch:'碩一上',t:'第一次 meeting',w:'你的 meeting 簡報已經做到第
  {t:'說好，然後照原樣寫',d:'應該沒那麼嚴重。',ax:'F',r:['你說好。',F+'下次 meeting，教授說：「這還是有點流水帳喔。」']}]},
 G4:{ch:'碩一上',t:'精讀頂刊',w:'教授傳來第二篇：「這篇也很重要。」',
  tap:['第 1 頁：Abstract 看起來還行——但你查了 7 個單字。','第 5 頁：Introduction 還沒結束，文獻探討有整整 11 頁。','第 12 頁：出現一個佔滿半頁的公式，你決定先假裝沒看到。'],
- x:()=>['教授說，這學期要精讀五篇頂刊論文。','這是第一篇。你翻了十幾頁，還不知道它在研究什麼。'],
+ x:()=>['教授說，這學期要精讀五篇頂刊論文。','這是第一篇。你翻了幾頁，還不知道它在研究什麼。'],
  c:()=>[
  {t:'硬啃',d:'一個字一個字讀。',ax:'S',fx:{prog:10,mind:-15},r:['你花了三天，把它讀完。','第四天，你發現教授說的是另一篇。']},
  {t:'問 AI',d:'「請把我當成什麼都不懂的小學生……」',ax:'H',fx:{prog:10},set:{aiKid:1},r:['你打開 AI：「請把我當成什麼都不懂的小學生，用最白話的方式講給我聽。」','AI 講得很清楚。你有點感動，也有點受傷。']},
@@ -1193,8 +1195,11 @@ function bars(chg){
   const relEl=$('rels');
   if(inGrad){
     const parts=[];
-    if(G.g.adv||G.phase==='end')parts.push(`<span class="${G.tr.prof>=70?'hi':''}">教授信任<b>${G.tr.prof}</b></span>`);
-    parts.push(`<span class="${G.tr.peer>=60?'hi':''}">同學人脈<b>${G.tr.peer}</b></span>`);
+    const pD=chg&&chg.prof?chg.prof:0,prD=chg&&chg.peer?chg.peer:0;
+    const pTag=pD?`<em class="chg ${pD>0?'up':'dn'}">${pD>0?'+':''}${pD}</em>`:'';
+    const prTag=prD?`<em class="chg ${prD>0?'up':'dn'}">${prD>0?'+':''}${prD}</em>`:'';
+    if(G.g.adv||G.phase==='end')parts.push(`<span class="${G.tr.prof>=70?'hi':''}">教授信任<b>${G.tr.prof}</b>${pTag}</span>`);
+    parts.push(`<span class="${G.tr.peer>=60?'hi':''}">同學人脈<b>${G.tr.peer}</b>${prTag}</span>`);
     if(G.g.restBuff)parts.push(`<span class="hi">✨ 休息加成中</span>`);
     relEl.innerHTML=parts.join('');relEl.hidden=false;
   }else{relEl.hidden=true;relEl.innerHTML=''}
@@ -1209,13 +1214,12 @@ function bars(chg){
   }else{wb.hidden=true;wb.textContent=''}
   // 精神值低於 20 時觸發畫面邊緣泛紅呼吸警示
   document.body.classList.toggle('mind-danger',G.phase==='scene'&&G.st.mind<20);
-  // 預估總頁數（將尚未抽取的 y1/y2/pre 階段池先納入分母，避免分母中途變大導致進度條倒退）
+  // 進度只顯示穩定單調遞增百分比，不顯示會因分支跳動的總頁數分母
   const pend=(!G.v3y1||!G.v3y1.length?(G.ev&&G.ev[1]?1:2):0)+(!G.v3y2||!G.v3y2.length?2:0)+(!G.v3pre||!G.v3pre.length?1:0);
   const estTotal=Math.max(q.length,q.length+pend);
-  const curStep=Math.min(G.i+1,estTotal);
-  const pct=Math.min(99,Math.max(G.g.maxPct||0,Math.round(G.i/estTotal*100)));
+  const pct=G.phase==='end'?100:Math.min(99,Math.max(G.g.maxPct||0,Math.round(G.i/estTotal*100)));
   G.g.maxPct=pct;
-  $('count').textContent=`第 ${curStep} / ${estTotal} 頁`;
+  $('count').textContent=G.phase==='end'?'結算':`進度 ${pct}%`;
   $('progbar').style.width=pct+'%';
 }
 const A='突發：';
@@ -1328,7 +1332,15 @@ function cover(){
 
 // v4 純 Canvas 64x26 像素場景引擎（不用任何外部圖片，支援 5 章節場景＋畢業典禮＋角色精神值表情）
 const PX_META={lib:'圖書館',class:'教室',dorm:'宿舍',lab:'研究室',oral:'口試現場',grad:'畢業典禮'};
-function sceneKeyFor(ch){
+function sceneKeyFor(ch,id){
+  // 依事件情境逐頁精準對應像素場景，未指定者再回退至章節預設
+  if(id){
+    if(['G7','V14','V20','V21','P7','L12'].includes(id))return'dorm';
+    if(['V11','G2','G3','M1','M2','M3','M4','M5','M6','X1','B1','W1','V1','V2','V3','V4','V5','V8','V9','V15','V16','V17','V24','V30'].includes(id))return'lab';
+    if(['X2','V25'].includes(id))return'oral';
+    if(['G4','V7','L2','P0','P1','P2','P3','P4','P5','P6','P8','R1','R2','R3'].includes(id))return'lib';
+    if(['G1','G5','G6','V19','V27','V28','V26'].includes(id))return'class';
+  }
   if(ch.startsWith('序章'))return'lib';
   if(ch.startsWith('碩一上'))return'class';
   if(ch.startsWith('碩一下'))return'dorm';
@@ -1409,14 +1421,14 @@ function drawPixelScene(cv,key,mind){
     // 學位帽（畢業場景）或頭髮
     if(key==='grad'){r(px-1,7,7,1,'#1c1c24');r(px,8,5,1,'#1c1c24');r(px+5,8,1,3,'#f5d589')}
     else r(px,8+sl,5,2,'#261c19');
-    // 臉與眼睛表情
+    // 臉與眼睛表情（嘴巴畫在 y=12，與下巴 y=13 及領口分開，不連成吐舌頭）
     r(px,10+sl,5,4,'#f2c9a0');
     r(px+1,11+sl,1,1,'#1b1817');r(px+3,11+sl,1,1,'#1b1817');
     if(sl){r(px+1,12+sl,1,1,'#8c7a96');r(px+3,12+sl,1,1,'#8c7a96');r(px+6,10,1,2,'#74b9ff')} // 黑眼圈＋汗珠
-    else r(px+2,13,1,1,'#c95b5b'); // 微笑
-    // 身體與腿（站直）
+    else r(px+2,12,1,1,'#8f3b3b'); // 清楚微笑，與下巴隔開一格
+    // 身體與腿（站直；畢業袍加白色襯衫領口再接金色領巾，與臉部完全分色）
     r(px,14+sl,5,5-sl,key==='grad'?'#1f2430':'#4a6fa5');
-    if(key==='grad')r(px+2,14,1,4,'#d4a038'); // 學位袍領巾
+    if(key==='grad'){r(px+1,14,3,1,'#f5f0e6');r(px+2,15,1,3,'#e8b838')}
     r(px,19,2,4,'#2b303a');r(px+3,19,2,4,'#2b303a');
   }
 }
@@ -1475,7 +1487,7 @@ function scene(){
   const uniPill=(id==='G1'&&uObj)?`<div class="uni-pill">入學：${uObj.n}（${uObj.trait}）</div>`:'';
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
   const wCls=SYNC_IDS.has(id)?'world sync':'world aside';
-  const pxKey=sceneKeyFor(curCh),moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
+  const pxKey=sceneKeyFor(curCh,id),moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
   const isShortPage=curCh.startsWith('序章');
   const pxStage=`<div class="px-stage${isShortPage?' px-tall':''}"><canvas class="px-cv" id="px-cv" width="64" height="26" aria-label="像素場景：${PX_META[pxKey]}"></canvas><span class="px-cap">${PX_META[pxKey]}・${moodLabel}</span></div>`;
   const evArt=eventIllust(id);
@@ -1574,7 +1586,7 @@ function choose(k){
   const c=Object.assign({},S[id].c(g0)[k],ov.fx?{fx:ov.fx}:{},ov.tr?{tr:ov.tr}:{});
   const inGrad=S[id]&&!S[id].ch.startsWith('序章');
   const N={prog:inGrad?'研究進度':'考研準備',mind:'精神值',money:'存款',prof:'教授信任',fam:'家人信任',peer:'同學人脈'};
-  const b0={prog:G.st.prog,mind:G.st.mind,money:G.st.money};
+  const b0={prog:G.st.prog,mind:G.st.mind,money:G.st.money,prof:G.tr.prof,peer:G.tr.peer};
   let r=c.r.slice(),toastMsg='';
   const lowMindStart=G.st.mind<10;
   const uObj=inGrad?UNIS[G.g.uni||'mid']:null;
@@ -1635,19 +1647,19 @@ function choose(k){
   if((G.collapses||0)>=3&&!endK){endK='rest';r.push('第三次病倒之後，你終於承認，自己需要停下來。')}
   G.pick={k,r,dl,end:endK};
   if(endK)G.end=endK;
-  const chg={prog:G.st.prog-b0.prog,mind:G.st.mind-b0.mind,money:G.st.money-b0.money};
+  const chg={prog:G.st.prog-b0.prog,mind:G.st.mind-b0.mind,money:G.st.money-b0.money,prof:G.tr.prof-b0.prof,peer:G.tr.peer-b0.peer};
   advLock=Date.now()+280;
   save();scene();bars(chg);
   if(toastMsg)popToast(toastMsg);
   if(r.some(s=>s.startsWith(F))&&typeof BGM!=='undefined'&&BGM.stamp)setTimeout(()=>BGM.stamp(),120);
   requestAnimationFrame(()=>{
-    const el=paper.querySelector('.res'),h2=paper.querySelector('h2'),topH=($('top')&&!$('top').hidden?$('top').getBoundingClientRect().height:0)+14;
+    const el=paper.querySelector('.res'),anchor=paper.querySelector('.ch-head')||paper.querySelector('.px-stage')||paper,topH=($('top')&&!$('top').hidden?$('top').getBoundingClientRect().height:0)+12;
     if(!el)return;
     const r=el.getBoundingClientRect();
-    // 僅在結果區超出底部時微調捲動，且確保標題 h2 不會被 sticky 頂欄蓋住
+    // 僅在結果區超出底部時微調捲動，且絕不把章節橫幅或像素場景上緣捲進頂欄下方
     if(r.bottom>window.innerHeight){
       const want=r.bottom-window.innerHeight+20;
-      const maxShift=h2?Math.max(0,h2.getBoundingClientRect().top-topH):want;
+      const maxShift=Math.max(0,anchor.getBoundingClientRect().top-topH);
       const delta=Math.min(want,maxShift);
       if(delta>8)window.scrollBy({top:delta,behavior:'smooth'});
     }
