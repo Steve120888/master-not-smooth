@@ -51,7 +51,8 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;background:var(--desk);background:color-mix(in srgb,var(--desk) 94%,transparent);backdrop-filter:blur(8px);padding:10px max(16px,4vw) 12px;border-bottom:1px solid rgba(255,240,210,.12)}
 .top-in{max-width:720px;margin:0 auto;display:grid;gap:8px}
 .meta{display:flex;justify-content:space-between;align-items:center;color:#fbf4e6;font-size:14px;gap:12px}
-.meta b{font-family:"Noto Serif TC","Songti TC",serif;font-size:16px;letter-spacing:.06em}
+.meta b{font-family:"Noto Serif TC","Songti TC",serif;font-size:16px;letter-spacing:.06em;display:inline-flex;align-items:center;gap:6px}
+.daily-pill{display:inline-block;font-family:"Noto Sans TC",sans-serif;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(245,213,137,.22);border:1px solid rgba(245,213,137,.55);color:#fbe7b8;letter-spacing:.03em;vertical-align:middle}
 .prog{height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,#e8c675,#ffe14d);transition:width .4s ease}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -185,8 +186,8 @@ main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .paper.tap-next{cursor:pointer;transition:transform .08s ease,box-shadow .12s ease}
 .paper.tap-next:active{transform:scale(.995)}
 .res .tap-hint{font-size:12px;color:var(--soft);margin-left:10px}
-.pop-toast{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,12px));transform:translateX(-50%);z-index:30;max-width:calc(100vw - 120px);text-align:center;background:rgba(30,22,20,.92);color:#fbf0d8;border:1px solid rgba(232,202,140,.45);padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:700;letter-spacing:.03em;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:toast-pop 1.65s ease-out forwards}
-@keyframes toast-pop{0%{opacity:0;transform:translate(-50%,8px)}14%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,4px)}}
+.pop-toast{position:fixed;right:max(14px,3vw);bottom:max(66px,calc(66px + env(safe-area-inset-bottom,0px)));z-index:30;max-width:min(260px,calc(100vw - 32px));text-align:left;background:rgba(30,22,20,.92);color:#fbf0d8;border:1px solid rgba(232,202,140,.45);padding:6px 12px;border-radius:14px;font-size:12px;font-weight:700;letter-spacing:.02em;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:toast-pop 1.4s ease-out forwards}
+@keyframes toast-pop{0%{opacity:0;transform:translateY(8px)}16%{opacity:1;transform:none}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(4px)}}
 @keyframes pop-fade{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
 .cover .btn-sub{font-size:12.5px;color:rgba(244,225,186,.72);margin-top:8px}
 </style>
@@ -320,6 +321,7 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 /* v4 像素風場景舞台、低精神泛紅呼吸邊緣、重要事件小插圖 */
 .px-stage{position:relative;margin:0 0 14px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);background:#1b1a26;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .px-cv{display:block;width:100%;height:auto;aspect-ratio:64 / 26;image-rendering:pixelated;image-rendering:crisp-edges}
+.px-stage.px-tall .px-cv{aspect-ratio:64 / 34}
 .px-cap{position:absolute;right:8px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#f5ebd6;background:rgba(18,14,22,.72);padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(2px)}
 .low-vig{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;box-shadow:inset 0 0 58px 14px rgba(217,35,26,.48);transition:opacity .35s ease}
 body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infinite}
@@ -1196,6 +1198,8 @@ function bars(chg){
     if(G.g.restBuff)parts.push(`<span class="hi">✨ 休息加成中</span>`);
     relEl.innerHTML=parts.join('');relEl.hidden=false;
   }else{relEl.hidden=true;relEl.innerHTML=''}
+  const chapEl=$('chap');
+  if(chapEl){const baseChap=chapEl.dataset.base||chapEl.textContent;chapEl.dataset.base=baseChap;chapEl.innerHTML=G.g.daily?`${baseChap}<span class="daily-pill">📅 今日挑戰</span>`:baseChap;}
   const wb=$('warnbar');
   if(G.phase==='scene'){
     if(G.st.mind<10){wb.hidden=false;wb.textContent='⚠ 精神值瀕臨崩潰（<10）：研究效率減半，建議立刻選休息或散步回血。'}
@@ -1464,7 +1468,7 @@ function scene(){
   if(G.pick===null&&G.tapN===0)track('page-'+id);
   const chOf=idx=>{const cid=q[idx];if(!cid||!S[cid])return'';if(/^V\d+$/.test(cid)){const m5=q.indexOf('M5'),m1=q.indexOf('M1'),g5=q.indexOf('G5');if(m5>=0&&idx>=m5)return'碩二下';if(m1>=0&&idx>=m1)return'碩二上';if(g5>=0&&idx>=g5)return'碩一下';return'碩一上';}return S[cid].ch;};
   const curCh=chOf(G.i);
-  $('chap').textContent=curCh;bars();
+  $('chap').dataset.base=curCh;$('chap').textContent=curCh;bars();
   const chMain=curCh.split('・')[0],prevCh=G.i>0?chOf(G.i-1).split('・')[0]:'';
   const chBanner=(chMain!==prevCh&&CH_ART[chMain])?`<div class="ch-head"><div class="ch-k">${CH_ART[chMain][0]}</div>${CH_ART[chMain][1]}<div class="ch-name">${chMain}</div></div>`:'';
   const uObj=UNIS[G.g.uni||'mid'];
@@ -1472,7 +1476,8 @@ function scene(){
   const thTag=(G.g.thesis&&(id==='M1'||id==='X2'))?`<div class="thesis-tag">論文題目：《${G.g.thesis}》</div>`:'';
   const wCls=SYNC_IDS.has(id)?'world sync':'world aside';
   const pxKey=sceneKeyFor(curCh),moodLabel=G.st.mind>=55?'精神飽滿':G.st.mind>=20?'有點疲憊':'快趴下了';
-  const pxStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv" width="64" height="26" aria-label="像素場景：${PX_META[pxKey]}"></canvas><span class="px-cap">${PX_META[pxKey]}・${moodLabel}</span></div>`;
+  const isShortPage=curCh.startsWith('序章');
+  const pxStage=`<div class="px-stage${isShortPage?' px-tall':''}"><canvas class="px-cv" id="px-cv" width="64" height="26" aria-label="像素場景：${PX_META[pxKey]}"></canvas><span class="px-cap">${PX_META[pxKey]}・${moodLabel}</span></div>`;
   const evArt=eventIllust(id);
   let h=`${chBanner}${pxStage}<div class="${wCls}">${s.w}</div>${uniPill}<div class="no">${curCh}　第 ${G.i+1} 節</div><h2>${s.t}</h2>${thTag}${evArt}`;
   // 推甄放榜（R3）：模擬教務系統刷備取榜單互動（v3.2 精簡為 2 步保留焦慮感）
@@ -1635,7 +1640,18 @@ function choose(k){
   save();scene();bars(chg);
   if(toastMsg)popToast(toastMsg);
   if(r.some(s=>s.startsWith(F))&&typeof BGM!=='undefined'&&BGM.stamp)setTimeout(()=>BGM.stamp(),120);
-  requestAnimationFrame(()=>{const el=paper.querySelector('.res');if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})});
+  requestAnimationFrame(()=>{
+    const el=paper.querySelector('.res'),h2=paper.querySelector('h2'),topH=($('top')&&!$('top').hidden?$('top').getBoundingClientRect().height:0)+14;
+    if(!el)return;
+    const r=el.getBoundingClientRect();
+    // 僅在結果區超出底部時微調捲動，且確保標題 h2 不會被 sticky 頂欄蓋住
+    if(r.bottom>window.innerHeight){
+      const want=r.bottom-window.innerHeight+20;
+      const maxShift=h2?Math.max(0,h2.getBoundingClientRect().top-topH):want;
+      const delta=Math.min(want,maxShift);
+      if(delta>8)window.scrollBy({top:delta,behavior:'smooth'});
+    }
+  });
 }
 function advance(){
   if(Date.now()<advLock)return;
@@ -1747,7 +1763,7 @@ function ending(){
   if((G.collapses||0)>=3)unlockAch('collapse_3');
   if(got.length>=Object.keys(CARDS).length&&ends.length>=Object.keys(ENDS).length)unlockAch('all_dex');
   const dexObj=buildDex(cd),dex=dexObj.html;
-  $('chap').textContent=E.no.split('：')[0];
+  $('chap').dataset.base=E.no.split('：')[0];$('chap').textContent=E.no.split('：')[0];bars();
   const msgs=[];
   msgs.push(`<div class="bub me${E.me.startsWith('［')?' photo':''}">${E.me}</div>`);
   msgs.push(`<div class="bub"><span class="who">家人</span>${E.fam}</div>`);
@@ -1790,10 +1806,11 @@ function ending(){
   const cdParts=cd.split('-');
   const axData=[['P','F'],['S','H'],['B','Z']].map(([a,b],idx)=>{
     const sum=G.ax[a]+G.ax[b];
+    const rightWin=cdParts[idx]===b;
     let ratio=sum?G.ax[b]/sum:0.5;
-    // 平手時依最終判定字母微調滑桿方向，確保滑桿與人格代碼 100% 視覺一致
-    if(G.ax[a]===G.ax[b])ratio=cdParts[idx]===b?0.58:0.42;
-    return[NAMES[a],NAMES[b],ratio,cdParts[idx]===b];
+    // 確保圓點位置依實際分數換算且與最終分類完全一致（左勝 0.08..0.43、右勝 0.57..0.92，絕不落在正中造成誤判）
+    ratio=rightWin?Math.max(0.57,Math.min(0.92,ratio)):Math.min(0.43,Math.max(0.08,ratio));
+    return[NAMES[a],NAMES[b],ratio,rightWin];
   });
   const ax=axData.map(([la,lb,r,rightWin])=>`<div class="axis"><span>${rightWin?la:`<b>${la}</b>`}</span><div class="t"><i style="left:${r*100}%"></i></div><span>${rightWin?`<b>${lb}</b>`:lb}</span></div>`).join('');
   const endName=E.no.replace(/^.*：/,'');
@@ -1958,60 +1975,71 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   c.textAlign='center';c.textBaseline='middle';
   c.fillText(isRare?'稀有':'命運',0,-17);c.fillText(isRare?'奇蹟':'鑑定',0,19);
   c.restore();
-  // 卡片主文
+  // 卡片主文（含像素畢業典禮場景縮圖＋毒舌評語，確保手機存圖清晰且文字不溢出）
   const lx=px+74,maxW=pw-148;
+  // 繪製內嵌像素畢業典禮場景橫幅（銳利像素化）
+  const pxW=maxW,pxH=118,pxY=py+52;
+  const pcv=document.createElement('canvas');pcv.width=64;pcv.height=26;
+  drawPixelScene(pcv,'grad',G&&G.st?G.st.mind:60);
+  c.save();
+  c.beginPath();c.roundRect(lx,pxY,pxW,pxH,10);c.clip();
+  c.imageSmoothingEnabled=false;
+  c.drawImage(pcv,lx,pxY,pxW,pxH);
+  c.restore();
+  c.strokeStyle=isRare?'#d4a038':'#d6cdc0';c.lineWidth=2;
+  c.beginPath();c.roundRect(lx,pxY,pxW,pxH,10);c.stroke();
   c.textAlign='left';c.textBaseline='alphabetic';
-  c.fillStyle='#6a625c';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
-  c.fillText(uniName?`${uniName}　｜　你是哪一型研究生`:'你是哪一型研究生',lx,py+104);
-  c.fillStyle='#1b1817';c.font='900 96px "Noto Serif TC","Songti TC",serif';
-  c.fillText(cd,lx,py+212);
-  c.font='900 48px "Noto Serif TC","Songti TC",serif';
-  c.fillText(nm,lx,py+280);
-  let y=py+326;
+  c.fillStyle='#6a625c';c.font='500 22px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillText(uniName?`${uniName}　｜　你是哪一型研究生`:'你是哪一型研究生',lx,py+206);
+  c.fillStyle='#1b1817';c.font='900 84px "Noto Serif TC","Songti TC",serif';
+  c.fillText(cd,lx,py+294);
+  c.font='900 44px "Noto Serif TC","Songti TC",serif';
+  c.fillText(nm,lx,py+352);
+  let y=py+392;
   if(thesis){
-    c.fillStyle='#6a625c';c.font='700 24px "Noto Serif TC","Songti TC",serif';
-    y=wrap(`論文：《${thesis}》`,lx,y,maxW,36)+8;
+    c.fillStyle='#6a625c';c.font='700 22px "Noto Serif TC","Songti TC",serif';
+    y=wrap(`論文：《${thesis}》`,lx,y,maxW,32)+6;
   }
-  c.fillStyle='#2c2623';c.font='500 28px "Noto Sans TC","PingFang TC",sans-serif';
-  y=wrap(`「${qt}」`,lx,y+2,maxW,42);
+  c.fillStyle='#2c2623';c.font='500 25px "Noto Sans TC","PingFang TC",sans-serif';
+  y=wrap(`「${qt}」`,lx,y+2,maxW,36);
   if(roast){
-    c.fillStyle='#8c2232';c.font='700 23px "Noto Sans TC","PingFang TC",sans-serif';
-    y=wrap(`毒舌鑑定：${roast}`,lx,y+2,maxW,34);
+    c.fillStyle='#8c2232';c.font='700 22px "Noto Sans TC","PingFang TC",sans-serif';
+    y=wrap(`毒舌鑑定：${roast}`,lx,y+2,maxW,32);
   }
   // 雙細分隔線
-  const sepY=Math.max(y+10,py+454);
+  const sepY=Math.max(y+8,py+528);
   c.strokeStyle='#e4ddd3';c.lineWidth=2;
   c.beginPath();c.moveTo(lx,sepY);c.lineTo(px+pw-74,sepY);c.stroke();
   c.beginPath();c.moveTo(lx,sepY+6);c.lineTo(px+pw-74,sepY+6);c.stroke();
   // 三條光譜軸
-  let ay=sepY+58;
+  let ay=sepY+46;
   const barX=lx+110,barW=maxW-220;
   for(const[la,lb,ratio]of axData){
-    c.fillStyle='#1b1817';c.font='700 28px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillStyle='#1b1817';c.font='700 26px "Noto Sans TC","PingFang TC",sans-serif';
     c.textAlign='left';c.textBaseline='middle';c.fillText(la,lx,ay);
     c.textAlign='right';c.fillText(lb,px+pw-74,ay);
     c.fillStyle='#f5f0e8';c.strokeStyle='#e4ddd3';c.lineWidth=2;
-    c.beginPath();c.roundRect(barX,ay-9,barW,18,9);c.fill();c.stroke();
+    c.beginPath();c.roundRect(barX,ay-8,barW,16,8);c.fill();c.stroke();
     c.strokeStyle='#d6cdc0';c.lineWidth=2;
-    c.beginPath();c.moveTo(barX+barW/2,ay-12);c.lineTo(barX+barW/2,ay+12);c.stroke();
+    c.beginPath();c.moveTo(barX+barW/2,ay-11);c.lineTo(barX+barW/2,ay+11);c.stroke();
     c.fillStyle='#fdfbf7';
-    c.beginPath();c.arc(barX+barW*ratio,ay,18,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(barX+barW*ratio,ay,16,0,Math.PI*2);c.fill();
     c.fillStyle='#d9231a';
-    c.beginPath();c.arc(barX+barW*ratio,ay,13,0,Math.PI*2);c.fill();
-    ay+=64;
+    c.beginPath();c.arc(barX+barW*ratio,ay,11,0,Math.PI*2);c.fill();
+    ay+=54;
   }
   // 口試委員評語框
   if(note){
-    const ny=ay+4,nh=112;
+    const ny=ay-2,nh=102;
     c.fillStyle='#f5f0e8';
     c.beginPath();c.roundRect(lx,ny,maxW,nh,8);c.fill();
     c.fillStyle='#d9231a';c.fillRect(lx,ny,6,nh);
     c.textAlign='left';c.textBaseline='alphabetic';
-    c.fillStyle='#d9231a';c.font='700 21px "Noto Sans TC","PingFang TC",sans-serif';
-    c.fillText('口試委員評語',lx+24,ny+34);
-    c.fillStyle='#1b1817';c.font='500 24px "Noto Sans TC","PingFang TC",sans-serif';
-    wrap(note,lx+24,ny+68,maxW-44,34);
-    ay=ny+nh+34;
+    c.fillStyle='#d9231a';c.font='700 20px "Noto Sans TC","PingFang TC",sans-serif';
+    c.fillText('口試委員評語',lx+22,ny+30);
+    c.fillStyle='#1b1817';c.font='500 22px "Noto Sans TC","PingFang TC",sans-serif';
+    wrap(note,lx+22,ny+62,maxW-40,30);
+    ay=ny+nh+22;
   }
   // 最佳戰友與最怕遇到
   if(bestMate&&nemesis){
@@ -2069,16 +2097,18 @@ function lotPage(){
   document.body.classList.add('cover-mode');
   const frame='<div class="cover-frame" aria-hidden="true"></div><svg class="crest" viewBox="0 0 68 24" aria-hidden="true"><path d="M2 12h22M44 12h22M34 4l6 8-6 8-6-8z" fill="none" stroke="#e6cb95" stroke-width="1.5"/></svg>';
   if(!G.lot){
-    paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">開學之前</div><h1 style="font-size:clamp(28px,6vw,40px)">命運請你先抽一支籤</h1>
+    paper.innerHTML=`<div class="cover page-in">${frame}<div class="px-stage px-tall" style="margin:0 auto 14px;max-width:440px"><canvas class="px-cv" id="px-lot" width="64" height="26" aria-label="像素場景：圖書館"></canvas><span class="px-cap">圖書館・命運抽籤前</span></div><div class="uni">開學之前</div><h1 style="font-size:clamp(28px,6vw,40px)">命運請你先抽一支籤</h1>
     <p class="sub">這支籤會決定你這一輪的運氣。每一輪都不一樣。</p><div class="seal-big">命運<br>籤筒</div>
     <div class="act"><button class="go" id="draw">抽籤</button></div></div>`;
+    drawPixelScene($('px-lot'),'lib',70);
     $('draw').onclick=()=>{if(typeof BGM!=='undefined'&&BGM.shake)BGM.shake();drawLot();save();lotPage()};return;
   }
   const L=LOTS[G.lot];
-  paper.innerHTML=`<div class="cover page-in">${frame}<div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
+  paper.innerHTML=`<div class="cover page-in">${frame}<div class="px-stage px-tall" style="margin:0 auto 14px;max-width:440px"><canvas class="px-cv" id="px-lot" width="64" height="26" aria-label="像素場景：圖書館"></canvas><span class="px-cap">圖書館・${L.n.split('・')[0]}</span></div><div class="uni">你抽到了</div><h1 style="font-size:clamp(30px,7vw,46px)">${L.n}</h1>
   <p class="sub">「${L.poem}」</p><div class="how" style="margin:0 auto 18px">${L.d}</div>
-  <div class="act"><button class="go" id="go1">收下這支籤，開始</button><button class="ghost" id="skippre" type="button">跳過序章，直接入學</button></div>
+  <div class="act"><button class="go" id="go1">收下這支籤，開始</button><button class="ghost btn-skip-hi" id="skippre" type="button">⚡ 跳過序章，直接入學</button></div>
   <div id="fastfield" hidden style="margin-top:16px"><p class="sub" style="margin-bottom:10px">選擇領域，直接從碩一上開學：</p><div class="act"><button class="ghost" data-f="stem" type="button">理工</button><button class="ghost" data-f="biz" type="button">商管</button><button class="ghost" data-f="hum" type="button">人文社科</button></div></div></div>`;
+  drawPixelScene($('px-lot'),'lib',G.st.mind);
   $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0})};
   const sk=$('skippre');
   if(sk)sk.onclick=()=>{$('fastfield').hidden=false;sk.hidden=true};
