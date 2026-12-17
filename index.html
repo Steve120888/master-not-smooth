@@ -605,29 +605,35 @@ P7:{ch:'序章',t:'考試週',w:'考場附近的旅館，全被考生訂滿了�
  {t:'好，一起去',d:'有人陪比較安心。',ax:'H',tr:{fam:15},set:{acc:'yes'},r:['那幾天，家人幫你買早餐、記考場、找休息的地方。','你考得怎麼樣還不知道，但你記得每次走出考場，門外都有人在等你。']},
  {t:'我自己可以',d:'不想讓家人跑一趟。',ax:'S',tr:{fam:10},set:{acc:'no'},r:['你說你自己可以。',F+'第一天考完走出考場，家人就站在校門口，手裡提著剛買的熱便當——「想說你考完應該餓了，來看看你。」']}]},
 P8:{ch:'序章',t:'第二次放榜',w:'你的手機跳出 37 則群組通知。',
- x:g=>g.fail2?['放榜了。','這一次，名單上還是沒有你的名字。','你盯著螢幕，第一次覺得命運有點過分。']
- :g.st.prog>=55?['放榜了。','你揉了揉眼睛——兩間國立頂尖大學的正取名單上，都有你的名字。']
- :g.st.prog>=35?['放榜了。','這次，兩間中字輩都有你的名字。']
- :g.st.prog>=20?['放榜了。','兩間以實作和產學聞名的國立科大，都錄取你了。']
- :['放榜了。','志願學校差了一點，但至少那間保底學校順利錄取你了。'],
- c:g=>g.fail2?[
+ x:g=>{
+  const t=g.p8Tier||(g.st.prog>=55?'top':g.st.prog>=35?'mid':g.st.prog>=20?'tech':'safe');
+  return g.fail2?['放榜了。','這一次，名單上還是沒有你的名字。','你盯著螢幕，第一次覺得命運有點過分。']
+  :t==='top'?['放榜了。','你揉了揉眼睛——兩間國立頂尖大學的正取名單上，都有你的名字。']
+  :t==='mid'?['放榜了。','這次，兩間中字輩都有你的名字。']
+  :t==='tech'?['放榜了。','兩間以實作和產學聞名的國立科大，都錄取你了。']
+  :['放榜了。','志願學校差了一點，但至少那間保底學校順利錄取你了。'];
+ },
+ c:g=>{
+  const t=g.p8Tier||(g.st.prog>=55?'top':g.st.prog>=35?'mid':g.st.prog>=20?'tech':'safe');
+  return g.fail2?[
  {t:'去讀保底學校',d:'先上岸再說。',ax:'Z',fx:{mind:5},set:{safe:1,uni:'safe'},r:['你打電話給保底學校的教授：「請問，那個位置還在嗎？」','還在。九月，你就是研究生了。']},
  {t:'不考了，去工作',d:'也許這就是答案。',ax:'F',end:'work',r:['你把考古題收進箱子，封好膠帶。',F+'命運拉了你三次。這一次，你自己放手了。']},
  {t:'再考一年',d:'三戰。',ax:'B',fx:{mind:-15,money:-15},set:{thrice:1,uni:'mid'},r:['你又準備了一年。這一年，你連過年都在讀書。',F+'第三次放榜，命運終於鬆手：你上了。']}]
- :g.st.prog>=55?[
+ :t==='top'?[
  {t:'公館椰林大道那間',d:'資源最多、校園大到要騎腳踏車。',fx:{prog:5},set:{uni:'top'},r:['你選了椰林大道那間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'新竹風很大那間',d:'實驗室風氣超拚，學長姐出路很強。',fx:{prog:5,money:5},set:{uni:'top'},r:['你選了風很大那間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'擲筊',d:'交給神明。',set:{uni:'top'},r:['連擲三次，都是笑筊。','你自己選了一間頂大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
- :g.st.prog>=35?[
+ :t==='mid'?[
  {t:'離家近的那間',d:'週末可以回家吃飯，生活費也省。',fx:{money:10,mind:5},set:{uni:'mid',homeNear:1},r:['你選了離家近的中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'海邊有夕陽的那間',d:'寫不出論文的時候，可以看海放鬆。',fx:{mind:10},set:{uni:'mid'},r:['你選了海邊那間中字輩。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'擲筊',d:'交給神明。',set:{uni:'mid'},r:['連擲三次，都是笑筊。','你自己選了一間。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
- :g.st.prog>=20?[
+ :t==='tech'?[
  {t:'公館旁實作超強那間',d:'專題和競賽風氣很盛。',fx:{prog:5},set:{uni:'tech'},r:['你選了實作超強那間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'產學案津貼多那間',d:'邊做計畫邊賺生活費。',fx:{money:10},set:{uni:'tech'},r:['你選了產學案很多那間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']},
  {t:'擲筊',d:'交給神明。',set:{uni:'tech'},r:['連擲三次，都是笑筊。','你自己選了一間國立科大。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]
  :[
- {t:'去讀這間保底學校',d:'有書讀最重要，校門口聽說東西很好吃。',fx:{mind:10},set:{safe:1,uni:'safe'},r:['你辦好了報到手續。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}]},
+ {t:'去讀這間保底學校',d:'有書讀最重要，校門口聽說東西很好吃。',fx:{mind:10},set:{safe:1,uni:'safe'},r:['你辦好了報到手續。',F+'不管選哪間，你做的第一件事都是截圖，傳到家人群組。']}];
+ }},
 G1:{ch:'碩一上',t:'開學第一週',w:'大學部的學弟妹在迎新宿營喊口號。',
  x:g=>{
   const u=UNIS[g.uni||'mid'],sr=typeof g.senior==='number'?SENIORS[g.senior]:null;
@@ -1326,11 +1332,19 @@ function buildDex(curCd){
   return{html,got,ends,unis,gotAchs};
 }
 function bindDexHints(root){
-  root.querySelectorAll('.ends button:not(.on), .ach-grid button').forEach(b=>b.onclick=()=>{
+  root.querySelectorAll('.ends button, .ach-grid button').forEach(b=>b.onclick=()=>{
     const box=root.querySelector('#ehint');if(!box)return;box.hidden=false;
-    if(b.dataset.ak)box.textContent='成就條件（'+ACHS[b.dataset.ak][0]+'）：'+ACHS[b.dataset.ak][1];
-    else if(b.dataset.uk)box.textContent='錄取線索：'+(UNIS[b.dataset.uk]?.hint||'試試看不同的序章準備方式！');
-    else box.textContent='解鎖線索：'+(END_HINTS[b.dataset.ek]||'換個選法試試看！');
+    const isOn=b.classList.contains('on');
+    if(b.dataset.ak){
+      const a=ACHS[b.dataset.ak];
+      box.textContent=(isOn?'已解鎖成就':'成就條件')+'（'+a[0]+'）：'+a[1];
+    }else if(b.dataset.uk){
+      const u=UNIS[b.dataset.uk];
+      box.textContent=isOn?`已解鎖學校（${u.n}）：${u.trait}。${u.g1}`:'錄取線索：'+(u?.hint||'試試看不同的序章準備方式！');
+    }else{
+      const ek=b.dataset.ek,en=ENDS[ek]?.no.replace(/^.*：/,'')||ek;
+      box.textContent=isOn?`已解鎖結局（${en}）：${END_HINTS[ek]||'你已經走過這條路了。'}`:'解鎖線索：'+(END_HINTS[ek]||'換個選法試試看！');
+    }
   });
 }
 // 跳過序章、直接入學（給予與正常玩完序章中位數相當的數值，不懲罰跳過玩家）
@@ -1593,13 +1607,16 @@ function committeeNote(ek){
 
 const SYNC_IDS=new Set(['P0','P4','G7','X2']);
 function scene(){
-  const q=seq(),id=q[G.i],s=S[id],g=ctx();
+  const q=seq(),id=q[G.i],s=S[id];
+  if(id==='P8'&&!G.g.p8Tier){G.g.p8Tier=G.st.prog>=55?'top':G.st.prog>=35?'mid':G.st.prog>=20?'tech':'safe';save()}
+  const g=ctx();
   // 首次進研究所 G1 時：考研準備打折承接為研究進度，並套用學校初始差異（同步記錄變化標籤）
   let initChg=null;
   if(id==='G1'&&!G.g.uniApplied){
     G.g.uniApplied=1;
+    if(!G.g.uni)G.g.uni=G.g.safe?'safe':'mid';
     const bSt={prog:G.st.prog,mind:G.st.mind,money:G.st.money,prof:G.tr.prof};
-    const u=UNIS[G.g.uni||'mid'];
+    const u=UNIS[G.g.uni];
     const uniProg=(u&&u.init&&u.init.prog)||0;
     G.st.prog=clamp(Math.max(30,Math.min(55,Math.round(G.st.prog*0.55)+15+uniProg)));
     if(u&&u.init){
@@ -1707,7 +1724,7 @@ function scene(){
     paper.classList.add('tap-next');
     const c=s.c(g)[G.pick.k];
     const thBox=(id==='P0'&&G.g.thesis)?`<div class="thesis-bar"><div><small>系統先幫你擬了一個暫定論文題目</small><b>《${G.g.thesis}》</b></div><button class="reroll" id="reroll" type="button">🎲 換一個</button></div>`:'';
-    h+=`<div class="res" id="resbox"><div class="picked">你選了：${c.t}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[1]===0?`${d[0]} 已滿`:`${d[0]} ${d[1]>0?'+':''}${d[1]}`}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
+    h+=`<div class="res" id="resbox"><div class="picked">你選了：${G.pick.t||(c?c.t:'')}</div>${para(G.pick.r)}${thBox}<div class="deltas">${G.pick.dl.map(d=>`<span class="dl${d[2]?' warn':d[1]>0?' up':''}">${d[1]===0?`${d[0]} 已滿`:`${d[0]} ${d[1]>0?'+':''}${d[1]}`}</span>`).join('')}</div><div><button class="go" id="next">${G.pick.end?'翻到結局':'下一頁'}</button><span class="tap-hint">點卡片任意處繼續</span></div></div>`;
   }
   if(s.fn)h+=`<div class="fn"><sup>1</sup>${s.fn}</div>`;
   paper.innerHTML=G.pick===null&&G.tapN===0?`<div class="page-in">${h}</div>`:h;
@@ -1782,14 +1799,13 @@ function choose(k){
   for(const[a,v]of Object.entries(c.tr||{}))bump(G.tr,a,v,N[a]);
   const profDelta=G.tr.prof-profBefore;
   if(profDelta)showProfReact(profDelta);
-  if(G.tr.prof>=100)unlockAch('prof_100');
   for(const a of[c.ax,c.ax2].filter(Boolean)){
     G.ax[a]++;const pair=a==='P'||a==='F'?'P':a==='S'||a==='H'?'S':'B';G.last[pair]=a;
     if(!toastMsg&&(G.ax[a]===2||G.ax[a]===4))toastMsg=`${NAMES[a]}型傾向 +1`;
   }
   if(c.set)for(const[a,v]of Object.entries(c.set)){if(a==='route'||a==='field')G[a]=v;else G.g[a]=v}
   if(id==='P0'&&G.field&&!G.g.thesis)G.g.thesis=pickThesis(G.field,'');
-  if(id==='R3'&&G.g.recIn&&!G.g.uni)G.g.uni=G.st.prog>=45?'top':G.st.prog>=28?'mid':'tech';
+  if(id==='R3'&&G.g.recIn&&!G.g.uni)G.g.uni=b0.prog>=45?'top':b0.prog>=28?'mid':'tech';
   if(id==='B1'&&G.g.hasBackup)toastMsg=G.g.hasBackup==='cloud'?'☁ 已開啟雲端自動備份':'💾 已完成外接硬碟手動備份';
   if(c.walk){G.walks++;if(G.walks===3)toastMsg='🏅 校園中庭散步達 3 次'}
   // 高數值的「能者多勞」副作用（每輪最多各觸發一次）
@@ -1797,20 +1813,21 @@ function choose(k){
   if(id==='M2'&&G.tr.prof>=85&&!G.g.profTax){G.g.profTax=1;bump(G.st,'mind',-5,'教授器重・多接雜事',1);bump(G.st,'prog',5,'額外歷練',0);r.push(A+'教授太信任你|因為教授特別放心交給你，順手又多塞了一份文獻整理給你。')}
   if(G.st.money<=5&&!c.end){if(G.st.money<=0)unlockAch('broke');bump(G.st,'money',25-G.st.money,'接家教回補存款',1);bump(G.st,'prog',-5,'研究進度',1);r.push(A+'存款見底|存款見底了。你接了兩份家教，週末從此不見了。')}
   if(G.st.mind<=0&&!c.end){G.collapses=(G.collapses||0)+1;if(G.collapses>=3)unlockAch('collapse_3');bump(G.st,'mind',30,'病倒休養回升精神',1);bump(G.st,'prog',-10,'研究進度',1);r.push(A+'精神歸零|'+(G.collapses>1?'你又病倒了。這次躺了兩週，醫生叫你一定要好好休息。':'你病倒了，在床上躺了一整週。論文進度停在原地。'))}
-  // 成就判定（裝病成功、藍屏存活、口試一次過）
+  // 成就判定（回合結算後確認教授信任確實達 100 才解鎖滿格，以及裝病成功、藍屏存活、口試一次過）
+  if(G.tr.prof>=100)unlockAch('prof_100');
   if(id==='V1'&&G.g.skippedMeeting)unlockAch('fake_sick');
   if(id==='X1'&&(G.g.hasBackup||(k===2&&g0.tr.peer>=60)))unlockAch('bsod_survive');
   if(id==='X2'&&k===1&&g0.st.prog>=75)unlockAch('oral_pass');
   let endK=c.end||'';
   if((G.collapses||0)>=3&&!endK){endK='rest';r.push('第三次病倒之後，你終於承認，自己需要停下來。')}
-  G.pick={k,r,dl,end:endK};
+  G.pick={k,t:c.t,r,dl,end:endK};
   if(endK)G.end=endK;
   const chg={prog:G.st.prog-b0.prog,mind:G.st.mind-b0.mind,money:G.st.money-b0.money,prof:G.tr.prof-b0.prof,peer:G.tr.peer-b0.peer};
   // 保底補齊：凡有實質淨變動但未在 dl 顯示者，補上對應標籤避免無聲加減分
   [['prog',N.prog],['mind',N.mind],['money',N.money],['prof',N.prof],['peer',N.peer]].forEach(([k2,lbl])=>{
     if(chg[k2]&&!dl.some(d=>d[0]===lbl))dl.push([lbl,chg[k2],chg[k2]<0?1:0]);
   });
-  G.pick={k,r,dl,end:endK};
+  G.pick={k,t:c.t,r,dl,end:endK};
   advLock=Date.now()+280;
   save();scene();bars(chg);
   if(toastMsg)popToast(toastMsg);
