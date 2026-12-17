@@ -478,9 +478,9 @@ const PAIRS={
   'F-H-Z':['F-S-Z 散步哲學家型','P-S-B 一人研究室型']
 };
 const END_HINTS={
-  ontime:'研究進度達標（≥70）且精神值撐得住，穩穩走完口試。',
+  ontime:'研究進度夠穩且精神值撐得住，穩穩走完口試。',
   burn:'研究進度達標、順利口試通過，但把精神值榨乾（<30）或病倒兩次以上。',
-  late:'撐到了口試，但研究進度還未達畢業門檻（<70）。',
+  late:'撐到了口試，但研究進度還沒追到畢業那條線。',
   quit:'碩二上跑去實習，且研究進度嚴重落後（<40）時會被公司直接留下。',
   phd:'教授非常信任你（≥85）、研究進度高標（≥80），且人格屬於燃燒（B）型。',
   rest:'精神值連續歸零、在撐不住時還硬撐直到第三次病倒，身體會替你喊停。',
@@ -1367,7 +1367,8 @@ function cover(){
   const totalGot=dexData.got.length+dexData.ends.length+dexData.unis.length;
   const fr=getFriendParam();
   const frSameDay=!!(fr&&fr.d&&fr.d===todayKey());
-  const frCard=fr?`<div class="friend-card"><div class="fc-k">好友戰績挑戰</div><h3>你的朋友是「${CARDS[fr.r][0]}」</h3><p>結局：${ENDS[fr.e].no.replace(/^.*：/,'')}${fr.s!==null?`（今日挑戰 ${fr.s} 分）`:''}。你會比他順利嗎？</p><button class="go" id="friend-go" type="button">${frSameDay?'挑戰同一局':'我也來測'}</button></div>`:'';
+  const frScoreTxt=fr&&fr.s!==null?(frSameDay?`（今日挑戰 ${fr.s} 分）`:fr.d?`（${+fr.d.slice(5,7)}/${+fr.d.slice(8,10)} 挑戰 ${fr.s} 分）`:`（挑戰 ${fr.s} 分）`):'';
+  const frCard=fr?`<div class="friend-card"><div class="fc-k">好友戰績挑戰</div><h3>你的朋友是「${CARDS[fr.r][0]}」</h3><p>結局：${ENDS[fr.e].no.replace(/^.*：/,'')}${frScoreTxt}。你會比朋友順利嗎？</p><button class="go" id="friend-go" type="button">${frSameDay?'挑戰同一局':'我也來測'}</button></div>`:'';
   paper.innerHTML=`<div class="cover">
   <div class="cover-frame" aria-hidden="true"></div>
   ${frCard}
@@ -1859,7 +1860,7 @@ function advance(){
 function explainEnd(ek,cd){
   const reasons=[];
   if(ek==='rare_prof')reasons.push('你觸發了 1% 機率的傳說級奇蹟結局：教授直接點頭讓你免修改畢業！');
-  else if(ek==='late')reasons.push(`研究進度為 ${G.st.prog}，未達準時畢業門檻（70）。`);
+  else if(ek==='late')reasons.push('研究進度還沒追到準時畢業的那條線。');
   else if(ek==='burn')reasons.push(G.collapses>=2?`本輪一共病倒了 ${G.collapses} 次，身心負荷過重。`:`口試時精神值只剩 ${G.st.mind}（低於 30），雖然過關但透支嚴重。`);
   else if(ek==='quit')reasons.push(`碩二上選擇實習，且研究進度跌到 ${G.st.prog}（低於 40），被公司直接留任。`);
   else if(ek==='phd')reasons.push(`教授信任高達 ${G.tr.prof}（≥85）、研究進度 ${G.st.prog} 穩健，且你屬於燃燒（B）型。`);
@@ -1882,9 +1883,8 @@ function explainEnd(ek,cd){
 
   let gap='',tip='';
   if(ek==='late'){
-    const need=Math.max(1,70-G.st.prog);
-    gap=`距離【準時畢業】只差研究進度 <b>+${need}</b>。`;
-    tip=G.g.hasBackup==='cloud'?'下一輪建議：善用休息加成並優先顧好碩二研究進度，就能穩穩跨過 70 分門檻。':'下一輪建議：提前做好論文備份、善用休息加成，並在碩二優先顧好研究進度。';
+    gap='距離【準時畢業】還差最後一段路。';
+    tip=G.g.hasBackup==='cloud'?'下一輪建議：善用休息加成並優先顧好碩二研究進度，就能穩穩準時畢業。':'下一輪建議：提前做好論文備份、善用休息加成，並在碩二優先顧好研究進度。';
   }else if(ek==='burn'){
     gap=`研究進度已達標，只要把精神值維持在 <b>30 以上</b>且病倒少於 2 次，就能拿下【準時畢業】。`;
     tip='下一輪建議：精神值掉到 20 以下時果斷散步或睡覺（不會扣進度，下次研究還有加成）。';
@@ -1939,7 +1939,10 @@ function ending(){
   if(!G.endTracked){
     track('end-'+ek);
     if(ek==='rare_prof')track('ending-rare-professor');
-    if(friendTierCmp)track('friend-end-'+friendTierCmp);
+    if(friendTierCmp){
+      track('friend-end-'+friendTierCmp);
+      try{sessionStorage.removeItem('mns_friend')}catch(e){}
+    }
     if(lateGapLvl)track('late-gap-'+lateGapLvl);
     track('card-'+cd);
     const mins=(Date.now()-(G.t0||Date.now()))/60000;
