@@ -1883,8 +1883,11 @@ function explainEnd(ek,cd){
 
   let gap='',tip='';
   if(ek==='late'){
-    gap='距離【準時畢業】還差最後一段路。';
-    tip=G.g.hasBackup==='cloud'?'下一輪建議：善用休息加成並優先顧好碩二研究進度，就能穩穩準時畢業。':'下一輪建議：提前做好論文備份、善用休息加成，並在碩二優先顧好研究進度。';
+    const lv=G.st.prog>=62?4:G.st.prog>=50?3:G.st.prog>=35?2:1;
+    gap=lv===4?'距離【準時畢業】只差最後一段路。'
+      :lv===3?'距離【準時畢業】還要再撐一下。'
+      :'距離【準時畢業】還有一段距離，這輪先把經驗帶走。';
+    tip='';
   }else if(ek==='burn'){
     gap=`研究進度已達標，只要把精神值維持在 <b>30 以上</b>且病倒少於 2 次，就能拿下【準時畢業】。`;
     tip='下一輪建議：精神值掉到 20 以下時果斷散步或睡覺（不會扣進度，下次研究還有加成）。';
@@ -1905,7 +1908,7 @@ function explainEnd(ek,cd){
     gap='你已解鎖最高難度之一的隱藏結局！';
     tip='下一輪建議：試試佛系（Z）或不同領域／學校，收集剩下的人格卡與結局。';
   }
-  return`<div class="why"><h3>為什麼是這個結局？</h3><ul>${reasons.slice(0,5).map(x=>`<li>${x}</li>`).join('')}</ul><div class="gap">${gap}<br>${tip}</div></div>`;
+  return`<div class="why"><h3>為什麼是這個結局？</h3><ul>${reasons.slice(0,5).map(x=>`<li>${x}</li>`).join('')}</ul><div class="gap">${gap}${tip?'<br>'+tip:''}</div></div>`;
 }
 
 function code(){
