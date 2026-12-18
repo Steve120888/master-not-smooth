@@ -2125,14 +2125,15 @@ function ending(){
   const challengeText=G.g.daily
     ?`【${G.g.daily} 今日挑戰】我拿到 ${dailyScore} 分，玩到 ${nm}，結局${endName}。你能打敗今天的同一局嗎？ ${shareUrl}`
     :`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ ${shareUrl}`;
+  const dcardCopyText=`我玩到 ${nm}，結局${endName}。你能準時畢業嗎？ https://steve120888.github.io/master-not-smooth/?utm_source=dcard_share`;
   const endingCopyText=`我在《我的碩士不可能這麼順利》測出「${cd} ${nm}」，結局：${endName}！\n${roast}\n你能準時畢業嗎？ ${shareUrl}`;
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   const gradStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv-end" width="64" height="26" aria-label="像素場景：畢業典禮"></canvas><span class="px-cap">畢業典禮・${endName}</span></div>`;
   // v4.8 B：IG / Threads 內建瀏覽器精簡為「存限動圖」主按鈕＋可展開「更多分享方式」；非 in-app 維持 v4.7 排列
   const shareRowHtml=IN_APP
     ?`<div class="row"><button class="go" id="savestory" type="button" style="width:100%">存限動圖（9:16）</button><button class="ghost" id="sharemore" type="button">更多分享方式 ▾</button><span class="toast" id="toast"></span></div>
-      <div class="more-share" id="more-share" hidden><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button></div>`
-    :`<div class="row"><button class="go" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button>${ek==='late'?'':'<button class="ghost" id="again" type="button">再玩一次</button>'}<span class="toast" id="toast"></span></div>`;
+      <div class="more-share" id="more-share" hidden><button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button></div>`
+    :`<div class="row"><button class="go" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button>${ek==='late'?'':'<button class="ghost" id="again" type="button">再玩一次</button>'}<span class="toast" id="toast"></span></div>`;
   const belowReplayHtml=(IN_APP&&ek!=='late')?`<div style="margin:12px 0"><button class="ghost" id="again" type="button" style="width:100%">再玩一次</button></div>`:'';
   paper.innerHTML=`${gradStage}<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
@@ -2170,6 +2171,7 @@ function ending(){
   if(stBtn)stBtn.onclick=()=>{track('share-story-open');saveStoryImage(cd,nm,qt,endName,axData,thesis,note,uniName,roast,isRare,friendImgLine)};
   const smBtn=$('sharemore');
   if(smBtn)smBtn.onclick=()=>{const ms=$('more-share');ms.hidden=!ms.hidden;if(!ms.hidden)track('share-more-open')};
+  $('copydcard').onclick=()=>{track('copy-dcard');copyText(dcardCopyText,()=>$('toast').textContent='已複製，貼到 Dcard 留言吧',()=>$('toast').textContent=dcardCopyText)};
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copyend').onclick=()=>{track('copy-ending');copyText(endingCopyText,()=>$('toast').textContent='已複製結局文案，直接貼到 Dcard 留言吧！',()=>$('toast').textContent=endingCopyText)};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
