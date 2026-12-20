@@ -37,6 +37,7 @@ body{background:var(--desk);color:var(--ink);font:17px/1.75 "Noto Sans TC","Ping
 h1,h2,h3{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.paper [tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -194,7 +195,7 @@ main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .cover .btn-sub{font-size:12.5px;color:rgba(244,225,186,.72);margin-top:8px}
 </style>
 <main>
-  <article class="paper" id="paper" aria-live="polite"></article>
+  <article class="paper" id="paper"></article>
 </main>
 
 <style>
@@ -291,6 +292,8 @@ main{padding:28px max(14px,4vw) max(76px,calc(56px + env(safe-area-inset-bottom,
 .share-cta .cta-hd{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:10px;line-height:1.5}
 .share-cta .cta-hd span{color:var(--seal)}
 .share-cta .row{margin-top:0}
+.jump-share{position:fixed;left:max(14px,3vw);bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:20;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(232,202,140,.6);background:rgba(48,12,20,.92);color:#fbe7b8;font-size:14.5px;font-weight:700;letter-spacing:.03em;box-shadow:0 8px 22px rgba(0,0,0,.4);backdrop-filter:blur(6px);animation:page-in .25s ease-out}
+.jump-share[hidden]{display:none}
 .fb-link{margin:10px 0 4px;text-align:center;font-size:13.5px}
 .fb-link a{color:var(--soft);text-decoration:underline;text-underline-offset:3px;transition:color .15s}
 .fb-link a:hover{color:var(--ink)}
@@ -327,7 +330,8 @@ body.cover-mode{background:radial-gradient(ellipse at 50% 25%,#41111a 0%,#26080e
 /* v4 像素風場景舞台、低精神泛紅呼吸邊緣、重要事件小插圖 */
 .px-stage{position:relative;margin:0 0 14px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);background:#1b1a26;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .px-cv{display:block;width:100%;height:auto;aspect-ratio:64 / 26;image-rendering:pixelated;image-rendering:crisp-edges}
-.px-stage.px-tall .px-cv{aspect-ratio:64 / 34}
+/* 手機維持原始 64:26 比例：不把像素拉長，也讓序章第一頁的選項更早出現在畫面中 */
+@media (min-width:521px){.px-stage.px-tall .px-cv{aspect-ratio:64 / 34}}
 .px-cap{position:absolute;right:8px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#f5ebd6;background:rgba(18,14,22,.72);padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(2px)}
 .low-vig{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;box-shadow:inset 0 0 58px 14px rgba(217,35,26,.48);transition:opacity .35s ease}
 body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infinite}
@@ -339,7 +343,7 @@ body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infin
 .ev-art b{display:block;font-size:13.5px;margin-bottom:2px}
 .ev-art small{display:block;font-size:12px;opacity:.82}
 .rare-badge{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.1em;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#f6d97e,#c88f22);color:#2b1500;margin-bottom:8px;box-shadow:0 2px 8px rgba(200,143,34,.35)}
-.ch .fx-hint{display:block;font-size:11.5px;color:var(--soft);margin-top:4px;opacity:.72;letter-spacing:.03em}
+.ch .fx-hint{display:block;font-size:12px;color:var(--soft);margin-top:4px;letter-spacing:.03em}
 .card .roast{margin-top:12px;padding:9px 12px;border-radius:6px;background:color-mix(in srgb,var(--seal) 7%,var(--paper));border:1px dashed color-mix(in srgb,var(--seal) 45%,var(--line));font-size:13.5px;line-height:1.6;color:var(--ink)}
 .card .roast b{color:var(--seal);margin-right:6px;font-size:12px;letter-spacing:.06em}
 .daily-box{margin:14px 0;padding:12px 15px;border-radius:8px;background:color-mix(in srgb,#d4a038 12%,var(--paper));border:1.5px solid #d4a038;font-size:14px;line-height:1.65;color:var(--ink)}
@@ -370,12 +374,6 @@ body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infin
 .typing-dots i:nth-child(2){animation-delay:.18s}.typing-dots i:nth-child(3){animation-delay:.36s}
 @keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.typing-dots i{animation:none}}
-.guide-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(16,8,10,.72);backdrop-filter:blur(3px)}
-.guide-card{width:min(100%,380px);background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:22px 20px;box-shadow:0 20px 44px -14px rgba(0,0,0,.55)}
-.guide-step{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--seal);margin-bottom:6px}
-.guide-card h3{font-size:20px;margin:0 0 10px}
-.guide-card p{margin:0 0 18px;font-size:14.5px;line-height:1.7;color:var(--ink)}
-.guide-act{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ach-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ach-grid button{font:inherit;font-size:12.5px;padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--soft)}
 .ach-grid button.on{background:color-mix(in srgb,#d4a038 22%,var(--paper));border-color:#d4a038;color:var(--ink);font-weight:700}
@@ -449,6 +447,7 @@ body.mind-danger .low-vig{opacity:1;animation:red-breathe 2.2s ease-in-out infin
   .card .pair{grid-template-columns:1fr}
   .share-cta .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .share-cta .row .toast{grid-column:1 / -1}
+  .share-cta .row .go{grid-column:1 / -1;width:100%}
 }
 </style>
 
@@ -1161,26 +1160,6 @@ function showProfReact(delta){
   document.body.appendChild(el);
   setTimeout(()=>el.remove(),2150);
 }
-function showGuide(){
-  try{if(localStorage.getItem(GKEY)==='1')return}catch(e){}
-  if(document.querySelector('.guide-ov'))return;
-  const steps=[
-    ['新手引導 1 / 3','歡迎來到研究所','每個選擇都會牽動你的研究進度、精神值、存款，進研究所後還會影響教授信任與同學人脈。選項下方有主要數值提示。'],
-    ['新手引導 2 / 3','看到紅色「命運」印章','有些突發事件（例如電腦當機、備取放榜）不管怎麼選都會發生，提前準備就能把傷害降到最低！'],
-    ['新手引導 3 / 3','約 5 分鐘一輪，收集圖鑑與成就','遊戲共有 8 種結局（含 1% 稀有結局）、8 張人格卡、12 個成就與每日挑戰。隨時也能點「跳過序章，直接入學」！']
-  ];
-  let idx=0;
-  const ov=document.createElement('div');ov.className='guide-ov';
-  const done=()=>{try{localStorage.setItem(GKEY,'1')}catch(e){}ov.remove()};
-  ov.onclick=e=>{if(e.target===ov)done()};
-  const draw=()=>{
-    const[k,t,p]=steps[idx];
-    ov.innerHTML=`<div class="guide-card"><div class="guide-step">${k}</div><h3>${t}</h3><p>${p}</p><div class="guide-act"><button class="ghost" id="g-skip" type="button">跳過引導</button><button class="go" id="g-next" type="button" style="margin-top:0">${idx<2?'下一步':'開始體驗'}</button></div></div>`;
-    ov.querySelector('#g-skip').onclick=done;
-    ov.querySelector('#g-next').onclick=()=>{if(idx<2){idx++;draw()}else done()};
-  };
-  draw();document.body.appendChild(ov);
-}
 let G,advLock=0;
 // 讀取並安全遷移 v1/v2 舊版存檔，補齊 v3 新欄位避免舊進度損壞
 function load(){
@@ -1249,6 +1228,9 @@ const ctx=()=>Object.assign({field:G.field,route:G.route,ax:G.ax,tr:G.tr,st:G.st
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
 const paper=$('paper');
+// 換頁後把焦點移到新頁標題，螢幕閱讀器與鍵盤使用者能從新內容開始讀（不捲動畫面）
+function focusEl(el){try{if(!el||!el.focus)return;if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}catch(e){}}
+const focusPage=()=>focusEl(paper.querySelector('h2')||paper.querySelector('h1'));
 // 安全發送 GoatCounter 自訂事件（僅記錄代號，不記錄個人資料）
 function track(name){if(window.goatcounter&&typeof window.goatcounter.count==='function'){window.goatcounter.count({path:name,event:true})}}
 // 非侵入式小型浮動提示（顯示人格傾向或即時成就）
@@ -1428,7 +1410,6 @@ function cover(){
     drawLot();G.phase='scene';G.i=0;save();render();window.scrollTo({top:0});
   };
   $('cover-dex').onclick=()=>{const box=$('cover-dex-box');box.hidden=!box.hidden;if(!box.hidden){track('open-dex');$('cover-fast').hidden=true;bindDexHints(box);box.scrollIntoView({behavior:'smooth',block:'nearest'})}};
-  showGuide();
 }
 
 // v4 純 Canvas 64x26 像素場景引擎（不用任何外部圖片，支援 7 種場景＋畢業典禮＋角色精神值表情）
@@ -1679,7 +1660,7 @@ function scene(){
     h+=`<div class="txt"><p>推甄放榜了，你是備取 12。你打開教務系統，盯著遞補名單。</p></div><div class="tap"><div class="pg">${pg}</div><div class="ln"><i style="width:${(G.tapN+1)/2*100}%"></i></div><button class="go" id="tapb">${lbl}</button></div>`;
     paper.innerHTML=G.tapN===0?`<div class="page-in">${h}</div>`:h;
     drawPixelScene($('px-cv'),pxKey,G.st.mind);
-    $('tapb').onclick=()=>{G.tapN++;save();scene();window.scrollTo({top:0,behavior:'auto'})};
+    $('tapb').onclick=()=>{G.tapN++;save();scene();window.scrollTo({top:0,behavior:'auto'});focusEl(paper.querySelector('.tap .pg')||paper.querySelector('h2'))};
     return;
   }
   if(s.tap&&G.tapN<s.tap.length){
@@ -1688,7 +1669,7 @@ function scene(){
     h+=`<div class="txt">${para(s.x(g).slice(0,1))}</div><div class="tap"><div class="pg">${G.tapN?s.tap[G.tapN-1]:'你打開了第一篇頂刊論文。'}</div><div class="ln"><i style="width:${pct}%"></i></div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><button class="go" id="tapb" style="margin-top:0">翻下一頁</button><span style="font-size:13px;color:var(--soft)">${pgNote}</span></div></div>`;
     paper.innerHTML=h;
     drawPixelScene($('px-cv'),pxKey,G.st.mind);
-    $('tapb').onclick=()=>{G.tapN++;save();scene();window.scrollTo({top:0,behavior:'auto'})};
+    $('tapb').onclick=()=>{G.tapN++;save();scene();window.scrollTo({top:0,behavior:'auto'});focusEl(paper.querySelector('.tap .pg')||paper.querySelector('h2'))};
     return;
   }
   // 進頁延遲回收：上次裝病請假 / 拼湊進度 / 同門模擬口試
@@ -1833,6 +1814,7 @@ function choose(k){
   G.pick={k,t:c.t,r,dl,end:endK};
   advLock=Date.now()+280;
   save();scene();bars(chg);
+  focusEl($('resbox'));
   if(toastMsg)popToast(toastMsg);
   if(r.some(s=>s.startsWith(F))&&typeof BGM!=='undefined'&&BGM.stamp)setTimeout(()=>BGM.stamp(),120);
   requestAnimationFrame(()=>{
@@ -1854,7 +1836,7 @@ function choose(k){
 function advance(){
   if(Date.now()<advLock)return;
   advLock=Date.now()+240;
-  if(G.pick&&G.pick.end){G.phase='end';G.pick=null;save();render();return}
+  if(G.pick&&G.pick.end){G.phase='end';G.pick=null;save();render();window.scrollTo({top:0,behavior:'auto'});focusPage();return}
   const prevId=seq()[G.i];
   // 階段動態抽取 v3 事件池（確保依當下教授類型、實習與狀態篩選）
   if(prevId==='G2'&&(!G.v3y1||!G.v3y1.length))rollV3('y1');
@@ -1862,7 +1844,7 @@ function advance(){
   if(prevId==='M5'&&(!G.v3pre||!G.v3pre.length))rollV3('pre');
   G.pick=null;G.tapN=0;G.i++;
   // 若在碩二上結束（M4 後）實習中且研究進度嚴重落後，直接進入休學去工作結局（不再假裝跑去口試）
-  if(prevId==='M4'&&G.g.intern&&G.st.prog<40){G.end='quit';G.phase='end';save();render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(prevId==='M4'&&G.g.intern&&G.st.prog<40){G.end='quit';G.phase='end';save();render();window.scrollTo({top:0,behavior:'smooth'});focusPage();return}
   if(seq()[G.i]==='X1'&&!G.g.warnChecked){G.g.warnChecked=1;if(G.st.prog<40)G.g.warn=1}
   if(seq()[G.i]==='R3'&&!G.g.recChecked){G.g.recChecked=1;if(rng()<({best:.6,grind:.25,norm:.15,bad:.05}[G.lot]||.15))G.g.recOK=1}
   if(seq()[G.i]==='P8'&&!G.g.p8Checked){G.g.p8Checked=1;if(rng()<({best:0,grind:.1,norm:.1,bad:.4}[G.lot]||.1))G.g.fail2=1}
@@ -1870,10 +1852,11 @@ function advance(){
     // 口試後行政未清（adminLater）觸發小扣分
     if(G.g.adminLater&&!G.g.adminRec){G.g.adminRec=1;G.st.mind=clamp(G.st.mind-10);}
     // 1% 隨機機率觸發稀有結局「教授說你可以直接畢業」（不綁數值）
-    if(!G.g.rareChecked){G.g.rareChecked=1;if(rng()<0.01)G.g.rareProf=1;}
+    // 稀有結局一律用 Math.random()：每日挑戰的固定種子會讓同一天的所有人一起中或一起不中
+    if(!G.g.rareChecked){G.g.rareChecked=1;if(Math.random()<0.01)G.g.rareProf=1;}
     G.phase='end';
   }
-  save();render();window.scrollTo({top:0,behavior:'auto'});
+  save();render();window.scrollTo({top:0,behavior:'auto'});focusPage();
 }
 
 // 結局透明化解析：列出影響最大的 2–3 個因素、與下一級結局差距與下輪建議
@@ -1912,8 +1895,12 @@ function explainEnd(ek,cd){
     gap=`研究進度已達標，只要把精神值維持在 <b>30 以上</b>且病倒少於 2 次，就能拿下【準時畢業】。`;
     tip='下一輪建議：精神值掉到 20 以下時果斷散步或睡覺（不會扣進度，下次研究還有加成）。';
   }else if(ek==='ontime'){
-    const pNeed=Math.max(0,85-G.tr.prof);
-    gap=pNeed>0?`距離隱藏結局【決定讀博】還差教授信任 <b>+${pNeed}</b>${cd.endsWith('B')?'':'，且需偏向燃燒（B）型'}。`:`你已達成高信任！只要選擇更偏燃燒（B）型就能觸發【決定讀博】。`;
+    // 讀博需同時滿足教授信任、研究進度與燃燒型（門檻同 END_HINTS，已公開），只列出還缺的條件
+    const pNeed=Math.max(0,85-G.tr.prof),gNeed=Math.max(0,80-G.st.prog),need=[];
+    if(pNeed)need.push(`教授信任 <b>+${pNeed}</b>`);
+    if(gNeed)need.push(`研究進度 <b>+${gNeed}</b>`);
+    if(!cd.endsWith('B'))need.push('人格偏向燃燒（B）型');
+    gap=need.length?`距離隱藏結局【決定讀博】還差：${need.join('、')}。`:'你已經站在讀博的門口了，下一輪再走一次看看。';
     tip=G.g.adv==='new'?'下一輪建議：試試不同學校或改選放養型／大牌教授，體驗完全不同的研究所節奏！':'下一輪建議：試試不同學校或選新進教授，挑戰隱藏結局與不同人格卡！';
   }else if(ek==='quit'){
     gap='若想拿到碩士學位，實習期間需讓研究進度維持在 <b>40 以上</b>（或專心寫論文）。';
@@ -2133,10 +2120,17 @@ function ending(){
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   const gradStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv-end" width="64" height="26" aria-label="像素場景：畢業典禮"></canvas><span class="px-cap">畢業典禮・${endName}</span></div>`;
   // v4.8 B：IG / Threads 內建瀏覽器精簡為「存限動圖」主按鈕＋可展開「更多分享方式」；非 in-app 維持 v4.7 排列
+  // v4.10 手機瀏覽器支援原生分享時提供「分享給朋友」（可直接選 LINE 等 App）；不支援時在手機上提供「傳到 LINE」
+  const touchDev=matchMedia('(pointer:coarse)').matches;
+  const canNative=touchDev&&typeof navigator.share==='function';
+  let utmSrc='';try{utmSrc=sessionStorage.getItem('mns_utm')||''}catch(e){}
+  const nativeFirst=canNative&&!/^dcard/i.test(utmSrc); // 從 Dcard 來的玩家仍以「回 Dcard 留言」為主按鈕
+  const nativeBtn=cls=>canNative?`<button class="${cls}" id="sharenative" type="button">分享給朋友</button>`:'';
+  const lineBtn=touchDev&&!canNative?'<button class="ghost" id="shareline" type="button">傳到 LINE</button>':'';
   const shareRowHtml=IN_APP
-    ?`<div class="row"><button class="go" id="savestory" type="button" style="width:100%">存限動圖（9:16）</button><button class="ghost" id="sharemore" type="button">更多分享方式 ▾</button><span class="toast" id="toast"></span></div>
-      <div class="more-share" id="more-share" hidden><button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button></div>`
-    :`<div class="row"><button class="go" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button>${ek==='late'?'':'<button class="ghost" id="again" type="button">再玩一次</button>'}<span class="toast" id="toast"></span></div>`;
+    ?`<div class="row"><button class="go" id="savestory" type="button" style="width:100%">存限動圖（9:16）</button><button class="ghost" id="sharemore" type="button">更多分享方式 ▾</button><span class="toast" id="toast" role="status"></span></div>
+      <div class="more-share" id="more-share" hidden>${nativeBtn('ghost')}${lineBtn}<button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button></div>`
+    :`<div class="row">${nativeFirst?nativeBtn('go')+'<button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button>':'<button class="go" id="copydcard" type="button">複製結局，回 Dcard 留言</button>'+nativeBtn('ghost')}${lineBtn}<button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button>${ek==='late'?'':'<button class="ghost" id="again" type="button">再玩一次</button>'}<span class="toast" id="toast" role="status"></span></div>`;
   const belowReplayHtml=(IN_APP&&ek!=='late')?`<div style="margin:12px 0"><button class="ghost" id="again" type="button" style="width:100%">再玩一次</button></div>`:'';
   paper.innerHTML=`${gradStage}<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
@@ -2176,6 +2170,10 @@ function ending(){
   const smBtn=$('sharemore');
   if(smBtn)smBtn.onclick=()=>{const ms=$('more-share');ms.hidden=!ms.hidden;if(!ms.hidden)track('share-more-open')};
   $('copydcard').onclick=()=>{track('copy-dcard');copyText(dcardCopyText,()=>$('toast').textContent='已複製，貼到 Dcard 留言吧',()=>$('toast').textContent=dcardCopyText)};
+  const snBtn=$('sharenative');
+  if(snBtn)snBtn.onclick=()=>{track('share-native');navigator.share({title:'我的碩士不可能這麼順利',text:challengeText.replace(' '+shareUrl,''),url:shareUrl}).catch(()=>{})};
+  const slBtn=$('shareline');
+  if(slBtn)slBtn.onclick=()=>{track('share-line');window.open('https://line.me/R/share?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 LINE 分享！'};
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copyend').onclick=()=>{track('copy-ending');copyText(endingCopyText,()=>$('toast').textContent='已複製結局文案，直接貼到 Dcard 留言吧！',()=>$('toast').textContent=endingCopyText)};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
@@ -2185,6 +2183,23 @@ function ending(){
   if(agBtn)agBtn.onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
   const rlBtn=$('replay-late');
   if(rlBtn)rlBtn.onclick=()=>{track('replay-from-late');track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
+  // v4.10 結局頁很長：人格卡與分享區還沒出現在畫面前，左下角浮出「看人格卡・分享」，點一下直接捲過去
+  const ctaEl=paper.querySelector('.share-cta');
+  if(endCard&&ctaEl&&'IntersectionObserver'in window){
+    const jb=document.createElement('button');jb.type='button';jb.className='jump-share';jb.hidden=true;jb.textContent='看人格卡・分享 ↓';
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    jb.onclick=()=>{track('share-jump');jb.hidden=true;endCard.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
+    document.body.appendChild(jb);
+    const seen=new Map();
+    const jio=new IntersectionObserver(es=>{
+      if(!jb.isConnected){jio.disconnect();return}
+      es.forEach(e=>seen.set(e.target,e));
+      const c=seen.get(endCard),t=seen.get(ctaEl);
+      // 人格卡或分享區已在畫面中、或已經捲過分享區，就收起浮動按鈕
+      jb.hidden=!!((c&&c.isIntersecting)||(t&&(t.isIntersecting||t.boundingClientRect.top<0)));
+    },{threshold:0});
+    jio.observe(endCard);jio.observe(ctaEl);
+  }
 }
 
 // 複製文字（支援舊版或 App 內建瀏覽器備援）
@@ -2544,13 +2559,13 @@ function lotPage(){
   <div class="act"><button class="go" id="go1">收下這支籤，開始</button><button class="ghost btn-skip-hi" id="skippre" type="button">⚡ 跳過序章，直接入學</button></div>
   <div id="fastfield" hidden style="margin-top:16px"><p class="sub" style="margin-bottom:10px">選擇領域，直接從碩一上開學：</p><div class="act"><button class="ghost" data-f="stem" type="button">理工</button><button class="ghost" data-f="biz" type="button">商管</button><button class="ghost" data-f="hum" type="button">人文社科</button></div></div></div>`;
   drawPixelScene($('px-lot'),'lib',G.st.mind);
-  $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0})};
+  $('go1').onclick=()=>{G.phase='scene';save();render();window.scrollTo({top:0});focusPage()};
   const sk=$('skippre');
   if(sk)sk.onclick=()=>{$('fastfield').hidden=false;sk.hidden=true};
   paper.querySelectorAll('#fastfield [data-f]').forEach(b=>b.onclick=()=>startSkipPrologue(b.dataset.f));
 }
 function render(){
-  if(G.phase!=='cover'){const go=document.querySelector('.guide-ov');if(go)go.remove()}
+  {const j=document.querySelector('.jump-share');if(j)j.remove()}
   if(G.phase==='lot')return lotPage();
   if(G.phase==='cover')return cover();
   paper.classList.remove('is-cover');
@@ -2565,7 +2580,7 @@ G=fresh();render();
   clearTimeout(armT);rb.classList.remove('arm');rb.textContent='重來';track('restart');G=fresh();save();render();window.scrollTo({top:0})};}
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(document.querySelector('.guide-ov,.glitch-ov'))return;
+  if(document.querySelector('.glitch-ov'))return;
   const tag=(e.target&&e.target.tagName)||'';
   if(G.phase==='lot'&&(e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'){const b=$('draw')||$('go1');if(b){e.preventDefault();b.click()}return}
   if(G.phase!=='scene')return;
