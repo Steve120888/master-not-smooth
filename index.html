@@ -1865,6 +1865,7 @@ function advance(){
 // 結局透明化解析：列出影響最大的 2–3 個因素、與下一級結局差距與下輪建議
 function explainEnd(ek,cd){
   const reasons=[];
+  const isGrad=['ontime','burn','phd','rare_prof'].includes(ek); // 這輪真的拿到學位，才能說「修成畢業證書」「口試過關」
   if(ek==='rare_prof')reasons.push('你觸發了 1% 機率的傳說級奇蹟結局：教授直接點頭讓你免修改畢業！');
   else if(ek==='late')reasons.push('研究進度還沒追到準時畢業的那條線。');
   else if(ek==='burn')reasons.push(G.collapses>=2?`本輪一共病倒了 ${G.collapses} 次，身心負荷過重。`:`口試時精神值只剩 ${G.st.mind}（低於 30），雖然過關但透支嚴重。`);
@@ -1880,10 +1881,10 @@ function explainEnd(ek,cd){
   else if(G.g.crash&&G.g.hasBackup==='manual')reasons.push('提早手動備份到外接硬碟，在凌晨兩點電腦當機時至少沒回到三個月前。');
   if(G.g.intern&&ek!=='quit')reasons.push('碩二同時兼顧實習，分走了部分寫論文的時間。');
   if(G.g.aiAll)reasons.push('第五章過度依賴 AI 產生幻覺文獻，增加了後段修改壓力。');
-  else if(G.g.aiHonest||G.g.aiGrammarOnly)reasons.push('你誠實面對 AI 使用界線，口試時從容過關。');
+  else if(G.g.aiHonest||G.g.aiGrammarOnly)reasons.push(isGrad?'你誠實面對 AI 使用界線，口試時從容過關。':'你誠實面對 AI 使用界線，每一句都說得出來。');
   else if(G.g.aiPlan)reasons.push('推甄時請 AI 代寫研究計畫，面試時差點被教授問倒。');
   if(G.g.skippedMeeting)reasons.push('你曾經裝病逃掉的那次 meeting，讓教授對你的信任少了一截。');
-  if(G.g.fixedLayers)reasons.push('你把滿江紅的初稿逐層分類修完，硬是修成了畢業證書。');
+  if(G.g.fixedLayers)reasons.push(isGrad?'你把滿江紅的初稿逐層分類修完，硬是修成了畢業證書。':'你把滿江紅的初稿逐層分類修完，論文的底子扎實了不少。');
   if(G.g.work&&ek!=='work')reasons.push('空窗期打工存下的本錢，幫你在研究所撐過幾次花錢關卡。');
   if(G.tr.prof>=70&&ek!=='phd')reasons.push(`教授信任累積到 ${G.tr.prof}，關鍵時刻幫你擋下不少麻煩。`);
 
