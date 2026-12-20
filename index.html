@@ -32,6 +32,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#20080d;--paper:#1e1c20;--ink:#efeae2;--soft:#a79f97;--line:#36323a;--chip:#28252c;--chat:#161419;--me:#3e2329;--me-ink:#f6ebe6}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--desk:#20080d;--paper:#1e1c20;--ink:#efeae2;--soft:#a79f97;--line:#36323a;--chip:#28252c;--chat:#161419;--me:#3e2329;--me-ink:#f6ebe6}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important} /* 讓 hidden 屬性永遠蓋過行內 display（P0「直接入學」三顆按鈕原本一開始就露出來） */
 html,body{margin:0}
 body{background:var(--desk);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
@@ -1591,6 +1592,8 @@ function committeeNote(ek){
 
 const SYNC_IDS=new Set(['P0','P4','G7','X2']);
 function scene(){
+  // 先清掉上一頁「點卡片任意處繼續」的監聽：翻頁型頁面（精讀頂刊、推甄備取）會提早 return，沒清掉的話點到內文會直接跳過整頁
+  paper.classList.remove('tap-next');paper.onclick=null;
   const q=seq(),id=q[G.i],s=S[id];
   if(id==='P8'&&!G.g.p8Tier){G.g.p8Tier=G.st.prog>=55?'top':G.st.prog>=35?'mid':G.st.prog>=20?'tech':'safe';save()}
   const g=ctx();
