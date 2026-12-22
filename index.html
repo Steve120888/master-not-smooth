@@ -1376,7 +1376,7 @@ function cover(){
   <div class="cover-frame" aria-hidden="true"></div>
   ${frCard}
   <svg class="crest" viewBox="0 0 68 24" aria-hidden="true"><path d="M2 12h22M44 12h22M34 4l6 8-6 8-6-8z" fill="none" stroke="#e6cb95" stroke-width="1.5"/></svg>
-  <div class="uni">國立中字輩大學　某某研究所<br>碩士論文</div>
+  <div class="uni">國立＿＿大學　某某研究所<br>碩士論文</div>
   <h1>我的碩士不可能<br>這麼順利</h1>
   <div class="sub">My Master's Degree Can't Be This Smooth</div>
   <p class="cover-hook">meeting 沒進度、教授已讀不回、論文藍屏，你能準時畢業嗎？</p>
@@ -2126,20 +2126,40 @@ function ending(){
   const endingCopyText=`我在《我的碩士不可能這麼順利》測出「${cd} ${nm}」，結局：${endName}！\n${roast}\n你能準時畢業嗎？ ${shareUrl}`;
   const share=`我在《我的碩士不可能這麼順利》拿到結局「${endName}」，人格卡是 ${cd} ${nm}。${funStat}。你能順利畢業嗎？\n${shareUrl}`;
   const gradStage=`<div class="px-stage"><canvas class="px-cv" id="px-cv-end" width="64" height="26" aria-label="像素場景：畢業典禮"></canvas><span class="px-cap">畢業典禮・${endName}</span></div>`;
-  // v4.8 B：IG / Threads 內建瀏覽器精簡為「存限動圖」主按鈕＋可展開「更多分享方式」；非 in-app 維持 v4.7 排列
-  // v4.10 手機瀏覽器支援原生分享時提供「分享給朋友」（可直接選 LINE 等 App）；不支援時在手機上提供「傳到 LINE」
+  // v4.11 本輪專屬事蹟標籤（印在人格卡與 9:16 限動圖上，讓每張存圖都有個人故事）
+  const runBadge=G.g.daily
+    ?`${+G.g.daily.slice(5,7)}/${+G.g.daily.slice(8,10)} 今日挑戰・${dailyScore} 分`
+    :G.g.crash&&G.g.hasBackup==='cloud'?'藍屏靠雲端逃過一劫'
+    :G.g.crash&&!G.g.hasBackup?'凌晨兩點硬碟浩劫生還'
+    :(G.collapses||0)>=2?`病倒 ${G.collapses} 次仍撐到口試`
+    :G.g.savedByTea?'靠同門一杯手搖續命'
+    :G.g.adminLater&&G.g.adminRec?'壓線補齊畢業行政'
+    :G.g.fixedLayers?'滿江紅初稿逐層修完'
+    :(G.walks||0)>=3?`校園中庭散步 ${G.walks} 次`
+    :!G.collapses?'全程零病倒通關':'撐過兩年的研究所生存者';
+  // v4.11 整併分享區：減少多顆重複按鈕的選擇疲勞；一般瀏覽器只留 2 顆主按鈕＋更多展開
   const touchDev=matchMedia('(pointer:coarse)').matches;
-  // IG／Threads 內建瀏覽器常常有 navigator.share 卻會被 WebView 擋下，所以內建瀏覽器一律改提供「傳到 LINE」
   const canNative=touchDev&&!IN_APP&&typeof navigator.share==='function';
   let utmSrc='';try{utmSrc=sessionStorage.getItem('mns_utm')||''}catch(e){}
-  const nativeFirst=canNative&&!/^dcard/i.test(utmSrc); // 從 Dcard 來的玩家仍以「回 Dcard 留言」為主按鈕
-  const nativeBtn=cls=>canNative?`<button class="${cls}" id="sharenative" type="button">分享給朋友</button>`:'';
-  const lineBtn=touchDev&&(IN_APP||!canNative)?'<button class="ghost" id="shareline" type="button">傳到 LINE</button>':'';
+  const fromDcard=/^dcard/i.test(utmSrc);
+  const primaryId=fromDcard?'copydcard':canNative?'sharenative':touchDev?'shareline':'copydcard';
+  const primaryHtml=primaryId==='sharenative'?'<button class="go" id="sharenative" type="button">分享給朋友</button>'
+    :primaryId==='shareline'?'<button class="go" id="shareline" type="button">傳到 LINE</button>'
+    :'<button class="go" id="copydcard" type="button">複製結局，回 Dcard 留言</button>';
+  const moreDesktop=[
+    primaryId!=='copydcard'?'<button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button>':'',
+    primaryId!=='sharenative'&&canNative?'<button class="ghost" id="sharenative" type="button">分享給朋友</button>':'',
+    primaryId!=='shareline'&&touchDev?'<button class="ghost" id="shareline" type="button">傳到 LINE</button>':'',
+    '<button class="ghost" id="shareth" type="button">分享到 Threads</button>',
+    '<button class="ghost" id="copych" type="button">複製挑戰文</button>',
+    '<button class="ghost" id="copyend" type="button">複製結局文案</button>'
+  ].filter(Boolean).join('');
   const shareRowHtml=IN_APP
     ?`<div class="row"><button class="go" id="savestory" type="button" style="width:100%">存限動圖（9:16）</button><button class="ghost" id="sharemore" type="button">更多分享方式 ▾</button><span class="toast" id="toast" role="status"></span></div>
-      <div class="more-share" id="more-share" hidden>${nativeBtn('ghost')}${lineBtn}<button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button></div>`
-    :`<div class="row">${nativeFirst?nativeBtn('go')+'<button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button>':'<button class="go" id="copydcard" type="button">複製結局，回 Dcard 留言</button>'+nativeBtn('ghost')}${lineBtn}<button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button>${ek==='late'?'':'<button class="ghost" id="again" type="button">再玩一次</button>'}<span class="toast" id="toast" role="status"></span></div>`;
-  const belowReplayHtml=(IN_APP&&ek!=='late')?`<div style="margin:12px 0"><button class="ghost" id="again" type="button" style="width:100%">再玩一次</button></div>`:'';
+      <div class="more-share" id="more-share" hidden><button class="ghost" id="shareline" type="button">傳到 LINE</button><button class="ghost" id="copydcard" type="button">複製結局，回 Dcard 留言</button><button class="ghost" id="shareth" type="button">分享到 Threads</button><button class="ghost" id="copyend" type="button">複製結局文案</button><button class="ghost" id="copych" type="button">複製挑戰文</button><button class="ghost" id="savecard" type="button">存人格卡</button></div>`
+    :`<div class="row">${primaryHtml}<button class="ghost" id="savecard" type="button">存人格卡</button><button class="ghost" id="sharemore" type="button">更多分享方式 ▾</button><span class="toast" id="toast" role="status"></span></div>
+      <div class="more-share" id="more-share" hidden>${moreDesktop}</div>`;
+  const belowReplayHtml=(ek!=='late')?`<div style="margin:12px 0"><button class="ghost" id="again" type="button" style="width:100%">再玩一次</button></div>`:'';
   paper.innerHTML=`${gradStage}<div class="no">${E.no}${G.lot&&LOTS[G.lot]?`　｜　你的籤：${LOTS[G.lot].n}`:''}</div>
   <h2>${E.h}</h2>
   <div class="txt">${para(ex)}</div>
@@ -2174,7 +2194,7 @@ function ending(){
     }else triggerFlip();
   }
   const stBtn=$('savestory');
-  if(stBtn)stBtn.onclick=()=>{track('share-story-open');saveStoryImage(cd,nm,qt,endName,axData,thesis,note,uniName,roast,isRare,friendImgLine)};
+  if(stBtn)stBtn.onclick=()=>{track('share-story-open');saveStoryImage(cd,nm,qt,endName,axData,thesis,note,uniName,roast,isRare,friendImgLine,runBadge)};
   const smBtn=$('sharemore');
   if(smBtn)smBtn.onclick=()=>{const ms=$('more-share');ms.hidden=!ms.hidden;if(!ms.hidden)track('share-more-open')};
   $('copydcard').onclick=()=>{track('copy-dcard');copyText(dcardCopyText,()=>$('toast').textContent='已複製，貼到 Dcard 留言吧',()=>$('toast').textContent=dcardCopyText)};
@@ -2189,7 +2209,7 @@ function ending(){
   $('shareth').onclick=()=>{track('share-threads');window.open('https://www.threads.net/intent/post?text='+encodeURIComponent(challengeText),'_blank','noopener');$('toast').textContent='已開啟 Threads 發文視窗！'};
   $('copyend').onclick=()=>{track('copy-ending');copyText(endingCopyText,()=>$('toast').textContent='已複製結局文案，直接貼到 Dcard 留言吧！',()=>$('toast').textContent=endingCopyText)};
   $('copych').onclick=()=>{track('copy-challenge');copyText(challengeText,()=>$('toast').textContent='已複製，貼到 Threads 或 IG 吧',()=>$('toast').textContent=challengeText)};
-  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare,friendImgLine)};
+  $('savecard').onclick=()=>{track('save-card');saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare,friendImgLine,runBadge)};
   const fbLink=$('feedback-link');if(fbLink)fbLink.onclick=()=>track('feedback-click');
   const agBtn=$('again');
   if(agBtn)agBtn.onclick=()=>{track('replay');G=fresh();G.phase='lot';save();render();window.scrollTo({top:0})};
@@ -2236,8 +2256,8 @@ function fallbackCopy(text,ok,fail){
   }catch(e){fail()}
 }
 
-// 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載（同步支援稀有金框、毒舌評語與好友對照行）
-async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare,friendLine){
+// 純前端 Canvas 繪製 1080×1350 人格卡圖片並下載（同步支援稀有金框、毒舌評語、本輪事蹟標籤與好友對照行）
+async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesis,uniName,roast,isRare,friendLine,runBadge){
   $('toast').textContent='產生圖片中……';
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
@@ -2276,9 +2296,9 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   c.beginPath();c.roundRect(px+26,py+26,pw-52,ph-52,10);c.stroke();
   c.strokeStyle=isRare?'rgba(212,160,56,0.55)':'#e4ddd3';c.lineWidth=isRare?2:1.5;
   c.beginPath();c.roundRect(px+36,py+36,pw-72,ph-72,6);c.stroke();
-  // 右上角雙框朱紅「命運鑑定」或「稀有奇蹟」印章
+  // 右側雙框朱紅「命運鑑定」或「稀有奇蹟」印章（置於場景橫幅下方右側，不被橫幅遮擋）
   c.save();
-  c.translate(px+pw-116,py+116);c.rotate(7*Math.PI/180);
+  c.translate(px+pw-126,py+262);c.rotate(7*Math.PI/180);
   c.shadowColor='rgba(217,35,26,0.3)';c.shadowBlur=16;c.shadowOffsetY=6;
   c.fillStyle=isRare?'#c88f22':'#d9231a';
   c.beginPath();c.roundRect(-56,-56,112,112,12);c.fill();
@@ -2302,6 +2322,15 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
   c.restore();
   c.strokeStyle=isRare?'#d4a038':'#d6cdc0';c.lineWidth=2;
   c.beginPath();c.roundRect(lx,pxY,pxW,pxH,10);c.stroke();
+  if(runBadge){
+    c.font='700 20px "Noto Sans TC","PingFang TC",sans-serif';
+    const bTxt=`★ ${runBadge}`,bw=Math.min(pxW-24,c.measureText(bTxt).width+28);
+    c.fillStyle='rgba(48,12,20,0.86)';
+    c.beginPath();c.roundRect(lx+12,pxY+pxH-44,bw,32,16);c.fill();
+    c.strokeStyle='rgba(232,202,140,0.75)';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#fbe7b8';c.textAlign='left';c.textBaseline='middle';
+    c.fillText(bTxt,lx+26,pxY+pxH-28,bw-24);
+  }
   c.textAlign='left';c.textBaseline='alphabetic';
   c.fillStyle='#6a625c';c.font='500 22px "Noto Sans TC","PingFang TC",sans-serif';
   c.fillText(uniName?`${uniName}　｜　你是哪一型研究生`:'你是哪一型研究生',lx,py+206);
@@ -2410,7 +2439,7 @@ async function saveCardImage(cd,nm,qt,endName,axData,thesis,note,bestMate,nemesi
 }
 
 // 純前端 Canvas 繪製 1080×1920（9:16）限動版人格卡，上方保留 250px、下方保留 300px 安全區
-async function saveStoryImage(cd,nm,qt,endName,axData,thesis,note,uniName,roast,isRare,friendLine){
+async function saveStoryImage(cd,nm,qt,endName,axData,thesis,note,uniName,roast,isRare,friendLine,runBadge){
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this}}
   const W=1080,H=1920,cv=document.createElement('canvas');
@@ -2459,6 +2488,15 @@ async function saveStoryImage(cd,nm,qt,endName,axData,thesis,note,uniName,roast,
   c.restore();
   c.strokeStyle=isRare?'#d4a038':'#d6cdc0';c.lineWidth=2;
   c.beginPath();c.roundRect(lx,pxY,pxW,pxH,10);c.stroke();
+  if(runBadge){
+    c.font='700 21px "Noto Sans TC","PingFang TC",sans-serif';
+    const bTxt=`★ ${runBadge}`,bw=Math.min(pxW-24,c.measureText(bTxt).width+30);
+    c.fillStyle='rgba(48,12,20,0.86)';
+    c.beginPath();c.roundRect(lx+12,pxY+pxH-46,bw,34,17);c.fill();
+    c.strokeStyle='rgba(232,202,140,0.75)';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#fbe7b8';c.textAlign='left';c.textBaseline='middle';
+    c.fillText(bTxt,lx+27,pxY+pxH-29,bw-24);
+  }
   // 右側雙框朱紅印章（置於場景下方右側，不遮擋文字）
   c.save();
   c.translate(px+pw-118,py+312);c.rotate(7*Math.PI/180);
